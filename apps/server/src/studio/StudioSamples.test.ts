@@ -89,7 +89,7 @@ it.effect("carries a sample's process and material, and leaves them out when it 
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
-it.effect("lists every example Studio ships, each with its files in place", () =>
+it.effect("lists every example Stark ships, each with its files in place", () =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;

@@ -104,7 +104,7 @@ export function useExample(environmentId: EnvironmentId, sampleId: string) {
       try {
         // Read now, not from the last render: a copy may have been made a moment ago.
         const known = await listStudioProjects({ environmentId, input: {} });
-        if (known._tag !== "Success") return failed("Studio's projects could not be read.");
+        if (known._tag !== "Success") return failed("Stark's projects could not be read.");
         // Trash's names are taken too, so a restore never makes two of one name.
         const name = copyName(sample.name, [
           ...Object.values(known.value.projects).map((project) => project.name),

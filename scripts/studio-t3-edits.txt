@@ -33,6 +33,7 @@
 .github/workflows/desktop-macos-preview-publish.yml
 .github/workflows/desktop-macos-preview.yml
 .github/workflows/issue-labels.yml
+.github/workflows/issue-vouch.yml
 .github/workflows/mobile-android-apk.yml
 .github/workflows/mobile-dev-client.yml
 .github/workflows/mobile-eas-preview-fork.yml

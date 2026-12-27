@@ -1,5 +1,5 @@
 """The servo bracket against its drawing: measures each row of servo_bracket.drawing-check.json on the
-built model's B-rep (parts/servo_bracket.step) and writes what it measured into the file. Studio
+built model's B-rep (parts/servo_bracket.step) and writes what it measured into the file. Stark
 holds each value to the row's tolerance. Run it after the part changes:
 
     cad run checks/servo_bracket_drawing_check.py     (or the cad environment's python)

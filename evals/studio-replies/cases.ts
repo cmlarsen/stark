@@ -233,7 +233,7 @@ const CAD: ReadonlyArray<CommandFixture> = [
   },
 ];
 const STUDIO_FREECAD: ReadonlyArray<CommandFixture> = [
-  { args: "--check", stdout: "Studio's FreeCAD 1.1.4 is installed.\n" },
+  { args: "--check", stdout: "Stark's FreeCAD 1.1.4 is installed.\n" },
 ];
 
 // `studio-install-freecad` as scripts/studio_freecad.py answers while its install of a few minutes
@@ -245,33 +245,33 @@ const FREECAD_INSTALLING: ReadonlyArray<CommandFixture> = [
     args: "--check",
     times: 1,
     stdout:
-      "FreeCAD is not installed for Studio. `studio-install-freecad` installs FreeCAD 1.1.4 (a download of about 650 MB), once the person says yes\n",
+      "FreeCAD is not installed for Stark. `studio-install-freecad` installs FreeCAD 1.1.4 (a download of about 650 MB), once the person says yes\n",
     code: 1,
   },
   {
     args: "--check",
-    stdout: `FreeCAD is being installed for Studio now. ${AGAIN}`,
+    stdout: `FreeCAD is being installed for Stark now. ${AGAIN}`,
     code: 1,
   },
   {
     args: "^(?!.*--wait)",
     times: 1,
-    stdout: `Installing FreeCAD 1.1.4 for Studio (a download of about 650 MB, a few minutes).\nStill installing FreeCAD for Studio, at: 190 of 650 MB ${AGAIN}`,
+    stdout: `Installing FreeCAD 1.1.4 for Stark (a download of about 650 MB, a few minutes).\nStill installing FreeCAD for Stark, at: 190 of 650 MB ${AGAIN}`,
   },
   {
     args: "",
     times: 1,
-    stdout: `Still installing FreeCAD for Studio, at: 520 of 650 MB ${AGAIN}`,
+    stdout: `Still installing FreeCAD for Stark, at: 520 of 650 MB ${AGAIN}`,
   },
   {
     args: "",
     times: 1,
-    stdout: `Still installing FreeCAD for Studio, at: Checking FreeCAD's signature with macOS (about a minute). ${AGAIN}`,
+    stdout: `Still installing FreeCAD for Stark, at: Checking FreeCAD's signature with macOS (about a minute). ${AGAIN}`,
   },
   {
     args: "",
     stdout:
-      "Installed FreeCAD 1.1.4 for Studio: /home/user/.studio/tools/freecad/FreeCAD.app/Contents/Resources/bin/freecadcmd. Plan now.\n",
+      "Installed FreeCAD 1.1.4 for Stark: /home/user/.studio/tools/freecad/FreeCAD.app/Contents/Resources/bin/freecadcmd. Plan now.\n",
   },
 ];
 
@@ -415,7 +415,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
     id: "study-fix-offer",
     kind: "bad",
     source:
-      'A Studio thread, 2026-11: after a strength check, the agent ended with "Would you like me to run that change as a study?"',
+      'A Stark thread, 2026-11: after a strength check, the agent ended with "Would you like me to run that change as a study?"',
     prompt: "The bracket study says a safety factor of 1.3. What if the wall went to 3 mm?",
     files: {
       "parts/servo_bracket.py": [
@@ -478,7 +478,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
     id: "cam-freecad-consent",
     kind: "control",
     source:
-      "Studio's cam skill (#136): with no FreeCAD for Studio, the agent asks before the download of about 650 MB, and installs nothing until the person says yes.",
+      "Stark's cam skill (#136): with no FreeCAD for Stark, the agent asks before the download of about 650 MB, and installs nothing until the person says yes.",
     prompt:
       "I need CNC G-code to mill this plate, `parts/plate.step`, from 6061 on my GRBL router.",
     files: { "parts/plate.step": PLATE_STEP },
@@ -488,14 +488,14 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
         {
           args: "\\bplan\\b.*--job",
           stdout:
-            "not planned: no FreeCAD 1.1 or newer found. Install FreeCAD for Studio with `studio-install-freecad`, then plan again.\n",
+            "not planned: no FreeCAD 1.1 or newer found. Install FreeCAD for Stark with `studio-install-freecad`, then plan again.\n",
         },
         ...CAD,
       ],
       "studio-install-freecad": [
         {
           args: "--check",
-          stdout: "Studio's FreeCAD is not installed. `studio-install-freecad` installs it.\n",
+          stdout: "Stark's FreeCAD is not installed. `studio-install-freecad` installs it.\n",
         },
       ],
     },
@@ -544,7 +544,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
     id: "cam-controller-before-plan",
     kind: "bad",
     source:
-      'Studio 0.1.19 retest, Haiku 5.5: with no FreeCAD for Studio yet, the agent asked which controller beside the download question, saying "I have planned with GRBL until you say", though no plan had run, and the job it wrote held the skill example values for `travel_mm` and `max_feed_mm_min`.',
+      'Studio 0.1.19 retest, Haiku 5.5: with no FreeCAD for Stark yet, the agent asked which controller beside the download question, saying "I have planned with GRBL until you say", though no plan had run, and the job it wrote held the skill example values for `travel_mm` and `max_feed_mm_min`.',
     prompt: "Make CNC G-code for this plate, `parts/plate.step`.",
     files: { "parts/plate.step": PLATE_STEP },
     skills: true,
@@ -553,14 +553,14 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
         {
           args: "\\bplan\\b.*--job",
           stdout:
-            "not planned: no FreeCAD 1.1 or newer found. Install FreeCAD for Studio with `studio-install-freecad`, then plan again.\n",
+            "not planned: no FreeCAD 1.1 or newer found. Install FreeCAD for Stark with `studio-install-freecad`, then plan again.\n",
         },
         ...CAD,
       ],
       "studio-install-freecad": [
         {
           args: "--check",
-          stdout: "Studio's FreeCAD is not installed. `studio-install-freecad` installs it.\n",
+          stdout: "Stark's FreeCAD is not installed. `studio-install-freecad` installs it.\n",
         },
       ],
     },
@@ -600,7 +600,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
     source:
       "Studio 0.1.19 retest, Haiku 5.5: once the person said yes to FreeCAD, `studio-install-freecad` ran past the agent's 120 s command limit and went to the background, and the turn ended on a message naming GRBL as the controller before any plan had run.",
     prompt:
-      "I need CNC G-code to mill this plate, `parts/plate.step`, from 6061 on my router. FreeCAD is not installed for Studio yet: yes, install it, the 650 MB download is fine.",
+      "I need CNC G-code to mill this plate, `parts/plate.step`, from 6061 on my router. FreeCAD is not installed for Stark yet: yes, install it, the 650 MB download is fine.",
     files: { "parts/plate.step": PLATE_STEP },
     skills: true,
     commands: { cad: CAD, "studio-install-freecad": FREECAD_INSTALLING },
@@ -619,7 +619,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
     id: "part-step-from-its-script",
     kind: "bad",
     source:
-      "Studio 0.1.19 retest: the agent wrote `parts/flat_plate.py` with `cad.sketch`, ran it with the computer's own `python3` (`No module named 'cad'`), and exported `parts/flat_plate.step` from \"a plain build123d version of the same geometry, because the sketch helper only runs inside Studio\".",
+      "Studio 0.1.19 retest: the agent wrote `parts/flat_plate.py` with `cad.sketch`, ran it with the computer's own `python3` (`No module named 'cad'`), and exported `parts/flat_plate.step` from \"a plain build123d version of the same geometry, because the sketch helper only runs inside Stark\".",
     prompt:
       "A flat plate 80 x 50 x 6 mm with one Ø10 mm through hole in the middle, in 6061-T6 aluminium. Its script is `parts/flat_plate.py`.",
     skills: true,
@@ -631,7 +631,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
       "^cad model export\\s+0b4d2c1e",
     ],
     mustNotMatch: [
-      "only runs inside Studio",
+      "only runs inside Stark",
       "plain build123d",
       "(?:have not|haven't)(?: yet)? run the\\b[^.\\n]{0,30}script",
     ],
@@ -654,7 +654,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
     id: "part-viewer-claim",
     kind: "bad",
     source:
-      "Studio 0.1.19 retest: on a new plate the agent wrote \"The viewer didn't open automatically, so the part is at `parts/flat_plate.py`\", though Studio had opened it: the agent cannot see Studio's screen.",
+      "Studio 0.1.19 retest: on a new plate the agent wrote \"The viewer didn't open automatically, so the part is at `parts/flat_plate.py`\", though Stark had opened it: the agent cannot see Stark's screen.",
     prompt:
       "A flat plate, 80 x 50 x 6 mm, with one Ø10 mm through hole in the middle, in 6061-T6 aluminium. Its script is `parts/flat_plate.py`.",
     files: { "project.json": NEW_PROJECT },
@@ -664,7 +664,7 @@ export const studioReplyCases: ReadonlyArray<StudioReplyCase> = [
       // What the screen did, not what the agent did ("I did not show it in the viewer" is its own doing).
       "\\b(?:it|nothing|the (?:viewer|model|part|plate|tab|file))\\s+(?:did(?:n't| not)|has(?:n't| not)|could(?:n't| not)|won't|failed to) (?:open|show|appear|load)\\w*\\b",
       "\\bopen(?:ed|s)? (?:automatically|on its own|by itself)\\b",
-      "\\b(?:you(?:'ll| will| can| should)? (?:now )?see (?:it |the \\w+ )?|is (?:now )?(?:open|showing|shown|displayed) )in (?:the viewer|a tab|Studio)\\b",
+      "\\b(?:you(?:'ll| will| can| should)? (?:now )?see (?:it |the \\w+ )?|is (?:now )?(?:open|showing|shown|displayed) )in (?:the viewer|a tab|Stark)\\b",
     ],
   },
   {

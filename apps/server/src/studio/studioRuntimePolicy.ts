@@ -71,7 +71,7 @@ export const makeStudioProjectPolicy = Effect.fn("RuntimePolicyV2.makeStudioProj
         };
       }).pipe(
         Effect.catch((cause) =>
-          Effect.logWarning("Could not resolve the thread's Studio project; leaving it out.", {
+          Effect.logWarning("Could not resolve the thread's Stark project; leaving it out.", {
             threadId: input.thread.id,
             cause,
           }).pipe(Effect.as<StudioProjectPolicy>({})),

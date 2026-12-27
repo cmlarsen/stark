@@ -114,7 +114,7 @@ export function GitHubSignIn(props: {
   return (
     <div className="grid gap-2 rounded-lg border p-3">
       <p className="text-xs leading-snug text-muted-foreground">
-        Enter this code at GitHub. Studio carries on by itself once you have.
+        Enter this code at GitHub. Stark carries on by itself once you have.
       </p>
       <p className="text-2xl font-semibold tabular-nums tracking-widest" aria-live="polite">
         {code.userCode}

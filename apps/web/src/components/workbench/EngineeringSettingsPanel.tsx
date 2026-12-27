@@ -26,7 +26,7 @@ import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { STANDARD_LABELS } from "./briefFolder";
 
 const MOUSE_LABELS: Record<ViewerMouse, string> = {
-  studio: "Studio",
+  studio: "Stark",
   solidworks: "SolidWorks",
   nx: "NX",
   fusion: "Fusion",
@@ -75,7 +75,7 @@ export function EngineeringSettingsPanel() {
           resetAction={
             mouse !== DEFAULT_CLIENT_SETTINGS.viewerMouse ? (
               <SettingResetButton
-                ariaLabel="Reset Navigate like to Studio"
+                ariaLabel="Reset Navigate like to Stark"
                 onClick={() =>
                   void updateClientSettings({ viewerMouse: DEFAULT_CLIENT_SETTINGS.viewerMouse })
                 }

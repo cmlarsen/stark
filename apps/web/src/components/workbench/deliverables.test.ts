@@ -159,7 +159,7 @@ describe("deliverablesPlan", () => {
     expect(plan.copies.map((copy) => copy.to)).toEqual(["models/arm.step"]);
     expect(plan.receipt).toContain("## Not checked");
     expect(plan.receipt).toContain(
-      "- Arm (arm.step): a file as it came, not built by Studio's CAD tools",
+      "- Arm (arm.step): a file as it came, not built by Stark's CAD tools",
     );
     expect(plan.receipt).not.toContain("###");
   });

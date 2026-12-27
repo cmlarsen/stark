@@ -35,7 +35,7 @@ export function ensureMySkills(root: string): void {
       {
         name: MY_SKILLS_PLUGIN_ID,
         version: "1.0.0",
-        description: "The skills you added or copied in Studio's Toolbox.",
+        description: "The skills you added or copied in Stark's Toolbox.",
       },
       null,
       2,

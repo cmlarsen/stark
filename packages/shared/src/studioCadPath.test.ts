@@ -2,10 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { keepStudioCadFirst, studioCadFirstPath } from "./studioCadPath.ts";
 
-const LAUNCHER = "/Users/a/.text-to-cad-studio/bin";
+const LAUNCHER = "/Users/a/.stark/bin";
 
-describe("Studio's own cad first on PATH", () => {
-  it("puts Studio's cad folder ahead of a person's own cad that their profile put first", () => {
+describe("Stark's own cad first on PATH", () => {
+  it("puts Stark's cad folder ahead of a person's own cad that their profile put first", () => {
     const shell = `/Users/a/.local/bin:/usr/bin:${LAUNCHER}:/bin`;
     expect(studioCadFirstPath(shell, LAUNCHER, "darwin")).toBe(
       `${LAUNCHER}:/Users/a/.local/bin:/usr/bin:/bin`,
@@ -21,10 +21,10 @@ describe("Studio's own cad first on PATH", () => {
   });
 
   it("on Windows splits on ; and matches the folder whatever its case", () => {
-    const launcher = "C:\\Users\\a\\.text-to-cad-studio\\bin";
+    const launcher = "C:\\Users\\a\\.stark\\bin";
     expect(
       studioCadFirstPath(
-        "C:\\Users\\a\\.local\\bin;c:\\users\\a\\.text-to-cad-studio\\bin\\;C:\\Windows",
+        "C:\\Users\\a\\.local\\bin;c:\\users\\a\\.stark\\bin\\;C:\\Windows",
         launcher,
         "win32",
       ),

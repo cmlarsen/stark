@@ -1255,7 +1255,7 @@ function CodexSignInDescription({
   );
 }
 
-export function CodexWelcomeCard({
+function CodexWelcomeCard({
   title,
   description,
   control,

@@ -1,16 +1,18 @@
-# Studio
+# Stark
 
-Studio is T3 Code made into a CAD app for mechanical engineers: an agent designs the part with
-[text-to-cad](https://github.com/earthtojake/text-to-cad) (the `text-to-cad/` submodule), and the
-model, drawings, strength check and versions sit beside the chat. [STUDIO.md](STUDIO.md) says how it
-is built and run. Studio's laws come first; T3 Code's guidance below holds where they say nothing.
+Stark takes a part from a chat to a finished 3D print on the person's own printer. It started from
+[Studio](https://github.com/amywork777/studio), which is T3 Code made into a CAD app with
+[text-to-cad](https://github.com/earthtojake/text-to-cad) (the `text-to-cad/` submodule). Folders,
+settings and comments keep Studio's name so its fixes can still be brought over; anything a person or
+an agent reads says Stark. [STUDIO.md](STUDIO.md) is Studio's own notes on how it is built and run.
+Stark's laws come first; T3 Code's guidance below holds where they say nothing.
 
-## Studio's laws
+## Stark's laws
 
 These are LAWS, not conventions: a change that breaks one is wrong even when it works. People own
-them. An agent may propose a new law, but never weakens or removes one without Amy's yes. Each law
+them. An agent may propose a new law, but never weakens or removes one without the maintainer's yes. Each law
 says what holds it: a lint rule or a test fails on a break, and a law held by review is checked by
-whoever reviews the change. Studio CI (`.github/workflows/studio-ci.yml`) runs the lint, the
+whoever reviews the change. Stark CI (`.github/workflows/studio-ci.yml`) runs the lint, the
 typecheck and the tests on every push to `main` and every change request.
 
 1. **Engineering words, never git's.** A person reads Project, Version, Sync, Revision, Design
@@ -33,39 +35,36 @@ typecheck and the tests on every push to `main` and every change request.
    tokens; review keeps `destructive`, `warning` and `success` for status._
 8. **NX and SolidWorks are the bar.** An engineer finds each thing where their CAD puts it.
    _Review._
-9. **Studio itself sends only anonymous counts.** Never prompts, file names or geometry. A project
-   leaves the machine only when the person turns on Sync or backs it up, to their own account. The
-   README lists every event, the receiver refuses anything else, and the off switch stops all of
-   them and deletes what was sent.
+9. **Stark sends no usage data.** No build ships with a receiver's address. The events the inherited
+   counting code knows are listed in the README, and never hold prompts, file names or geometry. A
+   project leaves the machine only when the person turns on Sync or backs it up, to their own account.
    _Tests: `apps/server/src/telemetry/usageDataListed.test.ts`,
    `apps/server/src/telemetry/StudioAnalytics.test.ts` and `infra/usage/src/events.test.mjs`._
-10. **Other people's code stays theirs.** Studio builds on two codebases it does not own: T3 Code,
+10. **Other people's code stays theirs.** Stark builds on two codebases it does not own: T3 Code,
     merged into this repository, and Jake's text-to-cad, the `text-to-cad/` submodule on
-    `studio-base` in its fork. Studio's own code goes in its own files and folders, and an edit to
+    `studio-base` in its fork. Stark's own code goes in its own files and folders, and an edit to
     one of theirs is the smallest hook that calls it, so their improvements merge in cleanly and
-    whose code is whose stays plain. Studio's changes to the CAD tools are commits on `studio-base`,
-    never edits made here. The T3 Code files Studio changes are exactly those in
+    whose code is whose stays plain. Stark's changes to the CAD tools are commits on `studio-base`,
+    never edits made here. The T3 Code files Stark changes are exactly those in
     `scripts/studio-t3-edits.txt`, which shrinks as hooks replace edits and grows only on purpose.
     What every user of theirs would want goes to them as a pull request instead. STUDIO.md says
     where each kind of change goes.
-    _The submodule: an edit inside it is not part of Studio until it is a commit there. Tests:
-    `scripts/studio-t3-edits.sh` (Studio CI's T3 Code edits job) for T3 Code. Review for new files
+    _The submodule: an edit inside it is not part of Stark until it is a commit there. Tests:
+    `scripts/studio-t3-edits.sh` (Stark CI's T3 Code edits job) for T3 Code. Review for new files
     on `studio-base`._
-11. **Mac and Windows.** Studio ships for both, and no release goes out until its Mac and Windows
-    builds have both passed their checks (STUDIO.md, Releasing). A change that could differ between
-    them (paths, processes, the shell, installers) says how it was checked on each, or that it was
-    not.
-    _Review, and the Windows build (`.github/workflows/studio-windows.yml`)._
-12. **Every one of Jake's skills is in Studio.** Each skill in Jake's text-to-cad ships in the app
-    and has its own tile in the Toolbox, with what it does, something to try and at least one job.
-    A skill Jake adds comes into Studio with its tile and jobs, never left for later. Where a
-    skill does more than one job, each job is a skill of its own too (`$fdm`, `$board-fab`), with its
-    own tile, so each can be called on its own.
-    _Tests: `apps/web/src/components/workbench/library/toolboxSkills.test.ts` for the Toolbox,
-    `apps/web/src/components/workbench/jobSkills.test.ts` for the job skills, the
-    app build, which stops on a skill it leaves out, and
-    `.github/workflows/studio-jakes-skills.yml`, which checks Jake's main against Studio's pin
-    every day._
+11. **Mac first.** Stark is built and checked on Macs. The Windows code from Studio stays, so a change
+    that would break it says so, but nobody checks Windows builds here yet.
+    _Review._
+12. **Every text-to-cad skill is in Stark.** Each has its own tile in the Toolbox, with what it does,
+    something to try and at least one job. Where a skill does more than one job, each job is a skill
+    of its own too (`$fdm`, `$board-fab`), so each can be called on its own.
+    _Tests: `apps/web/src/components/workbench/library/toolboxSkills.test.ts` and
+    `apps/web/src/components/workbench/jobSkills.test.ts`._
+13. **A person starts every print.** An agent may slice, preview and look at the printer. Starting,
+    pausing, resuming and cancelling belong to the Print page, after the person has said the plate is
+    empty and the filament is right. No slicer or its presets are ever bundled: Stark uses the one
+    installed, and only reads its settings.
+    _Tests: `studio-plugins/print/server/print.test.mjs`._
 
 # T3 Code
 

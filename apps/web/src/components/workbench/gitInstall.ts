@@ -19,15 +19,15 @@ export function gitInstallSteps(os: ExecutionEnvironmentPlatformOs | undefined):
     return {
       before: "Open Terminal and run ",
       command: MAC_COMMAND,
-      after: ", then restart Studio.",
+      after: ", then restart Stark.",
     };
   }
   if (os === "windows") {
-    return { before: "Install Git for Windows, then restart Studio.", command: null, after: "" };
+    return { before: "Install Git for Windows, then restart Stark.", command: null, after: "" };
   }
   return {
     before: "On a Mac, open Terminal and run ",
     command: MAC_COMMAND,
-    after: ". On Windows, install Git for Windows. Then restart Studio.",
+    after: ". On Windows, install Git for Windows. Then restart Stark.",
   };
 }

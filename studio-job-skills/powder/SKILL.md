@@ -5,7 +5,7 @@ description: "Check for powder printing, one job of the cad skill. Use when the 
 
 # Check for powder printing
 
-One job, the same one as the "Check for powder printing" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Check for powder printing" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the part for powder printing (SLS or MJF): wall thickness, small holes and features, and powder trapped inside. Tell me what to change.

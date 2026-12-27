@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""How much of a new Studio an update downloads: two of electron-builder's blockmaps, compared as electron-updater
+"""How much of a new Stark an update downloads: two of electron-builder's blockmaps, compared as electron-updater
 compares them (`computeOperations` in its differential downloader). A block of the new file whose checksum and size
 the old file has is copied from the app on disk; every other block is downloaded.
 

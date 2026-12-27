@@ -45,4 +45,4 @@ Read from the board's file and from its drill file, `fab/servo_power.drl`.
 | ❓ need more info | Parts list | None. The project has no schematic, and the parts list is made from it. On the board, J1 (USB4105-GF-A) and U1 (AMS1117-3.3) carry a part name. The other parts carry only a value. | A maker's part number for every part | Draw the schematic with a part number on each part, then make the parts list from it. |
 | ❓ need more info | The files the fab receives | [The fabrication files](servo_power_fab.md) were made and listed. They were not opened in a Gerber viewer. | Every layer present and lined up with the drill file | Open the Gerbers and the drill file in a Gerber viewer before an order. The board's pictures are not a manufacturing plot. |
 
-With the review before ordering skill, Studio reviews a board against the fab's limits, its decoupling, its track widths for the current and its parts list.
+With the review before ordering skill, Stark reviews a board against the fab's limits, its decoupling, its track widths for the current and its parts list.

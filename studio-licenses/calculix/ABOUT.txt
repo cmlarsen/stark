@@ -1,6 +1,6 @@
 CalculiX
 
-Studio's strength checks run CalculiX's solver, ccx, as a program of its own. CalculiX is by
+Stark's strength checks run CalculiX's solver, ccx, as a program of its own. CalculiX is by
 Guido Dhondt and Klaus Wittig, and is free software under the GNU General Public License,
 version 2. Its text follows.
 

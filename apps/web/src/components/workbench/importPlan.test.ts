@@ -46,7 +46,7 @@ describe("planImport", () => {
     expect(plan.loose).toEqual([]);
   });
 
-  it("leaves models right in a root to be sorted, and skips folders already in Studio", () => {
+  it("leaves models right in a root to be sorted, and skips folders already in Stark", () => {
     const plan = planImport(
       [
         {
@@ -128,7 +128,7 @@ describe("new files since a scan", () => {
     file("/Users/amy/Downloads/clip/clip v2.step", "model", 10, 500),
   ];
 
-  it("keeps models and drawings changed since, outside Studio's folders", () => {
+  it("keeps models and drawings changed since, outside Stark's folders", () => {
     const fresh = freshFiles(files, 100, [studioFolderKey("/Users/amy/Downloads/clip")]);
     expect(fresh.map((entry) => entry.path)).toEqual(["/Users/amy/Downloads/gear guard.step"]);
   });

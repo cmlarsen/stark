@@ -269,7 +269,7 @@ function ImportDialog(props: {
           : {
               type: "error",
               title: "Nothing was imported",
-              description: "Studio could not add those folders.",
+              description: "Stark could not add those folders.",
             },
       );
       if (made > 0) onClose();
@@ -290,7 +290,7 @@ function ImportDialog(props: {
       toastManager.add({
         type: "error",
         title: "Import failed",
-        description: error instanceof Error ? error.message : "Studio could not finish the import.",
+        description: error instanceof Error ? error.message : "Stark could not finish the import.",
       });
     }
     setBusy(false);
@@ -308,9 +308,9 @@ function ImportDialog(props: {
       <DialogPopup className="max-w-3xl">
         {bridge === null ? (
           <DialogHeader>
-            <DialogTitle>Import works in the Studio app</DialogTitle>
+            <DialogTitle>Import works in the Stark app</DialogTitle>
             <DialogDescription>
-              Open Studio on your computer to scan its folders and import files.
+              Open Stark on your computer to scan its folders and import files.
             </DialogDescription>
           </DialogHeader>
         ) : step === "scan" ? (
@@ -318,9 +318,9 @@ function ImportDialog(props: {
             <DialogHeader>
               <DialogTitle>Import what you already have</DialogTitle>
               <DialogDescription>
-                Studio scans the folders you pick for engineering files: CAD models, drawings, parts
+                Stark scans the folders you pick for engineering files: CAD models, drawings, parts
                 lists, datasheets and photos of parts. It groups them into projects. Your files stay
-                where they are. Studio works in each project's own folder: changes the agent makes
+                where they are. Stark works in each project's own folder: changes the agent makes
                 are made to your files there.
               </DialogDescription>
             </DialogHeader>
@@ -438,7 +438,7 @@ function ImportDialog(props: {
               </DialogTitle>
               <DialogDescription>
                 Each brings its models, drawings, parts lists and photos together. Uncheck any you
-                don't want. Studio works in each project's own folder: changes the agent makes are
+                don't want. Stark works in each project's own folder: changes the agent makes are
                 made to your files there.
               </DialogDescription>
             </DialogHeader>
@@ -501,7 +501,7 @@ function ImportDialog(props: {
               </div>
               {plan.projects.length === 0 && plan.loose.length === 0 && scanning === null ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  No CAD models or drawings found there that Studio doesn't have already.
+                  No CAD models or drawings found there that Stark doesn't have already.
                 </p>
               ) : null}
               <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -546,8 +546,8 @@ function ImportDialog(props: {
             <DialogHeader>
               <DialogTitle>Sort files</DialogTitle>
               <DialogDescription>
-                Studio proposes where each loose file goes; a file placed in a project is copied
-                into its folder. Copies and older versions stay where they are.
+                Stark proposes where each loose file goes; a file placed in a project is copied into
+                its folder. Copies and older versions stay where they are.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>

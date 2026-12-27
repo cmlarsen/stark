@@ -2,15 +2,15 @@
 
 ## Summary
 
-A small desk lamp, printed in PETG on a Bambu Lab printer with bought hardware: a round base with a 499 g steel weight bonded underneath, one arm on a hinge at the base, and a head with an LED module on a hinge at the arm's end. Each hinge is an M5 × 30 socket head screw and a nylon insert locknut through two cheeks that clamp the arm, so it holds where it is set. It is an example project to learn Studio with: eleven parts of eight kinds, checked for fit and range of motion, drawn and given work instructions.
+A small desk lamp, printed in PETG on a Bambu Lab printer with bought hardware: a round base with a 499 g steel weight bonded underneath, one arm on a hinge at the base, and a head with an LED module on a hinge at the arm's end. Each hinge is an M5 × 30 socket head screw and a nylon insert locknut through two cheeks that clamp the arm, so it holds where it is set. It is an example project to learn Stark with: eleven parts of eight kinds, checked for fit and range of motion, drawn and given work instructions.
 
 ## The problem and who has it
 
-A desk needs light in front of it, aimed where the work is, from a lamp that is moved by hand and stays put. The brief names no user beyond a person learning Studio: who uses the lamp, at what desk and for what work, is an open question.
+A desk needs light in front of it, aimed where the work is, from a lamp that is moved by hand and stays put. The brief names no user beyond a person learning Stark: who uses the lamp, at what desk and for what work, is an open question.
 
 ## Users and use cases
 
-- A person learning Studio opens the project to see the `cad`, fit and motion, drawing and work-instruction outputs.
+- A person learning Stark opens the project to see the `cad`, fit and motion, drawing and work-instruction outputs.
 - Whoever builds one prints the three PETG parts, has the weight cut, buys the hardware and the LED module, and puts it together from the work instructions.
 - In use, the lamp stands on a desk; its arm is swung down or up and its head tilted to aim the light, and both stay where they are left.
 

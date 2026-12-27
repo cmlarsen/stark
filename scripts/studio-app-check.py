@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Checks an installed or built Studio the way a friend's first hour would use it: by the CAD tools the app carries,
+"""Checks an installed or built Stark the way a friend's first hour would use it: by the CAD tools the app carries,
 not the checkout's. First, every package a skill's part script names in its header imports in the app's own Python,
 where the viewer runs a part (`skill_imports`). Then, with that Python and a home of its own, it starts the bundled
 CAD server (`cad server start`: from text-to-cad 0.11.12 a command no longer starts one), asks the plugin's MCP server
-for Studio's CAD views as the app does (`views_offered`), builds the motor mount example's plate, rebuilds all of
+for Stark's CAD views as the app does (`views_offered`), builds the motor mount example's plate, rebuilds all of
 every example's delivered STEP files and compares each with the one the example ships with, then solves every
 example's strength study and holds each answer to the one the example ships with. Last, nothing it ran may have
 written outside the CAD tools' own folders (`stray_writes`). No pass, no release.
 
     python3 scripts/studio-app-check.py <the app's studio folder>
 
-The studio folder is `Studio.app/Contents/Resources/studio` on a Mac and `resources\\studio` beside Studio.exe on
+The studio folder is `Stark.app/Contents/Resources/studio` on a Mac and `resources\\studio` beside Stark.exe on
 Windows. Nothing it writes is the person's: the home is a scratch folder, removed after, and the engine listens on
 its own port (`check_engine_port`), never the app's (3345) or a checkout's (3346), so it never retires either,
 and one a leftover engine from an earlier check holds never stops it.
@@ -97,7 +97,7 @@ def main() -> int:
             "CAD_ENGINE_PORT": check_engine_port(),
             "CAD_LAUNCHER_DIR": str(home / "bin"),
             # As the app's: its CAD tools never update themselves to the index's cad mid-check, which speaks
-            # another worker contract than Studio's.
+            # another worker contract than Stark's.
             "CAD_UPDATE_CHECK": "0",
             "CAD_TELEMETRY": "0",
             "CAD_STUDIO_ENGINE": "1",
@@ -206,14 +206,14 @@ def skill_imports(bundle: Path, python: Path) -> int:
     return 1 if failed else 0
 
 
-# The tools Studio's viewer needs from the plugin's MCP server: the CAD tab and the engine's HTTP door.
+# The tools Stark's viewer needs from the plugin's MCP server: the CAD tab and the engine's HTTP door.
 VIEW_TOOLS = ("cad_open", "cad_http")
 
 
 def views_offered(bundle: Path, env: dict[str, str], home: Path) -> int:
     """The plugin's MCP server, run as the app runs it (its codex.mcp.json's command, arguments and settings), offers
-    Studio (`t3code`, declaring MCP Apps) the CAD views. text-to-cad 0.11.12+ serves views only to a client named
-    codex unless told otherwise (`CAD_MCP_PRESENTATION`), and a Studio without them opens no model."""
+    Stark (`t3code`, declaring MCP Apps) the CAD views. text-to-cad 0.11.12+ serves views only to a client named
+    codex unless told otherwise (`CAD_MCP_PRESENTATION`), and a Stark without them opens no model."""
     started = time.monotonic()
     plugins = sorted(bundle.glob("marketplace/plugins/*/codex.mcp.json"))
     if not plugins:
@@ -261,7 +261,7 @@ def views_offered(bundle: Path, env: dict[str, str], home: Path) -> int:
         process.kill()
         process.wait(timeout=30)
     missing = [name for name in VIEW_TOOLS if name not in names]
-    print(f"{'FAIL' if missing else 'ok  '} the plugin's MCP server offers Studio {', '.join(VIEW_TOOLS)}"
+    print(f"{'FAIL' if missing else 'ok  '} the plugin's MCP server offers Stark {', '.join(VIEW_TOOLS)}"
           f"{f' (missing {missing}; offered {names or None})' if missing else ''} ({time.monotonic() - started:.0f} s)",
           flush=True)
     return 1 if missing else 0
@@ -271,14 +271,14 @@ def views_offered(bundle: Path, env: dict[str, str], home: Path) -> int:
 # them) and the check's copies and results.
 OWN_FOLDERS = ("cad", "bin", "sample", "compared", "solved")
 # ezdxf's list of the computer's fonts. Only XDG_CACHE_HOME moves it, which would move every tool's cache with it, and
-# it holds no CAD data, so it can't clash with a text-to-cad installed beside Studio.
+# it holds no CAD data, so it can't clash with a text-to-cad installed beside Stark.
 SHARED_FILES = (Path(".cache", "ezdxf", "font_manager_cache.json"),)
 
 
 def stray_writes(home: Path) -> int:
     """Every file the check's runs left in the scratch home outside the CAD tools' own folders: what the app would have
     written into the person's home, where a text-to-cad installed beside it keeps its data (Jake's condition for
-    Studio's own copy). On Windows the home is %USERPROFILE%; %LOCALAPPDATA% is not watched."""
+    Stark's own copy). On Windows the home is %USERPROFILE%; %LOCALAPPDATA% is not watched."""
     stray = sorted(
         path.relative_to(home)
         for path in home.rglob("*")
@@ -286,7 +286,7 @@ def stray_writes(home: Path) -> int:
         and path.relative_to(home).parts[0] not in OWN_FOLDERS
         and path.relative_to(home) not in SHARED_FILES
     )
-    print(f"{'FAIL' if stray else 'ok  '} the CAD tools wrote nothing outside Studio's own folders"
+    print(f"{'FAIL' if stray else 'ok  '} the CAD tools wrote nothing outside Stark's own folders"
           f"{': ' + ', '.join(map(str, stray[:20])) if stray else ''}", flush=True)
     return 1 if stray else 0
 

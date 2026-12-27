@@ -40,7 +40,7 @@ export function missingFolderNotice(
   const name = project?.name.trim() || "this project";
   const where = project?.folders[0];
   return {
-    title: `Studio can't find ${name}'s folder`,
+    title: `Stark can't find ${name}'s folder`,
     description: where
       ? `It should be at ${where}. Move the folder back there, then open the project again.`
       : "Its folder was moved or deleted. Move it back, then open the project again.",

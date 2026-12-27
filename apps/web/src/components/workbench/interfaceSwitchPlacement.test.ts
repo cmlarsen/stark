@@ -11,7 +11,7 @@ describe("where the Interface switch is listed", () => {
     expect(interfaceSwitchPlacement(true, true)).toBe("advanced");
   });
 
-  it("is nowhere where Studio offers no choice", () => {
+  it("is nowhere where Stark offers no choice", () => {
     expect(interfaceSwitchPlacement(true, false)).toBeNull();
     expect(interfaceSwitchPlacement(false, false)).toBeNull();
   });

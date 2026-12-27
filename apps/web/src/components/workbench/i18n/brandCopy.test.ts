@@ -61,29 +61,29 @@ const SHOWN_ONLY_BY_HIDDEN_FEATURES: ReadonlyArray<readonly [T3Feature, string]>
 ];
 
 describe("brandCopy", () => {
-  it("puts the app's name in T3's text, in Studio's words where it rewords one", () => {
-    nameApp("Studio");
-    expect(brandCopy("Restart T3 Code on this device.")).toBe("Restart Studio on this device.");
-    expect(brandCopy("{host} runs an older T3 Code")).toBe("{host} runs an older Studio");
+  it("puts the app's name in T3's text, in Stark's words where it rewords one", () => {
+    nameApp("Stark");
+    expect(brandCopy("Restart T3 Code on this device.")).toBe("Restart Stark on this device.");
+    expect(brandCopy("{host} runs an older T3 Code")).toBe("{host} runs an older Stark");
     expect(brandCopy("Restart the T3 server on {label} so it runs {appVersion}")).toBe(
-      "Restart the Studio server on {label} so it runs {appVersion}",
+      "Restart the Stark server on {label} so it runs {appVersion}",
     );
     expect(brandCopy("T3 Connect is not available in this build.")).toBe(
       "Other apps cannot connect in this build.",
     );
-    expect(brandCopy("Read a T3 thread")).toBe("Read a Studio thread");
+    expect(brandCopy("Read a T3 thread")).toBe("Read a Stark thread");
     expect(brandCopy("See your agents, import projects, and set up your phone.")).toBe(
       "See your agents and import projects.",
     );
     expect(
       brandCopy("For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix."),
-    ).toBe("For example, studio or studio/ produces studio/add-search. Leave empty for no prefix.");
+    ).toBe("For example, stark or stark/ produces stark/add-search. Leave empty for no prefix.");
   });
 
   // A T3 merge that brings a sentence naming one of T3's own products fails here: hide the feature
   // that shows it (`hiddenT3Features.ts`), or reword the sentence in `studioBrandCopy.ts`.
-  it("leaves no T3 name in Studio's copy outside the products Studio hides", () => {
-    nameApp("Studio");
+  it("leaves no T3 name in Stark's copy outside the products Stark hides", () => {
+    nameApp("Stark");
     const named = englishSource()
       .map(brandCopy)
       .filter((text) => {
@@ -95,8 +95,8 @@ describe("brandCopy", () => {
 
   // The same for T3's `t3` command and its `t3/` examples: reword the sentence, or hide the
   // feature that shows it and list the sentence above.
-  it("names no `t3` command in Studio's copy outside the features Studio hides", () => {
-    nameApp("Studio");
+  it("names no `t3` command in Stark's copy outside the features Stark hides", () => {
+    nameApp("Stark");
     const source = englishSource();
     const hidden = new Set(SHOWN_ONLY_BY_HIDDEN_FEATURES.map(([, text]) => text));
     for (const [feature, text] of SHOWN_ONLY_BY_HIDDEN_FEATURES) {

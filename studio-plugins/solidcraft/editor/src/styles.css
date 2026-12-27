@@ -1,4 +1,4 @@
-/* Studio's look, from the host's MCP Apps variables, with Studio's own values as fallbacks. */
+/* Stark's look, from the host's MCP Apps variables, with Stark's own values as fallbacks. */
 :root {
   --bg: var(--color-background-primary, #1b1c1f);
   --panel: var(--color-background-secondary, #222327);
@@ -378,7 +378,7 @@ button:disabled {
   min-height: 26px;
 }
 
-/* Tooltips: Studio's own Tooltip cannot run in a view, so a hint from data-tip. */
+/* Tooltips: Stark's own Tooltip cannot run in a view, so a hint from data-tip. */
 [data-tip] {
   position: relative;
 }

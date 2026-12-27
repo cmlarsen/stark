@@ -77,10 +77,10 @@ it("never wires T3's own analytics sender", () => {
     NodePath.join(SERVER_SOURCE, "studio", "StudioServerLayers.ts"),
     "utf8",
   );
-  assert.include(server, "StudioServerLayers.layerAnalytics", "server.ts provides Studio's layer");
+  assert.include(server, "StudioServerLayers.layerAnalytics", "server.ts provides Stark's layer");
   assert.match(
     studioLayers,
     /\blayerAnalytics = StudioAnalytics\.layer\b/u,
-    "Studio's analytics layer is StudioAnalytics",
+    "Stark's analytics layer is StudioAnalytics",
   );
 });

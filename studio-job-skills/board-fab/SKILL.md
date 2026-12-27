@@ -5,7 +5,7 @@ description: "Fabrication files, one job of the pcb skill. Use when the person a
 
 # Fabrication files
 
-One job, the same one as the "Fabrication files" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Fabrication files" tile in a part's Toolbox in Stark. Do it with
 the `pcb` skill: read that skill first and follow it, then do what the person asks:
 
 > Export the fabrication files for the board: gerbers, drill files, the parts list and the placement file. Ask me which fab it is for.

@@ -5,7 +5,7 @@ description: "Motion to play, one job of the cad skill. Use when the person asks
 
 # Motion to play
 
-One job, the same one as the "Motion to play" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Motion to play" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Add a motion to the assembly that takes it through its range of motion, for the viewer's Motion to play. If it has one already, tell me its name and how to play it.

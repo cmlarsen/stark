@@ -5,7 +5,7 @@ description: "Flat pattern DXF, one job of the cad skill. Use when the person as
 
 # Flat pattern DXF
 
-One job, the same one as the "Flat pattern DXF" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Flat pattern DXF" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Make a cut-ready DXF of the part for laser or waterjet cutting. If it is bent sheet metal, flatten it and put its bend lines on a layer of their own.

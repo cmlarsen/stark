@@ -174,7 +174,7 @@ export function SkillDetail(props: {
             </div>
           ) : content.error !== null ? (
             <p className="text-sm text-muted-foreground">
-              Could not read this skill. Restart Studio and try again.
+              Could not read this skill. Restart Stark and try again.
             </p>
           ) : file === null || file.endsWith(".md") ? (
             <div className="min-w-0">

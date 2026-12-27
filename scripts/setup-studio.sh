@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sets Studio up on a Mac from this checkout. Run it once after cloning, and again after pulling
+# Sets Stark up on a Mac from this checkout. Run it once after cloning, and again after pulling
 # changes: each step adds only what is missing or changed. It fetches the text-to-cad submodule at
 # its pin, installs the app's packages, the CAD
 # plugin's Python environment (text-to-cad/.venv) and its built pieces; the CAD server draws part
 # pictures in that Python, with no browser. It asks for nothing and changes no shell settings. Then
-# scripts/run-studio.sh starts Studio.
+# scripts/run-studio.sh starts Stark.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,7 +24,7 @@ command -v node >/dev/null 2>&1 ||
   stop "Node is missing. Install Node 24 from https://nodejs.org, then run this again."
 node_major="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$node_major" -ge 24 ] ||
-  stop "Studio needs Node 24 or newer, and this Mac has $(node -v). Install Node 24 from https://nodejs.org, then run this again."
+  stop "Stark needs Node 24 or newer, and this Mac has $(node -v). Install Node 24 from https://nodejs.org, then run this again."
 # uv sets up the CAD plugin's Python, downloading the Python it needs.
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v uv >/dev/null 2>&1; then
@@ -33,10 +33,10 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 echo "Node $(node -v), $(uv --version)"
 
-step "Fetching text-to-cad at Studio's pin"
+step "Fetching text-to-cad at Stark's pin"
 git -C "$ROOT" submodule update --init text-to-cad
 
-step "Installing Studio's packages"
+step "Installing Stark's packages"
 cd "$ROOT"
 if command -v vp >/dev/null 2>&1; then
   vp install
@@ -57,7 +57,7 @@ cd "$CAD"
 # and with the `fea` group strength checks' mesher and solver (netgen, cad-ccx's CalculiX), as the
 # Mac app has them, so a check runs here at once rather than making an environment for them first.
 uv sync --locked --python 3.14 --group fea
-# And what Studio's own skills' part scripts import, as the app's Python has it.
+# And what Stark's own skills' part scripts import, as the app's Python has it.
 uv pip install --python .venv -r "$ROOT/scripts/studio-python-requirements.txt"
 
 step "Building the CAD plugin's viewer and runtime"
@@ -69,8 +69,8 @@ step "Checking for Claude Code"
 if command -v claude >/dev/null 2>&1; then
   echo "Claude Code is installed. If you haven't signed in yet, run: claude auth login"
 else
-  echo "Studio's AI runs on Claude Code, which is not installed yet."
+  echo "Stark's AI runs on Claude Code, which is not installed yet."
   echo "Install it from https://claude.com/product/claude-code, then run: claude auth login"
 fi
 
-printf '\n\033[1mStudio is set up.\033[0m Start it with:\n\n  %s/scripts/run-studio.sh\n\n' "$ROOT"
+printf '\n\033[1mStark is set up.\033[0m Start it with:\n\n  %s/scripts/run-studio.sh\n\n' "$ROOT"

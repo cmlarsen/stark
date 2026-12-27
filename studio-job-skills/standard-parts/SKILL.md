@@ -1,11 +1,11 @@
 ---
 name: standard-parts
-description: "Off-the-shelf parts, with the cad skill. Use whenever the person asks for a screw, nut, washer, bearing, retaining ring, O-ring or other bought part by its standard or name (an ISO 4762 M3 x 8, a 608 bearing), or a design needs fasteners or bought parts in its model, and when the person asks for $standard-parts; it says how to do it in Studio."
+description: "Off-the-shelf parts, with the cad skill. Use whenever the person asks for a screw, nut, washer, bearing, retaining ring, O-ring or other bought part by its standard or name (an ISO 4762 M3 x 8, a 608 bearing), or a design needs fasteners or bought parts in its model, and when the person asks for $standard-parts; it says how to do it in Stark."
 ---
 
 # Off-the-shelf parts
 
-One job, the same one as the "Off-the-shelf parts" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Off-the-shelf parts" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Find the off-the-shelf parts the part needs, such as fasteners and bearings, with $standard-parts: each one's model from its standard or its maker, placed where it goes, and where to buy it.
@@ -32,7 +32,7 @@ A part number, price or supplier is only one you read on the supplier's page thi
 
 ## Standard hardware: one script per size
 
-Every bought part lives in `parts/imported/`, which Studio shows as Reference parts, apart from
+Every bought part lives in `parts/imported/`, which Stark shows as Reference parts, apart from
 the parts the project designs. Each distinct size is a part of its own,
 `parts/imported/<name>.py`, writing its STEP beside it. `<name>` is the standard and size as a
 Python name (`iso4762_m3x8`):

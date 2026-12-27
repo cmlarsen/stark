@@ -55,7 +55,7 @@ export function jobSkillFiles(job: JobSkillJob): Readonly<Record<string, string>
       ? `${job.label}, one job of the ${job.skill} skill. Use when the person asks for $${job.id} ` +
         `by name; it hands off to the ${job.skill} skill.`
       : `${job.label}, with the ${job.skill} skill. Use whenever ${job.useWhen}, and when the ` +
-        `person asks for $${job.id}; it says how to do it in Studio.`;
+        `person asks for $${job.id}; it says how to do it in Stark.`;
   const skill = [
     "---",
     `name: ${job.id}`,
@@ -64,7 +64,7 @@ export function jobSkillFiles(job: JobSkillJob): Readonly<Record<string, string>
     "",
     `# ${job.label}`,
     "",
-    `One job, the same one as the "${job.label}" tile in a part's Toolbox in Studio. Do it with`,
+    `One job, the same one as the "${job.label}" tile in a part's Toolbox in Stark. Do it with`,
     `the \`${job.skill}\` skill: read that skill first and follow it, then do what the person asks:`,
     "",
     `> ${ask}`,

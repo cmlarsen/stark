@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Builds Studio as a desktop app that runs with nothing else installed: on an Apple silicon Mac,
-# release/Studio-<version>-arm64.dmg; on Windows (in Git Bash), the installer
-# release/Studio-<version>-x64.exe. It carries the CAD tools with a Python of their own, and its
+# Builds Stark as a desktop app that runs with nothing else installed: on an Apple silicon Mac,
+# release/Stark-<version>-arm64.dmg; on Windows (in Git Bash), the installer
+# release/Stark-<version>-x64.exe. It carries the CAD tools with a Python of their own, and its
 # first screen installs Claude Code and signs in.
 #
 # On a Mac, unsigned (the default), it is signed ad hoc: the person opening it chooses Open Anyway
 # once (System Settings, Privacy & Security), and a new version is a new download. With
 # STUDIO_SIGN=1 it is signed with the Developer ID Application certificate in this Mac's keychain,
 # notarized by Apple (APPLE_KEYCHAIN_PROFILE names the credentials `xcrun notarytool
-# store-credentials` saved), and it updates itself from the releases of amywork777/studio-download
+# store-credentials` saved), and it updates itself from the releases of cmlarsen/stark
 # (scripts/lib/studio-app.ts). On Windows it updates itself signed or not; unsigned, Windows warns
 # the first time it opens (More info, then Run anyway). STUDIO_SIGN=1 there signs it with Microsoft
 # Trusted Signing, set up in the AZURE_* settings T3 Code's build reads.
@@ -58,7 +58,7 @@ case "$(uname -s)" in
     venv_python="$CAD/.venv/Scripts/python.exe"
     bundle_python="$BUNDLE/python/python.exe"
     ;;
-  *) stop "Build the Studio app on an Apple silicon Mac, or on Windows in Git Bash." ;;
+  *) stop "Build the Stark app on an Apple silicon Mac, or on Windows in Git Bash." ;;
 esac
 # A path as Windows programs (node, uv, Python) take it; on a Mac, as it is.
 native() {
@@ -74,7 +74,7 @@ rust_minor="$(printf '%s' "$rust" | cut -d. -f2)"
 [ "${rust%%.*}" = 1 ] && [ "${rust_minor:-0}" -ge 95 ] ||
   stop "The desktop build needs Rust 1.95 or newer; this computer has ${rust:-none}. Run rustup update stable, or install 1.95 and set RUSTUP_TOOLCHAIN=1.95."
 # The app carries Electron's license and Chromium's as files (the bundle's licenses folder, below).
-# A Windows app has both beside Studio.exe already, where electron-builder leaves them; from a Mac
+# A Windows app has both beside Stark.exe already, where electron-builder leaves them; from a Mac
 # app it takes them out, so a Mac build copies them from the Electron this checkout installed, the
 # version the app is built on. Looked for now, so a build that lacks them stops in its first second.
 electron_notices=""
@@ -110,11 +110,11 @@ fi
 rm -rf "$TMPDIR"
 mkdir -p "$TMPDIR"
 
-step "Checking text-to-cad is at Studio's pin"
-# text-to-cad is a submodule (STUDIO.md): the app ships the commit Studio pins, never another.
+step "Checking text-to-cad is at Stark's pin"
+# text-to-cad is a submodule (STUDIO.md): the app ships the commit Stark pins, never another.
 [ -f "$CAD/package.json" ] || git -C "$ROOT" submodule update --init text-to-cad
 case "$(git -C "$ROOT" submodule status text-to-cad)" in
-  +*) stop "text-to-cad is checked out at another commit than Studio pins. Run git submodule update text-to-cad, or commit the new pin first." ;;
+  +*) stop "text-to-cad is checked out at another commit than Stark pins. Run git submodule update text-to-cad, or commit the new pin first." ;;
 esac
 
 step "Building the CAD tools' runtime and page"
@@ -155,7 +155,7 @@ rm -rf "$CAD/packages/cad/build"
 uv build --wheel --out-dir "$(native "$work")" "$(native "$CAD/packages/cad")"
 # The versions the checkout's CAD tools run on, so the app runs the same ones.
 uv pip freeze --python "$(native "$venv_python")" | grep -v -E '^-e |^cad(-server|-mcp)?==|^ziglang' >"$work/constraints.txt"
-# With them, what Studio's own skills' part scripts import (scripts/studio-python-requirements.txt).
+# With them, what Stark's own skills' part scripts import (scripts/studio-python-requirements.txt).
 uv pip install --python "$(native "$bundle_python")" --break-system-packages \
   -c "$(native "$work/constraints.txt")" \
   "cad[build123d,netgen,calculix,trimesh,omega] @ $(wheel_url cad)" \
@@ -165,7 +165,7 @@ uv pip install --python "$(native "$bundle_python")" --break-system-packages \
 # from the archive its record names (direct_url.json): here the build's wheel, gone once the build ends.
 # So the app keeps the library's wheel (`wheels`, which it names to the CAD tools as
 # CAD_UPDATE_FIND_LINKS, studioAppBundle.ts) and the records go: `cad==<version>` then resolves to that
-# wheel, Studio's text-to-cad, before the index's.
+# wheel, Stark's text-to-cad, before the index's.
 mkdir -p "$BUNDLE/wheels"
 cp "$work"/cad-*.whl "$BUNDLE/wheels/"
 "$bundle_python" - <<'PY'
@@ -206,18 +206,18 @@ done
 step "Laying out the CAD plugin"
 text_to_cad="$(tr -d '[:space:]' <"$CAD/VERSION")"
 "$bundle_python" "$(native "$ROOT/scripts/studio-app-plugin.py")" "$(native "$CAD")" "$(native "$BUNDLE/marketplace")"
-# Studio's law 12 (AGENTS.md): every skill of text-to-cad's ships in the app.
+# Stark's law 12 (AGENTS.md): every skill of text-to-cad's ships in the app.
 skills_of() { find "$1" -mindepth 2 -maxdepth 2 -name SKILL.md | awk -F/ '{print $(NF-1)}' | sort; }
-# text-to-cad's skills (law 12) and Studio's job skills (scripts/studio_job_skills.py), all of them.
+# text-to-cad's skills (law 12) and Stark's job skills (scripts/studio_job_skills.py), all of them.
 left_out="$(comm -23 <(cat <(skills_of "$CAD/skills") <(skills_of "$ROOT/studio-job-skills") | sort) <(skills_of "$BUNDLE"/marketplace/plugins/*/skills))"
 [ -z "$left_out" ] || stop "The app's CAD plugin leaves out these skills: $(echo $left_out)"
 # The Electron profile's folder is named by the app's id, which no other app shares; a folder
 # called "studio" could be any app's of that name.
-# A build sends anonymous usage counts, once the person says yes, to Studio's usage receiver
+# A build sends anonymous usage counts, once the person says yes, to Stark's usage receiver
 # (infra/usage), or to STUDIO_USAGE_URL; STUDIO_USAGE_URL= (empty) makes one that sends nothing.
 # No build carries a database key: the receiver holds it.
 usage_url=""
-STUDIO_USAGE_URL="${STUDIO_USAGE_URL-https://studio-usage.vercel.app}"
+STUDIO_USAGE_URL="${STUDIO_USAGE_URL-}"
 if [ -n "$STUDIO_USAGE_URL" ]; then
   usage_url=",
   \"usageUrl\": \"$STUDIO_USAGE_URL\""
@@ -226,11 +226,11 @@ fi
 # web client's build is told below; and the text-to-cad it includes, which projects are stamped with.
 cat >"$BUNDLE/studio.json" <<JSON
 {
-  "name": "Studio",
+  "name": "Stark",
   "version": "$VERSION",
   "textToCad": "$text_to_cad",
-  "home": ".text-to-cad-studio",
-  "profile": "com.amywork777.studio",
+  "home": ".stark",
+  "profile": "com.cmlarsen.stark",
   "plugins": ["text-to-cad"]$usage_url
 }
 JSON
@@ -239,13 +239,13 @@ JSON
 step "Copying the examples"
 cp -R "$ROOT/studio-sample" "$BUNDLE/sample"
 
-# Studio's FreeCAD installer for CNC CAM on a Mac, which the app's `studio-install-freecad` command
+# Stark's FreeCAD installer for CNC CAM on a Mac, which the app's `studio-install-freecad` command
 # runs (studioAppBundle.ts).
 mkdir -p "$BUNDLE/tools"
 cp "$ROOT/scripts/studio_freecad.py" "$BUNDLE/tools/"
 
 # The notices the app carries as files, in its resources' studio/licenses: T3 Code's, whose app
-# Studio is built on, and on a Mac Electron's and Chromium's (found above), under the names
+# Stark is built on, and on a Mac Electron's and Chromium's (found above), under the names
 # electron-builder gives them on Windows. The CAD tools' Python and its packages keep theirs where
 # they are installed (the bundle's python folder), and Settings, About, View licenses shows notices
 # in the app itself.
@@ -266,7 +266,7 @@ step "Compiling the CAD tools' Python"
 
 step "Building the app"
 cd "$ROOT"
-T3CODE_DESKTOP_SIGNED="$signed" T3CODE_DESKTOP_STUDIO_BUNDLE="$(native "$BUNDLE")" VITE_APP_BASE_NAME=Studio \
+T3CODE_DESKTOP_SIGNED="$signed" T3CODE_DESKTOP_STUDIO_BUNDLE="$(native "$BUNDLE")" VITE_APP_BASE_NAME=Stark \
   APP_VERSION="$VERSION" T3CODE_BRAND_DIR="$(native "$ROOT/brand")" \
   node scripts/build-desktop-artifact.ts --platform "$platform" --target "$target" --arch "$arch" --build-version "$VERSION"
 # A build whose pages say another version would count every use under the wrong release. The
@@ -275,14 +275,14 @@ grep -rqF --include='*.js' -e "\"$VERSION\"" -e "\`$VERSION\`" "$ROOT/apps/serve
   stop "The app's pages do not say version $VERSION: APP_VERSION did not reach the web build."
 
 if [ "$platform" = win ]; then
-  # The download's one name, as on a Mac: releases/latest/download/Studio-Setup.exe.
-  cp "$ROOT/release/Studio-$VERSION-x64.exe" "$ROOT/release/Studio-Setup.exe"
-  printf '\n\033[1mStudio is built:\033[0m %s\n' "$ROOT/release/Studio-$VERSION-x64.exe"
-  # What a running Studio updates from: the installer, its blockmap (for downloading only what
+  # The download's one name, as on a Mac: releases/latest/download/Stark-Setup.exe.
+  cp "$ROOT/release/Stark-$VERSION-x64.exe" "$ROOT/release/Stark-Setup.exe"
+  printf '\n\033[1mStark is built:\033[0m %s\n' "$ROOT/release/Stark-$VERSION-x64.exe"
+  # What a running Stark updates from: the installer, its blockmap (for downloading only what
   # changed) and latest.yml, which names them. They join the Mac build's draft, so neither updater
   # reads a release that lacks its feed.
-  printf "Add it to the version's draft with:\n\n  gh release upload v%s %s --repo amywork777/studio-download\n\n" \
-    "$VERSION" "Studio-Setup.exe Studio-$VERSION-x64.exe Studio-$VERSION-x64.exe.blockmap latest.yml"
+  printf "Add it to the version's draft with:\n\n  gh release upload v%s %s --repo cmlarsen/stark\n\n" \
+    "$VERSION" "Stark-Setup.exe Stark-$VERSION-x64.exe Stark-$VERSION-x64.exe.blockmap latest.yml"
   exit 0
 fi
 
@@ -296,11 +296,11 @@ fi
 # without the app's PYTHONDONTWRITEBYTECODE, so the compiled files alone must leave nothing to write.
 step "Checking the app's CAD tools"
 mounted="$(mktemp -d "$TMPDIR/studio-dmg.XXXXXX")"
-hdiutil attach -readonly -nobrowse -mountpoint "$mounted" "$ROOT/release/Studio-$VERSION-arm64.dmg" >/dev/null
+hdiutil attach -readonly -nobrowse -mountpoint "$mounted" "$ROOT/release/Stark-$VERSION-arm64.dmg" >/dev/null
 copied="$(mktemp -d "$TMPDIR/studio-app.XXXXXX")"
-ditto "$mounted/Studio.app" "$copied/Studio.app"
+ditto "$mounted/Stark.app" "$copied/Stark.app"
 hdiutil detach "$mounted" >/dev/null || hdiutil detach -force "$mounted" >/dev/null
-app="$copied/Studio.app"
+app="$copied/Stark.app"
 codesign --verify --deep --strict "$app" || stop "The built app's signature does not hold as it comes out of the DMG."
 app_studio="$app/Contents/Resources/studio"
 checked=true
@@ -317,20 +317,20 @@ codesign --verify --deep --strict "$app" ||
   stop "Running the app changed it, so its signature no longer holds (a sealed resource is missing or invalid). Files it wrote: ${written:-none found by name}"
 rm -rf "$copied"
 
-# The download's one name: the guide page and amywork777/studio-download's README link to
-# releases/latest/download/Studio-arm64.dmg, so publishing a version changes no link.
-cp -c "$ROOT/release/Studio-$VERSION-arm64.dmg" "$ROOT/release/Studio-arm64.dmg" 2>/dev/null ||
-  cp "$ROOT/release/Studio-$VERSION-arm64.dmg" "$ROOT/release/Studio-arm64.dmg"
-printf '\n\033[1mStudio is built:\033[0m %s\n' "$ROOT/release/Studio-$VERSION-arm64.dmg"
-assets="$ROOT/release/Studio-arm64.dmg"
+# The download's one name: the guide page and cmlarsen/stark's README link to
+# releases/latest/download/Stark-arm64.dmg, so publishing a version changes no link.
+cp -c "$ROOT/release/Stark-$VERSION-arm64.dmg" "$ROOT/release/Stark-arm64.dmg" 2>/dev/null ||
+  cp "$ROOT/release/Stark-$VERSION-arm64.dmg" "$ROOT/release/Stark-arm64.dmg"
+printf '\n\033[1mStark is built:\033[0m %s\n' "$ROOT/release/Stark-$VERSION-arm64.dmg"
+assets="$ROOT/release/Stark-arm64.dmg"
 if [ "$signed" = true ]; then
-  # What a running Studio updates from: the zip, its blockmap (for downloading only what changed) and
+  # What a running Stark updates from: the zip, its blockmap (for downloading only what changed) and
   # latest-mac.yml, which names them.
-  assets="$assets $ROOT/release/Studio-$VERSION-arm64.zip $ROOT/release/Studio-$VERSION-arm64.zip.blockmap $ROOT/release/latest-mac.yml"
+  assets="$assets $ROOT/release/Stark-$VERSION-arm64.zip $ROOT/release/Stark-$VERSION-arm64.zip.blockmap $ROOT/release/latest-mac.yml"
 fi
 # A draft first, with its notes (STUDIO.md, Releasing), so neither updater reads a release that lacks
 # its feed. Nothing here publishes: Amy adds the Windows files, tries the download, then publishes.
-printf 'Draft it with:\n\n  gh release create v%s %s --repo amywork777/studio-download --draft --title "Studio %s (text-to-cad %s)" --notes-file release/notes.md\n\n' \
+printf 'Draft it with:\n\n  gh release create v%s %s --repo cmlarsen/stark --draft --title "Stark %s (text-to-cad %s)" --notes-file release/notes.md\n\n' \
   "$VERSION" "$assets" "$VERSION" "$text_to_cad"
-printf 'Add the Windows files, try its download, then publish with:\n\n  gh release edit v%s --repo amywork777/studio-download --draft=false --latest\n\n' \
+printf 'Add the Windows files, try its download, then publish with:\n\n  gh release edit v%s --repo cmlarsen/stark --draft=false --latest\n\n' \
   "$VERSION"

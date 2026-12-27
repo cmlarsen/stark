@@ -30,7 +30,7 @@ export function exportCommand(
 ): { readonly type: string; readonly args: ReadonlyArray<string> } | { readonly refused: string } {
   if (input.typeless === true) return { refused: "This CAD release has no export of its own." };
   const type = documentType(input.source);
-  if (type === null) return { refused: `${input.source} is not a model Studio can export.` };
+  if (type === null) return { refused: `${input.source} is not a model Stark can export.` };
   const root = NodePath.resolve(input.cwd);
   const inside = (path: string) => {
     const absolute = NodePath.resolve(root, path);
@@ -43,7 +43,7 @@ export function exportCommand(
   for (const destination of input.destinations) {
     const absolute = inside(destination);
     if (absolute === null || !WRITABLE.test(destination))
-      return { refused: `${destination} is not a file Studio exports.` };
+      return { refused: `${destination} is not a file Stark exports.` };
     if (absolute === source) return { refused: `${destination} is the part's own file.` };
     destinations.push(absolute);
   }

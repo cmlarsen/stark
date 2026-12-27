@@ -81,7 +81,7 @@ function copyMenuIds(): string[] {
 const threadTarget = { kind: "thread" } as const;
 const pullRequestTarget = { kind: "pull-request" } as const;
 
-describe("T3 Code's own products in Studio", () => {
+describe("T3 Code's own products in Stark", () => {
   it("sends /issues to Home and the SnapShots settings to General", async () => {
     expect(await thrownBy(IssuesRoute.options.beforeLoad, {})).toMatchObject(HOME);
     expect(

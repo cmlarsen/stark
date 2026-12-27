@@ -200,7 +200,7 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
   const message =
     (studio && incompatible
       ? gt(
-          "This version of {provider} doesn't work with Studio. Update it in Settings, under AI agents.",
+          "This version of {provider} doesn't work with Stark. Update it in Settings, under AI agents.",
           { provider: providerName },
         )
       : null) ??

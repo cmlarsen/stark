@@ -314,7 +314,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   {
     // Studio only: the way back to the code interfaces, as ⌘K finds it (`useAvailableSettingsSearchItems`).
     id: "studio-interface",
-    title: msg("Studio interface"),
+    title: msg("Stark interface"),
     to: "/settings/appearance",
     searchTerms: [msg("interface engineering code mode view developer hardware")],
   },
@@ -938,9 +938,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("New projects folder"),
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: [
-      msg("location save where folder directory path projects default studio-projects"),
-    ],
+    searchTerms: [msg("location save where folder directory path projects default stark-projects")],
   },
   {
     id: "add-project-starts-in",
@@ -1017,7 +1015,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "studio-source",
-    title: msg("Studio's source code"),
+    title: msg("Stark's source code"),
     to: "/settings/about",
     searchTerms: [msg("open source github repository contribute code")],
   },

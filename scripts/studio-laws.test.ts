@@ -17,7 +17,7 @@ interface Law {
 function studioLaws(): ReadonlyArray<Law> {
   const section =
     read("AGENTS.md")
-      .split("## Studio's laws")[1]
+      .split("## Stark's laws")[1]
       ?.split(/\n#{1,2} /u)[0] ?? "";
   return section
     .split(/\n(?=\d+\. )/u)
@@ -25,7 +25,7 @@ function studioLaws(): ReadonlyArray<Law> {
     .map((block) => ({ number: Number(block.split(".")[0]), text: block }));
 }
 
-it("numbers Studio's laws in order and says what holds each one", () => {
+it("numbers Stark's laws in order and says what holds each one", () => {
   const laws = studioLaws();
   assert.isAtLeast(laws.length, 12);
   laws.forEach((law, index) => {

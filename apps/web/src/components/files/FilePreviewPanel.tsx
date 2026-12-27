@@ -1320,8 +1320,7 @@ export default function FilePreviewPanel({
   // A document stays rendered with the engineering surfaces on, even when a link names a line.
   const renderMarkdown = isMarkdown && renderMarkdownPreferred && (revealHandled || engineering);
   // Studio shows a page as a page and a parts list as a table, always: there is no source mode.
-  const renderMermaid =
-    isMermaid && (documentsOnly || (renderMermaidPreferred && revealHandled));
+  const renderMermaid = isMermaid && (documentsOnly || (renderMermaidPreferred && revealHandled));
   const renderBrowserFile =
     isPdf || (isHtml && (documentsOnly || (renderBrowserFilePreferred && revealHandled)));
   const renderTable =
@@ -1702,7 +1701,7 @@ export default function FilePreviewPanel({
               problem={
                 file.readError?.failure === "binary_file"
                   ? null
-                  : "Studio can't read this file. It may have been moved or deleted."
+                  : "Stark can't read this file. It may have been moved or deleted."
               }
             />
           ) : relativePath &&

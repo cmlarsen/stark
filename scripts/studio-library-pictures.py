@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the library's covers from Studio's examples' real files, as one family.
+"""Draws the library's covers from Stark's examples' real files, as one family.
 
 Every cover is 640x400, and the Toolbox shows it square, so what it shows stays inside the middle
 400. There are two kinds, and `COVERS` holds the recipe of each:

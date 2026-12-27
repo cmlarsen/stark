@@ -388,7 +388,7 @@ describe("movedSettingsPath", () => {
     expect(movedSettingsPath("/settings/beta", "")).toBe("/settings/labs");
   });
 
-  it("sends Studio's own About rows from General to About", () => {
+  it("sends Stark's own About rows from General to About", () => {
     expect(searchSettings("report a problem")[0]).toMatchObject({
       id: "report-problem",
       to: "/settings/about",

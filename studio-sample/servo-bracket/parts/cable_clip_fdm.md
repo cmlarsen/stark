@@ -11,7 +11,7 @@ One thing to change before printing: the channel's lips narrow to a sharp edge, 
 - Print intent:
   - FDM in PETG at 0.2 mm layers, on a Bambu Lab P1S with a 0.4 mm nozzle.
   - No PETG or printer datasheet was given, so the limits are the FDM column of the skill's `references/process-limits.md`.
-  - The P1S's build volume comes from Bambu Studio 02.05.00.66's "Bambu Lab P1S 0.4 nozzle" preset.
+  - The P1S's build volume comes from Bambu Stark 02.05.00.66's "Bambu Lab P1S 0.4 nozzle" preset.
 - Units: millimetres. The tool's `scale.units_suspect` is false, with a 13.72 mm bounding diagonal.
 
 ## Findings
@@ -23,7 +23,7 @@ One thing to change before printing: the channel's lips narrow to a sharp edge, 
 | ✅ pass | Overhangs and supports | `overhangs.down_facing_area_below_limit_mm2` 0.0 at 45°. No face points down anywhere off the plate (`down_facing_angle_histogram_mm2` is empty). `support_volume.estimated_support_volume_mm3` 0.0. | FDM self-supporting angle 45° from horizontal | None |
 | ✅ pass | Bridges | Nothing faces down off the plate, so nothing bridges. | FDM max unsupported bridge 10 mm | None |
 | ✅ pass | Build orientation | Upright as drawn (`current_plus_z`): 0 mm² of support and 8.0 mm tall. Turned over (`flip_180_x`): the same. On its side: 8.03 to 83.74 mm² of support. | Fewest supports at the least height | Print it standing up, channel vertical, as drawn. |
-| ✅ pass | Bed fit | `mesh.bbox_mm` 8.0 × 7.76 × 8.0 | Bambu Lab P1S: 256 × 256 mm plate, 250 mm tall (Bambu Studio's P1S preset `printable_area`, `printable_height`) | None |
+| ✅ pass | Bed fit | `mesh.bbox_mm` 8.0 × 7.76 × 8.0 | Bambu Lab P1S: 256 × 256 mm plate, 250 mm tall (Bambu Stark's P1S preset `printable_area`, `printable_height`) | None |
 | ❓ need more info | Small holes | The tool does not measure holes (process-limits.md, What the tool measures today). The STEP's channel is a Ø4.0 mm cylinder, but its printed size is not measured. | FDM min hole diameter 2.0 mm | None needed to print. Check that the lead presses into the printed channel. |
 | ❓ need more info | Small features | Not measured by the tool | FDM min positive feature 0.8 mm | None |
 

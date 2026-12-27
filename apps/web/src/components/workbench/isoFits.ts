@@ -125,10 +125,10 @@ export function toleranceClass(name: string, size: number): ClassLimits | string
   const letter = letters.toLowerCase();
   const grade = Number(gradeText);
   if (!ISO_FIT_LETTERS.includes(letter)) {
-    return `Studio's table has no ${letters} ${hole ? "hole" : "shaft"} (it has ${ISO_FIT_LETTERS.join(", ")}).`;
+    return `Stark's table has no ${letters} ${hole ? "hole" : "shaft"} (it has ${ISO_FIT_LETTERS.join(", ")}).`;
   }
   if (!GRADES.includes(grade)) {
-    return `Studio's table has grades IT${GRADES[0]} to IT${GRADES.at(-1)}, not IT${grade}.`;
+    return `Stark's table has grades IT${GRADES[0]} to IT${GRADES.at(-1)}, not IT${grade}.`;
   }
   if (!(size > 0 && size <= 500)) return `ISO 286 limits here are for 0 to 500 mm, not ${size} mm.`;
   const sub = SUB_RANGES.findIndex((bound) => size <= bound);
@@ -174,7 +174,7 @@ export function toleranceClass(name: string, size: number): ClassLimits | string
       if (grade > 8) {
         ES = letter === "m" ? -LOWER.m![sub]! : size <= 3 && letter === "n" ? -4 : 0;
       } else if (delta === null) {
-        return `Studio's table has ${letters} holes from IT5.`;
+        return `Stark's table has ${letters} holes from IT5.`;
       } else {
         const base = LOWER[letter]![sub]!;
         ES = size <= 3 ? -base : -base + delta;
@@ -182,7 +182,7 @@ export function toleranceClass(name: string, size: number): ClassLimits | string
         if (letter === "m" && grade === 6 && MAIN_RANGES[main] === 315) ES = -9;
       }
     } else if (below8 && grade <= 7) {
-      if (delta === null) return `Studio's table has ${letters} holes from IT5.`;
+      if (delta === null) return `Stark's table has ${letters} holes from IT5.`;
       ES = -LOWER[letter]![sub]! + (size <= 3 ? 0 : delta);
     } else {
       ES = -LOWER[letter]![sub]!;

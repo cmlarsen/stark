@@ -52,15 +52,14 @@ export function studioEngineLimits(totalBytes: number) {
 
 /**
  * A checkout's Studio's (`scripts/studio.ts`, every mode): its CAD server in the checkout's home,
- * `~/.text-to-cad-studio-dev` unless `TEXT_TO_CAD_STUDIO_HOME` moves it, on the checkout's port, so a
+ * `~/.stark-dev` unless `TEXT_TO_CAD_STUDIO_HOME` moves it, on the checkout's port, so a
  * Studio run from a checkout never shares an engine with the packaged app.
  */
 export function checkoutEngineEnv(
   env: Readonly<Record<string, string | undefined>>,
   homeDirectory: string,
 ) {
-  const home =
-    env.TEXT_TO_CAD_STUDIO_HOME?.trim() || NodePath.join(homeDirectory, ".text-to-cad-studio-dev");
+  const home = env.TEXT_TO_CAD_STUDIO_HOME?.trim() || NodePath.join(homeDirectory, ".stark-dev");
   return studioEngineEnv(home, { dev: true });
 }
 

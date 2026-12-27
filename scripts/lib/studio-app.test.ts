@@ -52,13 +52,13 @@ const unsigned = { platform: "mac", version: "0.1.0", signed: false, entitlement
 const signed = { platform: "mac", version: "0.1.2", signed: true, entitlementsPath } as const;
 
 describe("studioBuildConfig", () => {
-  it("names and identifies the app as Studio, apart from T3 Code", () => {
+  it("names and identifies the app as Stark, apart from T3 Code", () => {
     const config = studioBuildConfig(t3Config, unsigned);
     expect(config.appId).toBe(STUDIO_APP_ID);
-    expect(config.productName).toBe("Studio");
-    expect(config.artifactName).toBe("Studio-${version}-${arch}.${ext}");
-    expect(config.dmg).toEqual({ title: "Studio 0.1.0" });
-    expect(config.copyright).toBe("Copyright © Amy Zhou");
+    expect(config.productName).toBe("Stark");
+    expect(config.artifactName).toBe("Stark-${version}-${arch}.${ext}");
+    expect(config.dmg).toEqual({ title: "Stark 0.1.0" });
+    expect(config.copyright).toBe("Copyright © the Stark contributors");
     expect(JSON.stringify(config)).not.toContain("T3 Code");
   });
 
@@ -111,22 +111,22 @@ describe("studioBuildConfig", () => {
     expect(built.publish).toEqual([STUDIO_UPDATE_FEED]);
     expect(STUDIO_UPDATE_FEED).toMatchObject({
       provider: "github",
-      owner: "amywork777",
-      repo: "studio-download",
+      owner: "cmlarsen",
+      repo: "stark",
     });
     expect(built.mac).toMatchObject({
       target: ["dmg", "zip"],
       entitlements: entitlementsPath,
       entitlementsInherit: entitlementsPath,
     });
-    expect(built.dmg).toEqual({ title: "Studio 0.1.2" });
+    expect(built.dmg).toEqual({ title: "Stark 0.1.2" });
   });
 
-  it("updates itself on Windows unsigned, with T3 Code's installer under Studio's name", () => {
+  it("updates itself on Windows unsigned, with T3 Code's installer under Stark's name", () => {
     const built = studioBuildConfig(t3WinConfig, { ...unsigned, platform: "win" });
     expect(built.publish).toEqual([STUDIO_UPDATE_FEED]);
-    expect(built.productName).toBe("Studio");
-    expect(built.artifactName).toBe("Studio-${version}-${arch}.${ext}");
+    expect(built.productName).toBe("Stark");
+    expect(built.artifactName).toBe("Stark-${version}-${arch}.${ext}");
     expect(built.win).toEqual(t3WinConfig.win);
     expect(built.nsis).toEqual({ differentialPackage: true });
     expect(built).not.toHaveProperty("mac");
@@ -147,12 +147,12 @@ describe("studioBuildConfig", () => {
 describe("studioPackageJson", () => {
   // Electron starts the app under its product name, and its keychain item takes it; the updater's
   // download folder takes the package's name.
-  it("names the app Studio, apart from T3 Code's keychain item and update downloads", () => {
+  it("names the app Stark, apart from T3 Code's keychain item and update downloads", () => {
     const t3 = { name: "t3code", version: "0.1.1", main: "apps/desktop/dist-electron/boot.cjs" };
     expect(studioPackageJson(t3)).toEqual({
       ...t3,
-      name: "text-to-cad-studio",
-      productName: "Studio",
+      name: "stark",
+      productName: "Stark",
     });
   });
 });

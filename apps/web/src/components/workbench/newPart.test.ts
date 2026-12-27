@@ -135,7 +135,7 @@ describe("a new part's first build", () => {
 
   it("says so when the service can't be asked, or the build ended without a part", async () => {
     expect(await run(service([null]).post)).toEqual({
-      error: "Studio's CAD service did not answer.",
+      error: "Stark's CAD service did not answer.",
     });
     expect(
       await run(service([{ ok: false, error: "This model has no part script to change." }]).post),
@@ -254,7 +254,7 @@ describe("New part, step by step", () => {
     const seen: string[] = [];
     await makeNewPart<string>({
       names: async () => {
-        throw new Error("Studio's projects could not be read.");
+        throw new Error("Stark's projects could not be read.");
       },
       create: async () => {
         seen.push("made");
@@ -266,6 +266,6 @@ describe("New part, step by step", () => {
       openProject: () => {},
       failed: (title, error) => seen.push(`${title}: ${(error as Error).message}`),
     });
-    expect(seen).toEqual(["Could not make the part: Studio's projects could not be read."]);
+    expect(seen).toEqual(["Could not make the part: Stark's projects could not be read."]);
   });
 });

@@ -14,9 +14,9 @@ const CLAUDE_TEST_RUNTIME_POLICY = ProviderAdapter.ProviderAdapterV2RuntimePolic
   cwd: "/workspace",
 });
 
-describe("A Studio project's Claude thread", () => {
-  it("works in a Studio project's other folders and is told about the project", () => {
-    const projectContext = "# Studio project: Test rig\n\n- Material: 6061 aluminum";
+describe("A Stark project's Claude thread", () => {
+  it("works in a Stark project's other folders and is told about the project", () => {
+    const projectContext = "# Stark project: Test rig\n\n- Material: 6061 aluminum";
     const options = ClaudeAdapterV2.makeClaudeQueryOptions({
       modelSelection: CLAUDE_TEST_MODEL_SELECTION,
       nativeThreadId: "native-thread-studio-project",
@@ -46,7 +46,7 @@ describe("A Studio project's Claude thread", () => {
     assert.isUndefined(outside.settingSources);
   });
 
-  it("reopens the live query when the Studio project changes", () => {
+  it("reopens the live query when the Stark project changes", () => {
     const queryPolicy = ClaudeAdapterV2.claudeRuntimeQueryPolicyForRuntimePolicy(
       CLAUDE_TEST_RUNTIME_POLICY,
     );
@@ -55,7 +55,7 @@ describe("A Studio project's Claude thread", () => {
     ) => ClaudeAdapterV2.claudeEffectiveQueryPolicyKey(queryPolicy, {}, studioProject);
     const project = {
       additionalDirectories: ["/workspace-cad"],
-      projectContext: "# Studio project: Test rig",
+      projectContext: "# Stark project: Test rig",
     };
 
     assert.equal(keyFor(project), keyFor({ ...project }));
@@ -63,7 +63,7 @@ describe("A Studio project's Claude thread", () => {
     assert.notEqual(keyFor(project), keyFor({ ...project, additionalDirectories: [] }));
     assert.notEqual(
       keyFor(project),
-      keyFor({ ...project, projectContext: "# Studio project: Renamed rig" }),
+      keyFor({ ...project, projectContext: "# Stark project: Renamed rig" }),
     );
   });
 });

@@ -8,7 +8,7 @@ import { StartChoices } from "./StartChoices";
 const menuItems = () =>
   Array.from(document.querySelectorAll('[role="menuitem"]')).map((item) => item.textContent);
 
-describe("Studio's one Import menu", () => {
+describe("Stark's one Import menu", () => {
   it("offers Files or a folder and Scan this computer, and each runs its own action", async () => {
     const actions = { scan: vi.fn(), pick: vi.fn(async () => undefined) };
     await using screen = await render(<ImportMenu actions={actions} />);

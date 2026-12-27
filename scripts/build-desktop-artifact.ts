@@ -3905,7 +3905,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   const stageProdResourcesDir = path.join(stageAppDir, "apps/desktop/prod-resources");
   yield* fs.copy(stageResourcesDir, stageProdResourcesDir);
   if (options.studioBundle !== undefined) {
-    yield* Effect.log("[desktop-artifact] Staging Studio's bundle...");
+    yield* Effect.log("[desktop-artifact] Staging Stark's bundle...");
     yield* fs.copy(options.studioBundle, path.join(stageProdResourcesDir, STUDIO_RESOURCES_DIR));
   }
 

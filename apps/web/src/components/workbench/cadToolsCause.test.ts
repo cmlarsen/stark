@@ -19,7 +19,7 @@ const source = (path: string) => NodeFS.readFileSync(NodePath.join(repo, path), 
 const notStarted = (why: string) => `cad did not start: ${why}\nINFO starting the engine`;
 
 describe("cadToolsCause", () => {
-  it("says another copy of Studio has the CAD tools when the engine's port is held", () => {
+  it("says another copy of Stark has the CAD tools when the engine's port is held", () => {
     for (const who of [
       "another process",
       "another cad-server (python3, pid 412)",
@@ -43,7 +43,7 @@ describe("cadToolsCause", () => {
 
   it("names no cause for any other failure", () => {
     for (const message of [
-      notStarted("spawn /Applications/Studio.app/python3 ENOENT"),
+      notStarted("spawn /Applications/Stark.app/python3 ENOENT"),
       notStarted("MCP error -32000: Connection closed"),
       // A tool that ran past its own limit is not a start.
       "The plugin did not answer in 120 seconds.",

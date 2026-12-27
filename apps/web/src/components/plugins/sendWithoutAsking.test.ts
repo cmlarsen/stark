@@ -5,7 +5,7 @@ import { sendsWithoutAsking } from "./sendWithoutAsking";
 const press = { studio: true, pluginId: "text-to-cad", focused: true, activated: true };
 
 describe("sendsWithoutAsking", () => {
-  it("sends Studio's own viewer's note at its press", () => {
+  it("sends Stark's own viewer's note at its press", () => {
     expect(sendsWithoutAsking(press)).toBe(true);
   });
   it("asks for any other plugin", () => {
@@ -15,7 +15,7 @@ describe("sendsWithoutAsking", () => {
     expect(sendsWithoutAsking({ ...press, activated: false })).toBe(false);
     expect(sendsWithoutAsking({ ...press, focused: false })).toBe(false);
   });
-  it("asks outside Studio", () => {
+  it("asks outside Stark", () => {
     expect(sendsWithoutAsking({ ...press, studio: false })).toBe(false);
   });
 });

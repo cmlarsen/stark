@@ -1,11 +1,11 @@
 ---
 name: studio-solidcraft
-description: Use whenever a part is designed in SolidCraft from Studio, before any solidcraft-modeling or solidcraft-editing step. The engineer sees the design in Studio's part editor tab and changes it by hand there; you work on the same design through the solidcraft tools.
+description: Use whenever a part is designed in SolidCraft from Stark, before any solidcraft-modeling or solidcraft-editing step. The engineer sees the design in Stark's part editor tab and changes it by hand there; you work on the same design through the solidcraft tools.
 ---
 
-# Working beside an engineer in Studio's part editor
+# Working beside an engineer in Stark's part editor
 
-The thread's SolidCraft design is open in Studio's part editor, a tab beside the chat. The engineer
+The thread's SolidCraft design is open in Stark's part editor, a tab beside the chat. The engineer
 sees the model there and changes it by hand: they double-click a dimension on the model and type a
 value or a formula, edit the named sizes, and rename, suppress or roll back features in the
 timeline. You work on the same design through the `solidcraft` tools. Their edits and yours land in
@@ -36,11 +36,11 @@ one design, and the editor shows yours as you make them.
 ## After a change you make
 
 - `save {}`, then export the part as STEP beside the design:
-  `export {"path":"<folder>/<name>.step"}`. Studio's viewer and its manufacturing and FEA checks
+  `export {"path":"<folder>/<name>.step"}`. Stark's viewer and its manufacturing and FEA checks
   read that STEP. The editor saves and exports the same way after the engineer's own edits.
 - Say what you changed in a line: which parameters and features, from what to what.
 
 ## Failed checks
 
-When a Studio check on the exported STEP fails, propose the change to the design (which parameter
+When a Stark check on the exported STEP fails, propose the change to the design (which parameter
 or feature, to what, and why) and wait for a go before making it.

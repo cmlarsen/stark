@@ -5,7 +5,7 @@ description: "Check for injection molding, one job of the cad skill. Use when th
 
 # Check for injection molding
 
-One job, the same one as the "Check for injection molding" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Check for injection molding" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the part for injection molding: draft, wall thickness and undercuts. Tell me what to change.

@@ -93,7 +93,7 @@ function setup(width: number) {
   };
 }
 
-describe("Studio's tab strip", () => {
+describe("Stark's tab strip", () => {
   it("keeps the all-tabs button one width as the hidden count changes", async () => {
     const list = createRef<HTMLDivElement>();
     const view = (width: number) => (

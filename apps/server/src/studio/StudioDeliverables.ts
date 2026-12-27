@@ -165,7 +165,7 @@ export const pack = Effect.fn("StudioDeliverables.pack")(function* (
       await excludeFromVersions(input.cwd);
       return folder;
     },
-    catch: () => failure("Studio could not make the package's folder in the project."),
+    catch: () => failure("Stark could not make the package's folder in the project."),
   });
   const inProject = NodePath.relative(input.cwd, folder).split(NodePath.sep).join("/");
   const failed: Array<{ file: string; reason: string }> = [];
@@ -219,6 +219,6 @@ export const pack = Effect.fn("StudioDeliverables.pack")(function* (
       return { folder, zip, files, failed };
     },
     catch: () =>
-      failure("Studio could not write the package. The project's files are as they were."),
+      failure("Stark could not write the package. The project's files are as they were."),
   });
 });

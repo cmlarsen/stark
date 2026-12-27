@@ -16,16 +16,16 @@ describe("brand plugin", () => {
     expect(readBrand(undefined)).toBeNull();
   });
 
-  it("brands index.html with text-to-cad Studio's title, splash and theme", () => {
+  it("brands index.html with text-to-cad Stark's title, splash and theme", () => {
     const brand = readBrand(studioBrand)!;
-    expect(brand.name).toBe("Studio");
+    expect(brand.name).toBe("Stark");
     expect(brand.markUrl).toMatch(/^data:image\/svg\+xml;base64,/);
 
     const html = brandHtml(indexHtml, brand);
-    expect(html).toContain("<title>Studio</title>");
+    expect(html).toContain("<title>Stark</title>");
     // The splash plays text-to-cad's animated mark under the app's name.
     expect(html).toMatch(
-      /<img id="boot-shell-logo" src="data:image\/svg\+xml;base64,[^"]+" alt="Studio"/,
+      /<img id="boot-shell-logo" src="data:image\/svg\+xml;base64,[^"]+" alt="Stark"/,
     );
     // The splash would otherwise flash T3's indigo before the app paints.
     expect(html).not.toContain('accent: "#4f46e5"');
@@ -39,7 +39,7 @@ describe("brand plugin", () => {
     expect(html).toContain("--ring: #2c7197;");
   });
 
-  it("lays Studio out as a workbench and gives it hardware starters", () => {
+  it("lays Stark out as a workbench and gives it hardware starters", () => {
     const brand = readBrand(studioBrand)!;
     expect(brand.layout).toBe("workbench");
     // This branch is hardware first: Check, Make and Document, point then ask, start from a part.

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { chatLabel, projectChats, workspaceTitle } from "./workspaceTitle";
 
 describe("workspaceTitle", () => {
-  it("uses the Studio project's name", () => {
+  it("uses the Stark project's name", () => {
     expect(workspaceTitle("Lanyard clip", "/p/clip")).toBe("Lanyard clip");
   });
 

@@ -5,12 +5,12 @@
  */
 
 /** Studio's own identity, apart from T3 Code's, so the two can be installed side by side. */
-export const STUDIO_APP_ID = "com.amywork777.studio";
-export const STUDIO_PRODUCT_NAME = "Studio";
+export const STUDIO_APP_ID = "com.cmlarsen.stark";
+export const STUDIO_PRODUCT_NAME = "Stark";
 /** The app's package name, the one its updater names its download folder by (`studioPackageJson`). */
-export const STUDIO_PACKAGE_NAME = "text-to-cad-studio";
+export const STUDIO_PACKAGE_NAME = "stark";
 /** Whose app it is, for the copyright line in Finder's Get Info. */
-export const STUDIO_OWNER = "Amy Zhou";
+export const STUDIO_OWNER = "the Stark contributors";
 /** Studio's icon, from text-to-cad's brand kit (`brand/README.md`). */
 export const STUDIO_MAC_ICON_PNG = "brand/app-icon.png";
 /** The same icon at the sizes Windows draws it, 16 to 256 pixels: the brand kit's favicon. */
@@ -26,8 +26,8 @@ export const STUDIO_ENTITLEMENTS = "scripts/studio-app.entitlements.plist";
  */
 export const STUDIO_UPDATE_FEED = Object.freeze({
   provider: "github",
-  owner: "amywork777",
-  repo: "studio-download",
+  owner: "cmlarsen",
+  repo: "stark",
   releaseType: "release",
 });
 
@@ -77,7 +77,7 @@ export function studioBuildConfig(
   next.productName = STUDIO_PRODUCT_NAME;
   // Otherwise it is built from the package's author, T3 Tools.
   next.copyright = `Copyright © ${STUDIO_OWNER}`;
-  next.artifactName = "Studio-${version}-${arch}.${ext}";
+  next.artifactName = "Stark-${version}-${arch}.${ext}";
   next.extraResources = [
     ...(Array.isArray(next.extraResources) ? next.extraResources : []),
     { from: `apps/desktop/prod-resources/${STUDIO_RESOURCES_DIR}`, to: STUDIO_RESOURCES_DIR },
@@ -105,10 +105,9 @@ export function studioBuildConfig(
     category: "public.app-category.graphics-design",
     extendInfo: {
       ...extendInfo,
-      NSLocalNetworkUsageDescription:
-        "Studio talks to its own CAD tools and AI agents on this Mac.",
+      NSLocalNetworkUsageDescription: "Stark talks to its own CAD tools and AI agents on this Mac.",
       NSScreenCaptureUsageDescription:
-        "Studio captures the active window when you use the window capture shortcut.",
+        "Stark captures the active window when you use the window capture shortcut.",
     },
     protocols: [],
     ...(input.signed
@@ -122,7 +121,7 @@ export function studioBuildConfig(
   if (next.dmg !== undefined) {
     const dmg = record(next.dmg);
     delete dmg.background;
-    next.dmg = { ...dmg, title: `Studio ${input.version}` };
+    next.dmg = { ...dmg, title: `Stark ${input.version}` };
   }
   return next;
 }

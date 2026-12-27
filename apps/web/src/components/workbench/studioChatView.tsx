@@ -57,6 +57,7 @@ import {
   isEngineeringInterface,
   useEngineeringInterface,
   useEngineeringSurfaces,
+  useSimpleLevel,
 } from "./studioInterface";
 import { useToolboxOpen } from "./toolboxOpen";
 import { useDocumentFollow } from "./useDocumentFollow";
@@ -201,6 +202,7 @@ export function useStudioChatView(input: {
   });
   // Studio's right toggle is the Toolbox's, the one way in: it opens the Toolbox's popup, with the
   // panel when that is shut, and shuts it again. The keybinding still shows or hides the panel.
+  const simpleLevel = useSimpleLevel();
   const toolboxOpen = useToolboxOpen((state) => state.open);
   const toggleToolboxStable = useStableCallback(() => {
     if (!activeThreadRef) return;
@@ -290,7 +292,7 @@ export function useStudioChatView(input: {
           icon: <PencilRulerIcon />,
           title: gt("Your hand edits go to the AI with your next message"),
           description: gt(
-            "Studio wrote what you changed into the message box, so the AI knows. There is no need to send it now; delete a line to leave it out.",
+            "Stark wrote what you changed into the message box, so the AI knows. There is no need to send it now; delete a line to leave it out.",
           ),
         },
       ]
@@ -335,7 +337,7 @@ export function useStudioChatView(input: {
     /** The title bar's right toggle is the Toolbox's on the engineering surfaces. */
     panelToggleOverrides: engineeringSurfaces
       ? {
-          rightPanelControl: (
+          rightPanelControl: simpleLevel ? null : (
             <ToolboxButton
               open={rightPanelOpen && toolboxOpen}
               disabled={activeProject === null}

@@ -77,14 +77,14 @@ const FINDINGS = 12;
 
 const built = (part: PackagePart) =>
   part.file.version === undefined
-    ? "a file as it came, not built by Studio's CAD tools"
+    ? "a file as it came, not built by Stark's CAD tools"
     : `built ${minute(new Date(Number(part.file.version) * 1000))} by the CAD tools`;
 
 function receiptFor(parts: ReadonlyArray<PackagePart>, name: string, now: Date): string {
   const lines = [
     `# Verification receipt: ${name}`,
     "",
-    `Packed ${minute(now)} by Studio. Each result below is read from the run the project saved, as`,
+    `Packed ${minute(now)} by Stark. Each result below is read from the run the project saved, as`,
     "the Overview shows it. Nothing here is estimated: what no run checked says Not checked.",
   ];
   const checked = parts.filter(

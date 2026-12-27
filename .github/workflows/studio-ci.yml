@@ -1,7 +1,7 @@
-name: Studio CI
+name: Stark CI
 
-# Lint, typecheck and Studio's own tests on every push to main and every change request. They
-# hold Studio's laws (AGENTS.md). GitHub's own runners, which are free for a public repository.
+# Lint, typecheck and Stark's own tests on every push to main and every change request. They
+# hold Stark's laws (AGENTS.md). GitHub's own runners, which are free for a public repository.
 on:
   push:
     branches: [main]
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      # Every commit and tree, no file contents: enough to find the T3 commit Studio last merged.
+      # Every commit and tree, no file contents: enough to find the T3 commit Stark last merged.
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -85,12 +85,12 @@ jobs:
         run: vpr typecheck
 
   test:
-    name: Studio's tests
+    name: Stark's tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       # actions/checkout's cleanup runs submodule foreach, which fails on the orphaned gitlinks in
-      # the vendored .repos tree, so this fetches the commit itself (as studio-windows.yml does).
+      # the vendored .repos tree, so this fetches the commit itself.
       - name: Checkout
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -103,7 +103,7 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git sparse-checkout set --no-cone '/*' '!/.repos/'
           git -c checkout.workers=0 checkout --detach FETCH_HEAD
-          # text-to-cad, at Studio's pin on its public fork (STUDIO.md).
+          # text-to-cad, at Stark's pin on its public fork (STUDIO.md).
           git submodule update --init --depth=1 text-to-cad
 
       - name: Setup Vite+
@@ -121,7 +121,7 @@ jobs:
         working-directory: oxlint-plugin-t3code
         run: vp test run --config ../vite.config.ts --dir .
 
-      # Studio's screens include browser tests (headless Chromium), installed as T3's CI does.
+      # Stark's screens include browser tests (headless Chromium), installed as T3's CI does.
       - name: Resolve Playwright version
         id: playwright_version
         run: echo "version=$(node -p "require('./apps/web/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -145,22 +145,22 @@ jobs:
             node apps/web/node_modules/playwright/cli.js install-deps chromium
           fi
 
-      - name: Studio's screens
+      - name: Stark's screens
         working-directory: apps/web
         run: vp test run src/components/workbench
 
-      - name: Studio's server
+      - name: Stark's server
         working-directory: apps/server
         run: vp test run src/plugins src/studio src/telemetry
 
-      - name: Studio's desktop app
+      - name: Stark's desktop app
         working-directory: apps/desktop
-        # src/updates: how a running Studio downloads and installs the next release.
+        # src/updates: how a running Stark downloads and installs the next release.
         run: vp test run src/studio src/updates
 
       - name: The usage receiver
         run: node --test infra/usage/src/*.test.mjs
 
-      # Studio's FreeCAD installer's checks, and the cam skill as Studio's plugin carries it.
-      - name: Studio's scripts
+      # Stark's FreeCAD installer's checks, and the cam skill as Stark's plugin carries it.
+      - name: Stark's scripts
         run: python3 -m unittest discover -s scripts -p 'studio_*_test.py'

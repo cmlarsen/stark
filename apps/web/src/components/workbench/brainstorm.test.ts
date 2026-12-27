@@ -15,7 +15,7 @@ describe("a brainstorm's set of concepts", () => {
       "Which way should I take it?",
       `[Concepts, set 2](${folder}/set-2/concepts.json)`,
       `Also [set 3](file://${folder}/set-3/concepts.json) and again ${folder}/set-2/concepts.json`,
-      "C:\\Studio\\rover\\brainstorm\\thread-7\\set-4\\concepts.json",
+      "C:\\Stark\\rover\\brainstorm\\thread-7\\set-4\\concepts.json",
       // Another chat's set, and a picture of this one's, are not sets of this reply.
       "/studio/rover/brainstorm/thread-8/set-1/concepts.json",
       `${folder}/set-1/ribbed.png`,

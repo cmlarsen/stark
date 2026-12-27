@@ -27,10 +27,10 @@ ASSEMBLY = "assemblies/phone_stand_portrait.py"
 FINDINGS = "docs/phone_stand_mass_and_tip.md"
 
 G = 9.81  # m/s²
-# Filament densities, g/cm³, from Bambu Studio 02.05.00.66's presets ("filament_density").
+# Filament densities, g/cm³, from Bambu Stark 02.05.00.66's presets ("filament_density").
 DENSITIES = {"PLA (Bambu PLA Basic)": 1.26, "PETG (Bambu PETG HF)": 1.28}
 MATERIAL = "PLA (Bambu PLA Basic)"
-# Bambu Studio's "0.20mm Standard @BBL X1C" process, the P1S's default: 2 walls (0.42 + 0.45 mm), 15% infill.
+# Bambu Stark's "0.20mm Standard @BBL X1C" process, the P1S's default: 2 walls (0.42 + 0.45 mm), 15% infill.
 WALLS_MM = 0.42 + 0.45
 INFILL = 0.15
 # Assumed phones: the lightest and heaviest a large phone in its case is likely to weigh. Not measured.
@@ -149,7 +149,7 @@ def markdown(r: dict) -> str:
         "|---|---|---|",
         *[f"| {name} | {v['solid_g']} | {v['printed_estimate_g']} |" for name, v in m.items()],
         "",
-        (f"Densities are Bambu Studio's presets. The printed mass is a hand estimate for Bambu Studio's default P1S "
+        (f"Densities are Bambu Stark's presets. The printed mass is a hand estimate for Bambu Stark's default P1S "
          f"process (0.20mm Standard): a skin {WALLS_MM:g} mm thick (its two walls) over the part's whole surface, solid, "
          f"and the rest at {INFILL:.0%} infill. The slicer was not run here (see the README's Open actions), so it is not the "
          f"slicer's figure; the tip-over uses it, and the solid mass for comparison."),

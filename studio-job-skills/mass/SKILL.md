@@ -5,7 +5,7 @@ description: "Weight and center of mass, one job of the cad skill. Use when the 
 
 # Weight and center of mass
 
-One job, the same one as the "Weight and center of mass" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Weight and center of mass" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Tell me the weight, volume and center of mass of the part in the project's material, and what makes up most of the weight.

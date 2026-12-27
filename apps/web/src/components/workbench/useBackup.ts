@@ -127,7 +127,7 @@ export function githubChoice(input: {
   if (input.folder === null) return not(null);
   if (!input.folder.isRepo) return not("This folder has no version history to send yet.");
   if (input.folder.hasRemote && input.backedUpTo === null) {
-    return not("This folder already has a repository of its own, so Studio leaves it alone.");
+    return not("This folder already has a repository of its own, so Stark leaves it alone.");
   }
   return { available: true, note: null, signIn: false };
 }

@@ -15,7 +15,7 @@ The stand is 119.9 cm³ of solid, its centre of mass at (0, 55.48, 25.46) mm.
 | PLA (Bambu PLA Basic) | 151.1 | 66.5 |
 | PETG (Bambu PETG HF) | 153.5 | 67.5 |
 
-Densities are Bambu Studio's presets. The printed mass is a hand estimate for Bambu Studio's default P1S process (0.20mm Standard): a skin 0.87 mm thick (its two walls) over the part's whole surface, solid, and the rest at 15% infill. The slicer was not run here (see the README's Open actions), so it is not the slicer's figure; the tip-over uses it, and the solid mass for comparison.
+Densities are Bambu Stark's presets. The printed mass is a hand estimate for Bambu Stark's default P1S process (0.20mm Standard): a skin 0.87 mm thick (its two walls) over the part's whole surface, solid, and the rest at 15% infill. The slicer was not run here (see the README's Open actions), so it is not the slicer's figure; the tip-over uses it, and the solid mass for comparison.
 
 ## Tip-over
 

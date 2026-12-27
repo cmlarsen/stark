@@ -21,11 +21,11 @@ describe("a file tab's file on disk, for Show in Finder", () => {
     ({ id, kind: "plugin-app", file }) as unknown as RightPanelSurface;
 
   it("is the view's workspace file under the project's folder, on a Mac and on Windows", () => {
-    expect(tabFilePath(view("parts/bracket.step"), "/Users/amy/Studio/bracket")).toBe(
-      "/Users/amy/Studio/bracket/parts/bracket.step",
+    expect(tabFilePath(view("parts/bracket.step"), "/Users/amy/Stark/bracket")).toBe(
+      "/Users/amy/Stark/bracket/parts/bracket.step",
     );
-    expect(tabFilePath(view("parts\\bracket.step"), "C:\\Users\\amy\\Studio\\bracket\\")).toBe(
-      "C:\\Users\\amy\\Studio\\bracket\\parts\\bracket.step",
+    expect(tabFilePath(view("parts\\bracket.step"), "C:\\Users\\amy\\Stark\\bracket\\")).toBe(
+      "C:\\Users\\amy\\Stark\\bracket\\parts\\bracket.step",
     );
     // An agent's view names its file in its id; an absolute one stays as it is.
     expect(tabFilePath(view(undefined, "plugin:cad:agent:%2Ftmp%2Fa.step"), null)).toBe(

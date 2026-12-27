@@ -2,15 +2,15 @@
 
 ## Summary
 
-A wall shelf bracket bent from 14 gauge G90 galvanised steel, SendCutSend's G90-074 (0.074 in, 1.88 mm). A tapering web stands on edge as the bracket's gusset; a flange bent off its top carries the shelf, and a flange bent off its back fixes it to a wall with two screws. Two of them hold a 200 mm deep shelf with up to 15 kg on it. It is laser cut and bent by SendCutSend from its STEP. It is an example project to learn Studio with.
+A wall shelf bracket bent from 14 gauge G90 galvanised steel, SendCutSend's G90-074 (0.074 in, 1.88 mm). A tapering web stands on edge as the bracket's gusset; a flange bent off its top carries the shelf, and a flange bent off its back fixes it to a wall with two screws. Two of them hold a 200 mm deep shelf with up to 15 kg on it. It is laser cut and bent by SendCutSend from its STEP. It is an example project to learn Stark with.
 
 ## The problem and who has it
 
-Someone wants a plain, strong shelf on a wall: a board 200 mm deep, books or jars on it, up to 15 kg. Bought brackets come in fixed sizes and finishes; this one is cut and bent to order, and its sizes are the project's to change. The brief names no one beyond a person learning Studio: who fits the shelf, and where, is an open question.
+Someone wants a plain, strong shelf on a wall: a board 200 mm deep, books or jars on it, up to 15 kg. Bought brackets come in fixed sizes and finishes; this one is cut and bent to order, and its sizes are the project's to change. The brief names no one beyond a person learning Stark: who fits the shelf, and where, is an open question.
 
 ## Users and use cases
 
-- A person learning Studio opens the project to see a sheet metal part taken from a model to an order: the flat pattern, the checks, the drawing and the upload.
+- A person learning Stark opens the project to see a sheet metal part taken from a model to an order: the flat pattern, the checks, the drawing and the upload.
 - Whoever builds the shelf orders two brackets from SendCutSend, screws them to a wall into plugs, and screws the board down onto them from below.
 - In use, the shelf carries a load that sits still, put on and taken off by hand.
 

@@ -28,7 +28,7 @@ describe("the workspace tour", () => {
     await userEvent.click(composer);
     await userEvent.keyboard("Make a bracket");
     // The first workspace's tour starts once the workspace settles, while the person types.
-    await expect.element(page.getByRole("dialog", { name: "Studio tour" })).toBeVisible();
+    await expect.element(page.getByRole("dialog", { name: "Stark tour" })).toBeVisible();
     await userEvent.keyboard(" with two holes");
     expect(document.activeElement).toBe(composer.element());
     await expect.element(composer).toHaveValue("Make a bracket with two holes");

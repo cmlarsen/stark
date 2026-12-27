@@ -1,0 +1,18 @@
+{
+  "name": "print",
+  "version": "0.1.0",
+  "description": "Turns a part into a finished 3D print: slices it with the slicer already on this computer, shows the layers, and sends it to the printer once a person has checked the plate.",
+  "author": { "name": "CAD to print" },
+  "license": "MIT",
+  "keywords": ["3d-printing", "slicer", "klipper", "moonraker"],
+  "skills": "./skills/",
+  "mcpServers": "./codex.mcp.json",
+  "interface": {
+    "displayName": "Print",
+    "shortDescription": "Slice a part and print it",
+    "longDescription": "Slices a part with your own slicer presets, shows the layers before anything is sent, and follows the print with the printer's webcam. Only a person can start a print.",
+    "developerName": "CAD to print",
+    "category": "Creativity",
+    "capabilities": ["Write", "Interactive"]
+  }
+}

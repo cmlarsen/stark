@@ -12,13 +12,13 @@ describe("reportProblemUrl", () => {
   it("fills in the version and the machine", () => {
     const body = bodyOf(
       reportProblemUrl({
-        appName: "Studio",
+        appName: "Stark",
         version: "0.1.5",
         textToCadVersion: "0.10.3",
         platform: { os: "darwin", arch: "arm64" },
       }),
     );
-    expect(body?.endsWith("---\nStudio 0.1.5\ntext-to-cad: 0.10.3\nMachine: macOS (arm64)")).toBe(
+    expect(body?.endsWith("---\nStark 0.1.5\ntext-to-cad: 0.10.3\nMachine: macOS (arm64)")).toBe(
       true,
     );
   });
@@ -26,7 +26,7 @@ describe("reportProblemUrl", () => {
   it("leaves text-to-cad out when there is none to name", () => {
     const body = bodyOf(
       reportProblemUrl({
-        appName: "Studio",
+        appName: "Stark",
         version: "0.1.5",
         textToCadVersion: null,
         platform: { os: "windows", arch: "other" },
@@ -39,7 +39,7 @@ describe("reportProblemUrl", () => {
   it("never names the usage id: the issue is public", () => {
     const body = bodyOf(
       reportProblemUrl({
-        appName: "Studio",
+        appName: "Stark",
         version: "0.1.5",
         textToCadVersion: "0.10.3",
         platform: { os: "darwin", arch: "arm64" },

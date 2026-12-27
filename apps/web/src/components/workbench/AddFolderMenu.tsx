@@ -41,7 +41,7 @@ export function AddFolderMenu(props: {
       <MenuPopup align="start" side="bottom" sideOffset={6} className="max-h-80">
         {offered.length === 0 ? null : (
           <MenuGroup>
-            <MenuGroupLabel>Folders in Studio</MenuGroupLabel>
+            <MenuGroupLabel>Folders in Stark</MenuGroupLabel>
             {offered.map((project) => (
               <MenuItem key={project.id} onClick={() => props.onAdd(project.workspaceRoot)}>
                 <FolderIcon />
@@ -54,7 +54,7 @@ export function AddFolderMenu(props: {
         {pick === null ? (
           <MenuItem onClick={() => openCommandPalette({ open: "add-project" })}>
             <CommandIcon />
-            Add a folder to Studio first
+            Add a folder to Stark first
           </MenuItem>
         ) : (
           <MenuItem

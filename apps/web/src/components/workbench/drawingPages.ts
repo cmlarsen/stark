@@ -152,7 +152,7 @@ export function drawAttachedPages(
   const readPdf = readStudioImport()?.readPdf;
   const bytesOf = async (source: File | string): Promise<ArrayBuffer> => {
     if (typeof source !== "string") return source.arrayBuffer();
-    if (readPdf === undefined) throw new Error("This Studio cannot read the PDF's pages.");
+    if (readPdf === undefined) throw new Error("This Stark cannot read the PDF's pages.");
     const bytes = await readPdf(source);
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   };

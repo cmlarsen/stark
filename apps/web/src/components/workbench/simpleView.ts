@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { useSimpleLevel } from "./studioInterface";
 import type { ViewerEditState } from "./viewerEditState";
 
 const STORAGE_KEY = "studio:simple-view";
@@ -25,8 +26,10 @@ export const useSimpleViewStore = create<{ readonly on: boolean }>()(() => ({
   on: readSimpleView(),
 }));
 
+/** Whether the CAD tools are hidden: by choice, or always at the simple level. */
 export function useSimpleView(): boolean {
-  return useSimpleViewStore((store) => store.on);
+  const chosen = useSimpleViewStore((store) => store.on);
+  return useSimpleLevel() || chosen;
 }
 
 export function setSimpleView(on: boolean): void {

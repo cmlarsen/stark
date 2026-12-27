@@ -110,8 +110,6 @@ import { ProviderSetupSection, readAntigravityAuthMethod } from "./ProviderSetup
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { CodexSetupSection, CodexManagedRuntimeFields } from "./CodexSetupSection";
 import { readCodexSetupMode } from "./CodexSetupSection.logic";
-import { CodexInviteSettingsRow } from "../workbench/CodexInviteCode";
-import { usesInvite } from "../workbench/codexInvite";
 import { providerClients } from "./providerDriverMeta";
 import { useSearchableSetting } from "./settingsSearch";
 import { CompactIdleThreadsRow } from "./SettingsPanels";
@@ -1443,20 +1441,7 @@ function ProviderInstanceRow({
                 })
               }
             />
-            <CodexInviteSettingsRow
-              environmentId={environmentId}
-              instanceId={instanceId}
-              provider={liveProvider}
-              readOnly={readOnly}
-            />
           </>
-        ) : mode === "editor" && driver === "codex" && usesInvite(instance.config) ? (
-          <CodexInviteSettingsRow
-            environmentId={environmentId}
-            instanceId={instanceId}
-            provider={liveProvider}
-            readOnly={readOnly}
-          />
         ) : mode === "editor" &&
           !readOnly &&
           liveProvider &&

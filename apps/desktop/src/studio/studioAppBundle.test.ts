@@ -37,7 +37,7 @@ function resources(prefix?: string, extra: Record<string, unknown> = {}): string
   write(
     NodePath.join(bundle, "studio.json"),
     JSON.stringify({
-      name: "Studio",
+      name: "Stark",
       home: ".studio-test",
       profile: "studio",
       plugins: ["text-to-cad"],
@@ -64,8 +64,8 @@ function resources(prefix?: string, extra: Record<string, unknown> = {}): string
 }
 
 describe("studioEngineEnv", () => {
-  it("gives Studio's CAD server its own folders under its home, and a port of its own", () => {
-    const homes = ["/Users/a/.text-to-cad-studio", "/Users/a/.text-to-cad-studio-dev"];
+  it("gives Stark's CAD server its own folders under its home, and a port of its own", () => {
+    const homes = ["/Users/a/.stark", "/Users/a/.stark-dev"];
     const release = studioEngineEnv(homes[0]!, { dev: false });
     const dev = studioEngineEnv(homes[1]!, { dev: true });
     for (const [env, home] of [
@@ -106,10 +106,10 @@ describe("studioEngineLimits", () => {
 });
 
 describe("checkoutEngineEnv", () => {
-  it("runs a checkout's Studio on its own home and port, whatever its mode", () => {
+  it("runs a checkout's Stark on its own home and port, whatever its mode", () => {
     for (const env of [{}, { TEXT_TO_CAD_DEV: "1" }]) {
       expect(checkoutEngineEnv(env, "/Users/a")).toEqual(
-        studioEngineEnv("/Users/a/.text-to-cad-studio-dev", { dev: true }),
+        studioEngineEnv("/Users/a/.stark-dev", { dev: true }),
       );
     }
     expect(checkoutEngineEnv({}, "/Users/a").CAD_ENGINE_PORT).not.toBe(String(STUDIO_ENGINE_PORT));
@@ -130,11 +130,11 @@ describe("applyStudioAppBundle", () => {
     const python = NodePath.join(res, "studio", "python", "bin", "python3");
     expect(env).toMatchObject({
       T3CODE_HOME: studioHome,
-      VITE_APP_BASE_NAME: "Studio",
+      VITE_APP_BASE_NAME: "Stark",
       T3CODE_DESKTOP_PROFILE: "studio",
       T3CODE_DEFAULT_PLUGINS: "text-to-cad",
       T3CODE_PLUGIN_MARKETPLACE: marketplace,
-      STUDIO_NEW_PROJECTS_DIR: NodePath.join(home, "Documents", "Studio"),
+      STUDIO_NEW_PROJECTS_DIR: NodePath.join(home, "Documents", "Stark"),
     });
     // Its CAD server keeps its state, cache, engine and port apart from a user's own.
     const cad = NodePath.join(studioHome, "cad");
@@ -183,7 +183,7 @@ describe("applyStudioAppBundle", () => {
 
   it("runs Windows's Python, quoted in the skills where its folder has a space", () => {
     // As under a Windows user folder like C:\Users\Amy Zhou.
-    const res = resources("Studio Test ");
+    const res = resources("Stark Test ");
     const home = tempDir();
     applyStudioAppBundle({ resourcesPath: res, homeDirectory: home, env: {}, platform: "win32" });
     const plugin = NodePath.join(
@@ -204,7 +204,7 @@ describe("applyStudioAppBundle", () => {
     );
   });
 
-  it("stands in for freecadcmd on a Mac until Studio's FreeCAD is installed, never over it", () => {
+  it("stands in for freecadcmd on a Mac until Stark's FreeCAD is installed, never over it", () => {
     const res = resources();
     const home = tempDir();
     const bin = NodePath.join(home, ".studio-test", "bin");
@@ -215,7 +215,7 @@ describe("applyStudioAppBundle", () => {
     expect(NodeFS.existsSync(freecadcmd)).toBe(false);
     start("darwin");
     const standIn = NodeFS.readFileSync(freecadcmd, "utf8");
-    expect(standIn).toContain("studio-install-freecad installs FreeCAD for Studio.");
+    expect(standIn).toContain("studio-install-freecad installs FreeCAD for Stark.");
     expect(NodeFS.statSync(freecadcmd).mode & 0o111).not.toBe(0);
     // Studio's FreeCAD, once linked, stays; a link to a deleted one goes back to the stand-in.
     const program = NodePath.join(home, "FreeCAD.app", "freecadcmd");
@@ -329,7 +329,7 @@ describe("applyStudioAppBundle", () => {
     expect(env.T3CODE_SAMPLES_DIR).toBe(NodePath.join(home, "my-samples"));
   });
 
-  it("does nothing without a bundle, as in T3 Code or Studio from a checkout", () => {
+  it("does nothing without a bundle, as in T3 Code or Stark from a checkout", () => {
     const env: Record<string, string | undefined> = {};
     expect(applyStudioAppBundle({ resourcesPath: tempDir(), homeDirectory: tempDir(), env })).toBe(
       null,
@@ -354,17 +354,15 @@ describe("stopStudioEngine", () => {
     return { python, runs };
   }
 
-  it("stops only Studio's engine, whichever engine the environment names", async () => {
+  it("stops only Stark's engine, whichever engine the environment names", async () => {
     const { python, runs } = recordingPython();
     vi.stubEnv("CAD_ENGINE_DIR", "/Users/a/.cad/engine");
     try {
-      await stopStudioEngine({ python, engineDir: "/Users/a/.text-to-cad-studio/cad/engine" });
+      await stopStudioEngine({ python, engineDir: "/Users/a/.stark/cad/engine" });
     } finally {
       vi.unstubAllEnvs();
     }
-    expect(runs()).toEqual([
-      "/Users/a/.text-to-cad-studio/cad/engine -P -B -m cad_server.engine stop",
-    ]);
+    expect(runs()).toEqual(["/Users/a/.stark/cad/engine -P -B -m cad_server.engine stop"]);
   });
 
   it("stops nothing without an engine folder, which would name the person's own engine", async () => {
@@ -380,13 +378,13 @@ describe("writeFilledCopy", () => {
     const target = tempDir();
     write(NodePath.join(source, "a.md"), "@@STUDIO_PYTHON@@\n");
     write(NodePath.join(target, "old.md"), "left from an earlier version\n");
-    writeFilledCopy(source, target, { "@@STUDIO_PYTHON@@": "/Apps/Studio/python3" });
+    writeFilledCopy(source, target, { "@@STUDIO_PYTHON@@": "/Apps/Stark/python3" });
     const first = NodeFS.statSync(NodePath.join(target, "a.md")).mtimeMs;
     expect(NodeFS.readFileSync(NodePath.join(target, "a.md"), "utf8")).toBe(
-      "/Apps/Studio/python3\n",
+      "/Apps/Stark/python3\n",
     );
     expect(NodeFS.existsSync(NodePath.join(target, "old.md"))).toBe(false);
-    writeFilledCopy(source, target, { "@@STUDIO_PYTHON@@": "/Apps/Studio/python3" });
+    writeFilledCopy(source, target, { "@@STUDIO_PYTHON@@": "/Apps/Stark/python3" });
     expect(NodeFS.statSync(NodePath.join(target, "a.md")).mtimeMs).toBe(first);
   });
 });

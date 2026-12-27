@@ -14,7 +14,7 @@ The first version did not pass this way: the cable slot was a plain rectangle, a
 - Print intent:
   - FDM in PLA (Bambu PLA Basic) at 0.2 mm layers, on a Bambu Lab P1S with a 0.4 mm nozzle.
   - No PLA or printer datasheet was given, so the limits are the FDM column of the skill's `references/process-limits.md`.
-  - The P1S's plate comes from Bambu Studio 02.05.00.66's "Bambu Lab P1S 0.4 nozzle" preset: `printable_area` 256 × 256 mm, `printable_height` 250 mm.
+  - The P1S's plate comes from Bambu Stark 02.05.00.66's "Bambu Lab P1S 0.4 nozzle" preset: `printable_area` 256 × 256 mm, `printable_height` 250 mm.
 - Units: millimetres. The tool's `scale.units_suspect` is false, with a 192.44 mm bounding diagonal.
 
 ## Findings

@@ -127,7 +127,7 @@ export class StudioProjectsError extends Schema.TaggedError<StudioProjectsError>
       case "remove":
         return `Could not delete the project "${this.id ?? ""}" from Trash in ${this.folder}.`;
       case "invalid-id":
-        return "That project id is not a folder name Studio can use.";
+        return "That project id is not a folder name Stark can use.";
       case "in-trash":
         return `The project "${this.id ?? ""}" is in Trash. Restore it to change it.`;
     }
@@ -250,7 +250,7 @@ export class StudioSyncError extends Schema.TaggedError<StudioSyncError>()("Stud
       case "no-history":
         return "This folder has no Versions to send yet.";
       case "other-copy":
-        return "This folder already syncs somewhere else, so Studio leaves it alone.";
+        return "This folder already syncs somewhere else, so Stark leaves it alone.";
       case "too-large":
         return `${this.file ?? "A file"} is ${size(this.bytes)}. One file can be at most ${size(this.limitBytes)}, so nothing was sent.`;
       case "too-large-version":
@@ -262,15 +262,15 @@ export class StudioSyncError extends Schema.TaggedError<StudioSyncError>()("Stud
       case "changed-elsewhere":
         return "The online copy has changes from somewhere else, so this project is Not synced. Nothing here was lost.";
       case "prepare":
-        return "Studio could not get this project ready to send.";
+        return "Stark could not get this project ready to send.";
       case "send":
         return "The project could not be sent, so it is Not synced. Nothing here was lost.";
       case "receive":
-        return "Studio could not bring this project back. Check its name on GitHub.";
+        return "Stark could not bring this project back. Check its name on GitHub.";
       case "no-copy":
         return "Enter the project as it reads on GitHub: account/name.";
       case "no-backup":
-        return "Studio found no project there. Choose the project's own folder, inside the one the backup went into. For plain files, use Import.";
+        return "Stark found no project there. Choose the project's own folder, inside the one the backup went into. For plain files, use Import.";
     }
   }
 }

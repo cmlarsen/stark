@@ -59,7 +59,7 @@ describe("versions", () => {
     expect(readCheckpointRef("refs/heads/main")).toBeNull();
   });
 
-  it("names a thread's checkpoint scope the way Studio's server does", async () => {
+  it("names a thread's checkpoint scope the way Stark's server does", async () => {
     // Base64Url of the first 32 hex digits of SHA-256 of "checkpoint-scope:thread:thread%20one%2F2:name:root".
     expect(await checkpointScopeOf("thread one/2")).toBe(
       "NDNiZGQ5ZWNmNTYxMDQxNDIxNWE5YTI3MmYyZmIzZjk",
@@ -238,11 +238,11 @@ describe("restoring a version", () => {
 
   it("says why it could not, in plain words", () => {
     expect(plainRestoreError("Not found")).toBe(
-      "Studio needs a restart before it can restore a version.",
+      "Stark needs a restart before it can restore a version.",
     );
     expect(plainRestoreError("There is no such version.")).toBe("There is no such version.");
     expect(plainRestoreError("fatal: unable to write new index file")).toBe(
-      "Studio couldn't restore that version.",
+      "Stark couldn't restore that version.",
     );
   });
 });
@@ -269,9 +269,9 @@ describe("a folder that keeps no versions", () => {
       "No versions are kept in this project's folder yet, so a change the agent makes can't be restored.",
     );
     expect(plainVersionsError("[Errno 2] No such file or directory: 'git'")).toBe(
-      "Studio couldn't read the versions.",
+      "Stark couldn't read the versions.",
     );
-    expect(plainVersionsError(null)).toBe("Studio couldn't read the versions.");
+    expect(plainVersionsError(null)).toBe("Stark couldn't read the versions.");
   });
 });
 

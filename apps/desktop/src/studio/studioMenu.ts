@@ -4,8 +4,8 @@ import type * as Electron from "electron";
 
 import * as ElectronShell from "../electron/ElectronShell.ts";
 
-/** The Discord Studio shares with text-to-cad, as the sidebar's Feedback opens it (`TEXT_TO_CAD_DISCORD`). */
-export const FEEDBACK_URL = "https://discord.gg/5FGB9DwJYU";
+/** Stark's own issues: the Discord is text-to-cad's and Studio's. */
+export const FEEDBACK_URL = "https://github.com/cmlarsen/stark/issues";
 
 const openFeedback = Effect.gen(function* () {
   const shell = yield* ElectronShell.ElectronShell;
@@ -18,7 +18,7 @@ export const helpMenuItems = (
 ): Electron.MenuItemConstructorOptions[] => [
   { type: "separator" },
   {
-    label: "Feedback on Discord",
+    label: "Report a problem",
     click: () => run("open-feedback", openFeedback),
   },
 ];

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Studio's FreeCAD on a Mac, for text-to-cad's CNC CAM: FreeCAD's own signed release, downloaded,
-checked and installed in Studio's home (`studio-install-freecad`, which Studio writes beside `cad`).
+"""Stark's FreeCAD on a Mac, for text-to-cad's CNC CAM: FreeCAD's own signed release, downloaded,
+checked and installed in Stark's home (`studio-install-freecad`, which Stark writes beside `cad`).
 
 A FreeCAD dragged into Applications from a browser's download carries macOS's quarantine mark, so
 its first run waits on macOS's question about a downloaded app, and with nobody at the screen every
@@ -10,10 +10,10 @@ never touches Applications and never removes a quarantine mark: it refuses a fil
 
 FreeCAD goes in `<home>/tools/freecad/FreeCAD.app`, `<home>` being the folder that holds
 `CAD_LAUNCHER_DIR`, and its `freecadcmd` is linked into `CAD_LAUNCHER_DIR`, first on PATH for
-Studio's agents and CAD server. cad's CAM looks on PATH before an installer's place, so the next
-plan uses this FreeCAD, with no restart. Until then Studio puts a stand-in there (`STAND_IN`), so cad's
+Stark's agents and CAD server. cad's CAM looks on PATH before an installer's place, so the next
+plan uses this FreeCAD, with no restart. Until then Stark puts a stand-in there (`STAND_IN`), so cad's
 CAM never falls through to a FreeCAD in Applications, whose first run waits on macOS's question: a plan
-stops at once, and the stand-in says FreeCAD is not installed for Studio. The install replaces it.
+stops at once, and the stand-in says FreeCAD is not installed for Stark. The install replaces it.
 
 The install takes minutes (a download of about 650 MB, a copy and macOS's signature check), longer than an
 agent's command may run (Claude Code's stops at 120 s), so it runs in a process of its own, detached, that holds
@@ -60,10 +60,10 @@ VERSION_TIMEOUT_S = 60
 # 90 s an agent gave its call, at which Claude Code moved the call to the background (0.1.19).
 WAIT_S = 60
 PROGRAM = Path("Contents", "Resources", "bin", "freecadcmd")
-# Studio's `freecadcmd` on a Mac until its FreeCAD is installed (written here for a checkout, by studioAppBundle.ts for
+# Stark's `freecadcmd` on a Mac until its FreeCAD is installed (written here for a checkout, by studioAppBundle.ts for
 # the app, the same text): it exits at once and says why on stderr, never a "FreeCAD <version>" cad would take.
-STAND_IN_MARK = "# Studio's freecadcmd until studio-install-freecad installs FreeCAD for Studio."
-NOT_INSTALLED = ("FreeCAD is not installed for Studio: ask the person whether to install it (a download of about 650 MB), "
+STAND_IN_MARK = "# Stark's freecadcmd until studio-install-freecad installs FreeCAD for Stark."
+NOT_INSTALLED = ("FreeCAD is not installed for Stark: ask the person whether to install it (a download of about 650 MB), "
                  "then run studio-install-freecad.")
 STAND_IN = f"#!/bin/sh\n{STAND_IN_MARK}\necho '{NOT_INSTALLED}' >&2\nexit 1\n"
 
@@ -81,7 +81,7 @@ def run(args: list[str], **options) -> subprocess.CompletedProcess:
 
 @dataclass(frozen=True)
 class Place:
-    """Where Studio keeps its FreeCAD, and the folder its `freecadcmd` link goes in."""
+    """Where Stark keeps its FreeCAD, and the folder its `freecadcmd` link goes in."""
 
     launchers: Path
 
@@ -137,11 +137,11 @@ def check_download(path: Path, expected: str, run: Run = run) -> None:
 
 
 def refuse_quarantine(path: Path, run: Run = run) -> None:
-    """Refused when macOS marked `path` as downloaded: its first run would wait on macOS's question, and Studio
+    """Refused when macOS marked `path` as downloaded: its first run would wait on macOS's question, and Stark
     never removes the mark to skip that question."""
     if run(["xattr", "-p", QUARANTINE, str(path)]).returncode == 0:
         raise Refused(f"{path} carries macOS's quarantine mark, so its first run would wait on macOS's question "
-                      "about a downloaded app; Studio does not remove that mark. Let Studio download FreeCAD itself "
+                      "about a downloaded app; Stark does not remove that mark. Let Stark download FreeCAD itself "
                       "(run studio-install-freecad without --from)")
 
 
@@ -180,7 +180,7 @@ def check_runs(program: Path, run: Run = run) -> None:
 
 
 def is_stand_in(path: Path) -> bool:
-    """Whether `path` is Studio's stand-in `freecadcmd` (`STAND_IN`)."""
+    """Whether `path` is Stark's stand-in `freecadcmd` (`STAND_IN`)."""
     try:
         with path.open("rb") as file:
             return STAND_IN_MARK.encode() in file.read(256)
@@ -189,7 +189,7 @@ def is_stand_in(path: Path) -> bool:
 
 
 def stand_in(place: Place) -> None:
-    """The stand-in `freecadcmd` in Studio's command folder, unless Studio's FreeCAD is linked there (a link to a file
+    """The stand-in `freecadcmd` in Stark's command folder, unless Stark's FreeCAD is linked there (a link to a file
     that is there) or the file is someone else's. A link left by a deleted FreeCAD is replaced: cad would skip it."""
     if place.link.is_symlink():
         if place.link.exists():
@@ -203,17 +203,17 @@ def stand_in(place: Place) -> None:
 
 
 def link(place: Place) -> None:
-    """`freecadcmd` in Studio's command folder, a link to Studio's FreeCAD (replacing only a link or the stand-in)."""
+    """`freecadcmd` in Stark's command folder, a link to Stark's FreeCAD (replacing only a link or the stand-in)."""
     if place.link.is_symlink() or is_stand_in(place.link):
         place.link.unlink()
     elif place.link.exists():
-        raise Refused(f"{place.link} is a file of someone else's, so Studio left it alone")
+        raise Refused(f"{place.link} is a file of someone else's, so Stark left it alone")
     place.launchers.mkdir(parents=True, exist_ok=True)
     place.link.symlink_to(place.program)
 
 
 def installed(place: Place) -> bool:
-    """Whether Studio's FreeCAD of this version was installed, checked, and is still there."""
+    """Whether Stark's FreeCAD of this version was installed, checked, and is still there."""
     try:
         record = json.loads(place.record.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -222,14 +222,14 @@ def installed(place: Place) -> bool:
 
 
 def check(place: Place) -> tuple[int, str]:
-    """Whether Studio's FreeCAD is installed, from its record alone (no FreeCAD run): an exit code and a sentence."""
+    """Whether Stark's FreeCAD is installed, from its record alone (no FreeCAD run): an exit code and a sentence."""
     if installed(place):
-        return 0, f"FreeCAD {VERSION} is installed for Studio: {place.program}"
+        return 0, f"FreeCAD {VERSION} is installed for Stark: {place.program}"
     if installing(place):
-        return 1, f"FreeCAD is being installed for Studio now. {AGAIN}"
+        return 1, f"FreeCAD is being installed for Stark now. {AGAIN}"
     status = read_status(place)
     failed = f" The last install stopped: {status['error']}." if status.get("state") == "failed" else ""
-    return 1, (f"FreeCAD is not installed for Studio.{failed} `studio-install-freecad` installs FreeCAD {VERSION} "
+    return 1, (f"FreeCAD is not installed for Stark.{failed} `studio-install-freecad` installs FreeCAD {VERSION} "
                "(a download of about 650 MB), once the person says yes")
 
 
@@ -327,17 +327,17 @@ def wait(place: Place, seconds: float = WAIT_S, sleep: Callable[[float], None] =
     while installing(place):
         if clock() >= end:
             said = read_status(place).get("said") or ["starting"]
-            return 0, f"Still installing FreeCAD for Studio, at: {said[-1]} {AGAIN}"
+            return 0, f"Still installing FreeCAD for Stark, at: {said[-1]} {AGAIN}"
         sleep(1)
     status = read_status(place)
     if installed(place):
-        return 0, f"Installed FreeCAD {VERSION} for Studio: {place.program}. Plan now."
+        return 0, f"Installed FreeCAD {VERSION} for Stark: {place.program}. Plan now."
     if status.get("state") == "failed":
-        return 1, f"Studio did not install FreeCAD: {status['error']}."
+        return 1, f"Stark did not install FreeCAD: {status['error']}."
     if status.get("state") == "installing":
         return 1, (f"The install of FreeCAD stopped before it finished ({place.log} says why). Run "
                    "`studio-install-freecad` to start it again.")
-    return 1, "No install of FreeCAD for Studio is running. `studio-install-freecad` starts one."
+    return 1, "No install of FreeCAD for Stark is running. `studio-install-freecad` starts one."
 
 
 def download(url: str, to: Path, say: Callable[[str], None]) -> None:
@@ -369,10 +369,10 @@ def copy_from_image(dmg: Path, to: Path, run: Run = run) -> None:
 
 
 def install(place: Place, source: Path | None, machine: str, say: Callable[[str], None], run: Run = run) -> Path:
-    """Studio's FreeCAD installed (or the one already there kept) and linked: the `freecadcmd` path."""
+    """Stark's FreeCAD installed (or the one already there kept) and linked: the `freecadcmd` path."""
     if installed(place):
         link(place)
-        say(f"FreeCAD {VERSION} is already installed for Studio.")
+        say(f"FreeCAD {VERSION} is already installed for Stark.")
         return place.program
     if machine not in DMGS:
         raise Refused(f"FreeCAD publishes no Mac build for this processor ({machine})")
@@ -403,7 +403,7 @@ def install(place: Place, source: Path | None, machine: str, say: Callable[[str]
     finally:
         shutil.rmtree(work, ignore_errors=True)
     link(place)
-    say(f"Installed FreeCAD {VERSION} for Studio: {place.program}")
+    say(f"Installed FreeCAD {VERSION} for Stark: {place.program}")
     return place.program
 
 
@@ -417,7 +417,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--from", dest="source", type=Path,
                         help=f"the release's disk image, already downloaded ({DMGS['arm64'][0]})")
     parser.add_argument("--check", action="store_true",
-                        help="say whether Studio's FreeCAD is installed, downloading and running nothing")
+                        help="say whether Stark's FreeCAD is installed, downloading and running nothing")
     parser.add_argument("--wait", action="store_true",
                         help=f"wait up to {WAIT_S} s for the install running, starting none")
     parser.add_argument("--work", action="store_true", help=argparse.SUPPRESS)
@@ -428,7 +428,7 @@ def main(argv: list[str]) -> int:
         return 1
     launchers = os.environ.get("CAD_LAUNCHER_DIR", "").strip()
     if not launchers:
-        print("Run studio-install-freecad from Studio, which names its folders (CAD_LAUNCHER_DIR).", file=sys.stderr)
+        print("Run studio-install-freecad from Stark, which names its folders (CAD_LAUNCHER_DIR).", file=sys.stderr)
         return 1
     place = Place(Path(launchers))
     if options.check:
@@ -442,10 +442,10 @@ def main(argv: list[str]) -> int:
         try:
             if start(place, lambda fd: detach(place, fd, [sys.executable, "-P", "-B", str(Path(__file__).resolve()),
                                                          "--work", *source])):
-                print(f"Installing FreeCAD {VERSION} for Studio (a download of about 650 MB, a few minutes).",
+                print(f"Installing FreeCAD {VERSION} for Stark (a download of about 650 MB, a few minutes).",
                       flush=True)
         except Refused as refused:
-            print(f"Studio did not install FreeCAD: {refused}.", file=sys.stderr)
+            print(f"Stark did not install FreeCAD: {refused}.", file=sys.stderr)
             return 1
     code, said = wait(place)
     print(said, file=sys.stderr if code == 1 else sys.stdout, flush=True)

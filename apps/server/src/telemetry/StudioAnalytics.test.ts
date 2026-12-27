@@ -506,7 +506,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("StudioAnalytics 
     }),
   );
 
-  it.effect("sends only Studio's listed events, with only the properties each may carry", () =>
+  it.effect("sends only Stark's listed events, with only the properties each may carry", () =>
     Effect.gen(function* () {
       const sent: Array<SentEvent> = [];
       yield* Effect.gen(function* () {
@@ -596,7 +596,7 @@ it.effect("sends at most the hourly limit of any one event, and counts again the
   });
 });
 
-it.effect("cuts T3's turn report to the properties Studio sends", () => {
+it.effect("cuts T3's turn report to the properties Stark sends", () => {
   const recorded: Array<readonly [string, unknown]> = [];
   const capture = AnalyticsService.AnalyticsService.of({
     record: (event, properties) => Effect.sync(() => void recorded.push([event, properties])),

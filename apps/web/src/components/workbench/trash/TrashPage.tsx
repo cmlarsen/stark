@@ -33,7 +33,7 @@ function DeleteForeverDialog(props: {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete {props.name ?? "this project"} forever</AlertDialogTitle>
           <AlertDialogDescription>
-            Deletes {props.name ?? "this project"} and its chats from Studio. Its folder stays on
+            Deletes {props.name ?? "this project"} and its chats from Stark. Its folder stays on
             your disk. This can't be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>

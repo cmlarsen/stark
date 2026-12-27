@@ -45,7 +45,7 @@ describe("buildErrorLine", () => {
     for (const reason of [
       "part.py: the build failed",
       "The part took too long to build.",
-      "Studio's CAD service did not answer.",
+      "Stark's CAD service did not answer.",
       "",
     ]) {
       expect(buildErrorLine(reason)).toBe(reason);

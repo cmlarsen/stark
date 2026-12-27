@@ -538,13 +538,13 @@ it.effect(
 );
 
 it.effect(
-  "makes new projects in Studio's visible folder, made when missing, when it names one",
+  "makes new projects in Stark's visible folder, made when missing, when it names one",
   () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-studio-home-" });
-      const studioRoot = path.join(home, "Documents", "Studio");
+      const studioRoot = path.join(home, "Documents", "Stark");
       yield* withScratch(() =>
         withGitEnv(
           TEST_IDENTITY,
@@ -562,7 +562,7 @@ it.effect(
         Effect.provideService(HostProcess.HomeDirectory, home),
         Effect.provideService(HostProcess.Environment, {
           ...process.env,
-          STUDIO_NEW_PROJECTS_DIR: "~/Documents/Studio",
+          STUDIO_NEW_PROJECTS_DIR: "~/Documents/Stark",
         }),
       );
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),

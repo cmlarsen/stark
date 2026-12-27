@@ -120,7 +120,7 @@ export function ProjectSizes(props: {
   };
 
   const add = async (name: string, text: string, note: string): Promise<string | null> => {
-    if (post === null || home === null) return "Studio's CAD service is not running.";
+    if (post === null || home === null) return "Stark's CAD service is not running.";
     const result = await addSharedSize(post, { folder: home.folder, name, text, note });
     if ("error" in result) return plainSizesError(result.error);
     tell(sharedAddedNote({ name, file: result.file, text }));

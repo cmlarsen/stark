@@ -5,7 +5,7 @@ import { describe, expect } from "vite-plus/test";
 
 import { makeApplyDesktopShellEnvironmentSnapshot } from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 
-describe("Studio's cad after the desktop's shell environment", () => {
+describe("Stark's cad after the desktop's shell environment", () => {
   it.effect("stays first on PATH when a snapshot rebuilds PATH from the login shell", () =>
     Effect.gen(function* () {
       const environment: NodeJS.ProcessEnv = {

@@ -5,7 +5,7 @@ description: "Fit and clearance, one job of the cad skill. Use when the person a
 
 # Fit and clearance
 
-One job, the same one as the "Fit and clearance" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Fit and clearance" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the parts in the assembly for collisions with an exact interference check, and for tight clearances, and tell me where they touch or rub and by how much.

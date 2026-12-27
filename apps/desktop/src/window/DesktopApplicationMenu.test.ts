@@ -215,7 +215,7 @@ const checkForUpdatesFromMacMenu = (state: Partial<DesktopUpdateState>) =>
   });
 
 describe("DesktopApplicationMenu", () => {
-  it.effect("opens Feedback, Studio's Discord, from the Help menu", () =>
+  it.effect("opens Stark's issues from the Help menu", () =>
     Effect.gen(function* () {
       const selectedAction = yield* Deferred.make<string>();
       const applicationMenuTemplate =
@@ -229,9 +229,9 @@ describe("DesktopApplicationMenu", () => {
       if (!Array.isArray(helpMenu?.submenu)) {
         throw new Error("Expected a Help menu with a submenu.");
       }
-      const feedback = helpMenu.submenu.find((item) => item.label === "Feedback on Discord");
+      const feedback = helpMenu.submenu.find((item) => item.label === "Report a problem");
       if (typeof feedback?.click !== "function") {
-        throw new Error("Expected Feedback on Discord to have a click handler.");
+        throw new Error("Expected Report a problem to have a click handler.");
       }
       feedback.click({} as Electron.MenuItem, {} as Electron.BrowserWindow, {} as KeyboardEvent);
       assert.equal(yield* Deferred.await(opened), StudioMenu.FEEDBACK_URL);

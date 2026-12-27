@@ -11,19 +11,19 @@ describe("gitInstallSteps", () => {
   it("gives a Mac the one command to run in Terminal", () => {
     expect(gitInstallSteps("darwin").command).toBe("xcode-select --install");
     expect(said("darwin")).toBe(
-      "Open Terminal and run xcode-select --install, then restart Studio.",
+      "Open Terminal and run xcode-select --install, then restart Stark.",
     );
   });
 
   it("gives Windows the installer and no command", () => {
     expect(gitInstallSteps("windows").command).toBeNull();
-    expect(said("windows")).toBe("Install Git for Windows, then restart Studio.");
+    expect(said("windows")).toBe("Install Git for Windows, then restart Stark.");
   });
 
   it("says both when the computer is neither or not known yet", () => {
     for (const os of ["linux", "unknown", undefined] as const) {
       expect(said(os)).toBe(
-        "On a Mac, open Terminal and run xcode-select --install. On Windows, install Git for Windows. Then restart Studio.",
+        "On a Mac, open Terminal and run xcode-select --install. On Windows, install Git for Windows. Then restart Stark.",
       );
     }
   });

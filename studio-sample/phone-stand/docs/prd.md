@@ -2,7 +2,7 @@
 
 ## Summary
 
-A desk stand for a phone, printed in one piece on a Bambu Lab printer in PLA. It holds a phone up to 80 mm wide and 12 mm thick in its case, leaning back at 65° from the desk, in portrait or landscape. A charging cable's plug goes down through a slot in the ledge the phone stands on, and the cable runs along the base and out the back. It must not tip when the screen is tapped. It is an example project to learn Studio with.
+A desk stand for a phone, printed in one piece on a Bambu Lab printer in PLA. It holds a phone up to 80 mm wide and 12 mm thick in its case, leaning back at 65° from the desk, in portrait or landscape. A charging cable's plug goes down through a slot in the ledge the phone stands on, and the cable runs along the base and out the back. It must not tip when the screen is tapped. It is an example project to learn Stark with.
 
 ## The problem and who has it
 
@@ -10,7 +10,7 @@ A phone lying flat on a desk is hard to read and to charge at the same time. The
 
 ## Users and use cases
 
-- A person learning Studio opens the project to see a printed part modelled, checked and drawn.
+- A person learning Stark opens the project to see a printed part modelled, checked and drawn.
 - Whoever makes one prints it on a Bambu Lab printer from `parts/phone_stand_print.3mf`.
 - In use, it stands on a desk; the phone goes in portrait for a video call or landscape for a video, with its cable plugged in through the slot.
 
@@ -43,7 +43,7 @@ Could:
 ## Size, weight and interfaces
 
 - Size: 80 mm wide, 140 mm deep and 105 mm tall. The rest is 110 mm long up its face and 5 mm thick.
-- Weight: 151.1 g if printed solid in PLA; about 66.5 g with Bambu Studio's default 2 walls and 15% infill (a hand estimate until it is sliced).
+- Weight: 151.1 g if printed solid in PLA; about 66.5 g with Bambu Stark's default 2 walls and 15% infill (a hand estimate until it is sliced).
 - Phone: a 14 mm slot between the rest and an 8 mm lip, on a ledge 40 mm up the rest, square to it.
 - Cable: a 14 × 14 mm slot through the ledge, rest to lip, in the middle, and a 10 × 8 mm pass under the foot of the rest.
 - Desk: the base's flat bottom, 136 × 80 mm between its rounded edges.

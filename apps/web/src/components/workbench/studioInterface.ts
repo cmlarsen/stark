@@ -5,14 +5,12 @@ import { partLabel } from "./partNames";
 import { WORKBENCH_LAYOUT } from "./workbenchLayout";
 
 /**
- * `engineering` puts the coding tools away and uses an engineer's words; `both` keeps every coding
- * tool in view; `code` is T3 Code's own. Offered only by a hardware-focus brand (`brand.json`),
- * which makes `engineering` the default. Per device; `<html data-studio-focus>` carries it for
- * `theme.css` (`hardware`, `both` or `code`).
+ * `simple` (the default) is the chat, the plain model and Print. `engineering` adds the CAD tools,
+ * `both` every coding tool too; `code` is T3 Code's own. Offered only by a hardware-focus brand.
  */
-export type StudioInterface = "engineering" | "both" | "code";
+export type StudioInterface = "simple" | "engineering" | "both" | "code";
 
-const INTERFACES: ReadonlyArray<StudioInterface> = ["engineering", "both", "code"];
+const INTERFACES: ReadonlyArray<StudioInterface> = ["simple", "engineering", "both", "code"];
 const isStudioInterface = (value: unknown): value is StudioInterface =>
   INTERFACES.includes(value as StudioInterface);
 
@@ -118,7 +116,7 @@ export function interfaceSwitchPlacement(
   return engineering ? "advanced" : "appearance";
 }
 const STORAGE_KEY = "studio:interface";
-const DEFAULT_INTERFACE: StudioInterface = "engineering";
+const DEFAULT_INTERFACE: StudioInterface = "simple";
 
 function read(): StudioInterface {
   if (!STUDIO_INTERFACE_AVAILABLE) return "code";
@@ -134,6 +132,7 @@ let current: StudioInterface = typeof window === "undefined" ? "code" : read();
 const listeners = new Set<() => void>();
 
 const FOCUS: Record<StudioInterface, string> = {
+  simple: "hardware",
   engineering: "hardware",
   both: "both",
   code: "code",
@@ -195,15 +194,21 @@ export function engineeringForkTitle(title: string): string {
 /**
  * Whether the coding tools are put away and things are named in an engineer's
  * words ("Mark done", "AI agents"), for code outside React (timeline labels):
- * the engineering interface only.
+ * the engineering interface, and the simple one, which is the same with less in it.
  */
 export function isEngineeringInterface(): boolean {
-  return current === "engineering";
+  return current === "engineering" || current === "simple";
 }
 
 /** Whether the coding tools are put away and things are named in an engineer's words. */
 export function useEngineeringInterface(): boolean {
-  return useStudioInterface() === "engineering";
+  const shown = useStudioInterface();
+  return shown === "engineering" || shown === "simple";
+}
+
+/** Whether only the simple level's few things show: the chat, the plain model and Print. */
+export function useSimpleLevel(): boolean {
+  return useStudioInterface() === "simple";
 }
 
 /**

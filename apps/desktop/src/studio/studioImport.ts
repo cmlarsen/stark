@@ -83,7 +83,7 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
     });
     ipcMain.handle(STUDIO_OPEN_FILE_CHANNEL, async (_event, path: unknown) => {
       if (!isAbsolutePath(path) || !isOpenable(path)) {
-        throw new Error("Studio opens documents, sheets, drawings and models only.");
+        throw new Error("Stark opens documents, sheets, drawings and models only.");
       }
       const failure = await shell.openPath(path);
       if (failure !== "") throw new Error(failure);

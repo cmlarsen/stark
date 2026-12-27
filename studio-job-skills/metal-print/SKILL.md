@@ -5,7 +5,7 @@ description: "Check for metal printing, one job of the cad skill. Use when the p
 
 # Check for metal printing
 
-One job, the same one as the "Check for metal printing" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Check for metal printing" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the part for metal printing: overhangs and supports, thin walls, small holes and bridges, and the best orientation. Tell me what to change.

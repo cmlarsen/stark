@@ -113,7 +113,7 @@ export function StudioTour(props: {
       <div
         ref={card}
         role="dialog"
-        aria-label="Studio tour"
+        aria-label="Stark tour"
         className="fixed z-50 flex w-80 flex-col gap-2 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg"
         style={{ top: here?.top ?? -9999, left: here?.left ?? -9999 }}
       >

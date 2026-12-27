@@ -12,7 +12,7 @@
     meshes at text-to-cad 0.8's one mesh tolerance (0.25 % of each part's size, 28.5 degrees)
   inertials: OCCT volume properties (centre of mass and inertia about it) of each part in the saved STEP, combined per
     link with the parallel-axis theorem, computed by a throwaway script. Densities: 5052-H32 and 6061 aluminium
-    169.344 lb/ft^3 = 2712.6 kg/m^3 (SendCutSend, sendcutsend-specs.json); PETG 1.25 g/cm^3 (Bambu Studio's Bambu
+    169.344 lb/ft^3 = 2712.6 kg/m^3 (SendCutSend, sendcutsend-specs.json); PETG 1.25 g/cm^3 (Bambu Stark's Bambu
     PETG Basic); steel 7850 kg/m^3 (assumed); the MG996R 55 g (Tower Pro) spread over its envelope. Masses: bracket
     19.054 g, servo 55 g, screws 4 x 0.881 g, clip 0.341 g, adapter 8.807 g. Confidence: estimated.
   links:

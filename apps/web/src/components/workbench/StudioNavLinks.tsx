@@ -1,21 +1,15 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
-import {
-  HomeIcon,
-  type LucideIcon,
-  MessageCircleIcon,
-  SettingsIcon,
-  ToolCaseIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { HomeIcon, type LucideIcon, SettingsIcon, ToolCaseIcon, Trash2Icon } from "lucide-react";
 
-import { TEXT_TO_CAD_DISCORD } from "../settings/textToCadVersion";
+import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../ui/sidebar";
 import { useAllChats, waitingChats } from "./allChats";
 import { libraryHref } from "./library/librarySearch";
 import { useOpenWorkspaceStore } from "./openWorkspace";
 import { openToolbox, useToolboxOpen } from "./toolboxOpen";
+import { setStudioInterface, useSimpleLevel } from "./studioInterface";
 import { railMark } from "./studioPlaces";
 
 /** Where each place's page is. */
@@ -48,8 +42,9 @@ export function StudioHomeLink(props: { readonly environmentId: EnvironmentId })
   const { mark, go, leave } = usePlaces();
   const openLibrary = useOpenLibrary();
   const toolboxShown = useToolboxOpen((state) => state.open);
+  const simple = useSimpleLevel();
   return (
-    <SidebarMenu aria-label="Studio">
+    <SidebarMenu aria-label="Stark">
       <PlaceItem
         icon={HomeIcon}
         label="Home"
@@ -57,23 +52,52 @@ export function StudioHomeLink(props: { readonly environmentId: EnvironmentId })
         marked={mark === "home"}
         onClick={() => go("/")}
       />
-      <PlaceItem
-        icon={ToolCaseIcon}
-        label="Toolbox"
-        marked={mark === "library" || toolboxShown}
-        onClick={() => {
-          leave();
-          // In a project the Toolbox is its popup, the one way in; elsewhere, its page.
-          if (!openToolbox()) openLibrary();
-        }}
-      />
+      {simple ? null : (
+        <PlaceItem
+          icon={ToolCaseIcon}
+          label="Toolbox"
+          marked={mark === "library" || toolboxShown}
+          onClick={() => {
+            leave();
+            // In a project the Toolbox is its popup, the one way in; elsewhere, its page.
+            if (!openToolbox()) openLibrary();
+          }}
+        />
+      )}
     </SidebarMenu>
   );
 }
 
+/** How much of the app shows: the one switch between Simple and Engineer. The work stays open. */
+function LevelSwitch() {
+  const simple = useSimpleLevel();
+  return (
+    <div role="group" aria-label="How much to show" className="mb-1 flex rounded-md bg-muted p-0.5">
+      {(["simple", "engineering"] as const).map((level) => {
+        const on = simple === (level === "simple");
+        return (
+          <button
+            key={level}
+            type="button"
+            aria-pressed={on}
+            onClick={() => setStudioInterface(level)}
+            className={cn(
+              "h-7 flex-1 rounded-sm text-xs outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset",
+              on
+                ? "bg-background font-medium text-foreground shadow-xs/5"
+                : "text-muted-foreground",
+            )}
+          >
+            {level === "simple" ? "Simple" : "Engineer"}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
- * Feedback, Trash and Settings, at the foot of the column (`StudioHomeLink`). Feedback opens the
- * Discord Studio shares with text-to-cad, in the browser. Inside Settings its row goes: pressing it
+ * The level switch, Trash and Settings, at the foot of the column (`StudioHomeLink`). Inside Settings its row goes: pressing it
  * would do nothing, its section rows in the column above say where the person is, and Back is the
  * way out.
  */
@@ -81,16 +105,7 @@ export function StudioFootLinks() {
   const { mark, go } = usePlaces();
   return (
     <SidebarMenu aria-label="More">
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          size="compact"
-          aria-label="Feedback, on Discord"
-          render={<a href={TEXT_TO_CAD_DISCORD} target="_blank" rel="noreferrer noopener" />}
-        >
-          <MessageCircleIcon aria-hidden="true" />
-          <span className="flex-1">Feedback</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
+      <LevelSwitch />
       <PlaceItem
         icon={Trash2Icon}
         label="Trash"

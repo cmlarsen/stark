@@ -4,8 +4,8 @@ import * as Effect from "effect/Effect";
 import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
 import * as CodexStudio from "./codexStudio.ts";
 
-describe("A Studio project's Codex thread", () => {
-  it.effect("lets Codex write a Studio project's other folders and tells it the brief", () =>
+describe("A Stark project's Codex thread", () => {
+  it.effect("lets Codex write a Stark project's other folders and tells it the brief", () =>
     Effect.gen(function* () {
       const modelSelection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
       const build = (
@@ -19,7 +19,7 @@ describe("A Studio project's Codex thread", () => {
             interactionMode: "default",
             cwd: "/workspace",
             additionalDirectories: ["/workspace-cad"],
-            projectContext: "# Studio project: Test rig",
+            projectContext: "# Stark project: Test rig",
           },
           modelSelection,
           hasT3Mcp: false,
@@ -32,7 +32,7 @@ describe("A Studio project's Codex thread", () => {
       });
       // Without T3's MCP server the project context still goes in, alone.
       assert.deepEqual(auto.additionalContext, {
-        t3_code_project: { kind: "application", value: "# Studio project: Test rig" },
+        t3_code_project: { kind: "application", value: "# Stark project: Test rig" },
       });
       // Read-only and full-access sandboxes are left as they are.
       assert.deepEqual((yield* build("approval-required")).sandboxPolicy, { type: "readOnly" });
@@ -40,7 +40,7 @@ describe("A Studio project's Codex thread", () => {
     }),
   );
 
-  it("starts a Studio project's thread with only Studio's tools, not the person's own", () => {
+  it("starts a Stark project's thread with only Stark's tools, not the person's own", () => {
     const mcpSession = {
       environmentId: EnvironmentId.make("environment-codex-mcp"),
       threadId: ThreadId.make("thread-studio"),
@@ -69,7 +69,7 @@ describe("A Studio project's Codex thread", () => {
     const studio = CodexAdapterV2.codexThreadRuntimeParams({
       threadId: ThreadId.make("thread-studio"),
       mcpSession,
-      runtimePolicy: { ...policy, projectContext: "# Studio project: Bracket" },
+      runtimePolicy: { ...policy, projectContext: "# Stark project: Bracket" },
       personalMcpServers: personal,
     });
 

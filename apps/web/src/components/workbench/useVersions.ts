@@ -135,7 +135,7 @@ function cadPostFrom(
 const failure = (reply: unknown) =>
   isRecord(reply) && typeof reply.error === "string"
     ? reply.error
-    : "Studio's CAD service did not answer.";
+    : "Stark's CAD service did not answer.";
 
 interface VersionsState {
   readonly versions: ReadonlyArray<PartVersion> | null;

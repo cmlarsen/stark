@@ -107,7 +107,7 @@ it.effect("has no projects, and makes no folder, while the folder is missing", (
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const listed = yield* studio.list;
-      assert.equal(listed.folder, path.join(home, "studio-projects"));
+      assert.equal(listed.folder, path.join(home, "stark-projects"));
       assert.deepEqual(listed.projects, {});
       assert.isFalse(yield* fileSystem.exists(listed.folder));
     }),
@@ -177,7 +177,7 @@ it.effect("saves a project as a folder of its own: a readable file, a README and
 
 it.effect("stamps the text-to-cad the app includes, so each Version records it", () => {
   const engineFile = (home: string, path: Path.Path) =>
-    path.join(home, "studio-projects", "rover-arm", ".studio", "engine.json");
+    path.join(home, "stark-projects", "rover-arm", ".studio", "engine.json");
   return withStudio(
     (home) =>
       Effect.gen(function* () {
@@ -275,7 +275,7 @@ it.effect("names a new project's folder from its name, never reusing one that ex
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       // A folder that is no project still claims its name.
-      yield* fileSystem.makeDirectory(path.join(home, "studio-projects", "bench"), {
+      yield* fileSystem.makeDirectory(path.join(home, "stark-projects", "bench"), {
         recursive: true,
       });
       const idFor = (name: string) =>
@@ -457,7 +457,7 @@ it.effect("trashes and restores a project whose folder is not a repository", () 
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       // Written by hand, as a projects folder made before git (or without it) holds them.
-      const folder = path.join(home, "studio-projects", "bench");
+      const folder = path.join(home, "stark-projects", "bench");
       yield* fileSystem.makeDirectory(folder, { recursive: true });
       yield* fileSystem.writeFileString(
         path.join(folder, "project.json"),

@@ -1,7 +1,7 @@
 import type { ExecutionEnvironmentPlatform } from "@t3tools/contracts";
 
 /** Where a problem report goes: Studio's own issues, not T3 Code's. */
-export const STUDIO_NEW_ISSUE_URL = "https://github.com/amywork777/studio/issues/new";
+export const STUDIO_NEW_ISSUE_URL = "https://github.com/cmlarsen/stark/issues/new";
 
 const OS_NAMES = { darwin: "macOS", windows: "Windows", linux: "Linux", unknown: "Unknown OS" };
 

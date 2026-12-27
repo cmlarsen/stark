@@ -5,7 +5,7 @@ description: "Exploded view, one job of the cad skill. Use when the person asks 
 
 # Exploded view
 
-One job, the same one as the "Exploded view" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Exploded view" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Make exploded-view pictures of the assembly that show how its parts go together.

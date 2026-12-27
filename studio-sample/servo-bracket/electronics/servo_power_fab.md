@@ -36,4 +36,4 @@ Made with text-to-cad 0.11.4 and its board tools (KiCad 10.99), from this folder
 
 `cad kicad_pcb export servo_power.kicad_pcb --to step -o out/step` writes the board with its parts as one STEP file (1.7 MB when run on 2026-11-09), to design an enclosure around. It is not kept in this example: the example's STEP files are the ones `exports.py` rebuilds from the models, and the board's comes from KiCad. Run the command, or the Board STEP skill, to make it. The drill file puts the four M3 mounting holes at (3.5, 3.5), (46.5, 3.5), (3.5, 31.5) and (46.5, 31.5) mm from the board's top left corner.
 
-With the fabrication files skill, Studio makes a board's Gerbers, drill files, parts list and placement files, ready to upload to a fab.
+With the fabrication files skill, Stark makes a board's Gerbers, drill files, parts list and placement files, ready to upload to a fab.

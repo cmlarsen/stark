@@ -56,7 +56,7 @@ Each flagged row is a question for the engineer: say what you modelled in \`note
 question to the README's Open questions with what you assumed first.
 
 When the engineer answers one, keep its \`flag\` and add \`confirmed\`: their answer in a few
-words ("Centred, as modelled"), changing the model first if the answer does. Studio then shows the
+words ("Centred, as modelled"), changing the model first if the answer does. Stark then shows the
 row as confirmed, not to confirm, and the question leaves the open issues; move it from the
 README's Open questions to its Decisions.
 
@@ -68,10 +68,10 @@ top of its script (a toleranced one at the middle of its limits). Then write
 on the B-rep itself (a cylinder face's radius, the distance between two faces, an edge's length,
 a bounding box, a count of holes), never from the script's own numbers, and writes each row's
 \`measured\` (in the row's units) and \`measuredHow\` into the check file. A row nothing measured
-stays without \`measured\`: Studio shows it as not checked. Run it again after every change to the
+stays without \`measured\`: Stark shows it as not checked. Run it again after every change to the
 part.
 
-Never write whether a row passes: Studio holds each measured value to the row's limits, else the
+Never write whether a row passes: Stark holds each measured value to the row's limits, else the
 title block's tolerance for how many decimals it prints, else to the digit it prints, and marks it
 matched or out of tolerance itself.
 
@@ -140,5 +140,5 @@ matched or out of tolerance itself.
 - \`confirmed\`: the engineer's answer to a flagged row; leave it out until they answer.
 
 Once it is written, give its path in code formatting (\`checks/flange.drawing-check.json\`):
-Studio opens it as the drawing check, each row with its place on the sheet.
+Stark opens it as the drawing check, each row with its place on the sheet.
 `;

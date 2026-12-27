@@ -55,7 +55,7 @@ export default defineRule({
     type: "problem",
     docs: {
       description:
-        "Studio's law 1: text a person reads uses engineering words (Project, Version, Sync, Revision, Design option, Change request), never git's.",
+        "Stark's law 1: text a person reads uses engineering words (Project, Version, Sync, Revision, Design option, Change request), never git's.",
     },
   },
   create(context) {
@@ -64,7 +64,7 @@ export default defineRule({
       if (found === null) return;
       context.report({
         node,
-        message: `"${found[0]}" is a git word (Studio's law 1). Say Project, Version, Sync, Revision, Design option, Change request or Approve change.`,
+        message: `"${found[0]}" is a git word (Stark's law 1). Say Project, Version, Sync, Revision, Design option, Change request or Approve change.`,
       });
     };
     return {

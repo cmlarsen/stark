@@ -699,7 +699,7 @@ it.effect("sends from a machine with no git identity", () =>
         const { work, copy, write, git } = fixture;
         yield* write("part.py", "width = 50\n");
         yield* send(work);
-        assert.strictEqual(yield* git(copy, "log", "-1", "--format=%an", "main"), "Studio");
+        assert.strictEqual(yield* git(copy, "log", "-1", "--format=%an", "main"), "Stark");
       }),
     { gitIdentity: false },
   ),

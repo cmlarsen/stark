@@ -12,10 +12,10 @@ import { fixture, layerFor, threadId } from "./PluginService.testFixtures.ts";
 
 // In its own file: beside the plugin tests above, this test's types pushed ws.ts's RPC layer past
 // TypeScript's instantiation limit (TS2589 at ServerWsRpcGroup.toLayer), and apps/server's tsc failed.
-describe("plugins: Studio's app capability", () => {
+describe("plugins: Stark's app capability", () => {
   it.layer(NodeServices.layer)((it) => {
     it.effect(
-      "asks the viewer's routes for Studio's own UI with the server's app capability",
+      "asks the viewer's routes for Stark's own UI with the server's app capability",
       () => {
         const files = fixture();
         return Effect.gen(function* () {

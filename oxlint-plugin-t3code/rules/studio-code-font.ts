@@ -22,7 +22,7 @@ export default defineRule({
     type: "problem",
     docs: {
       description:
-        "Studio's look (STUDIO.md): font-mono only on <pre>, <code>, <kbd> or <samp>; everything else is sans-serif.",
+        "Stark's look (STUDIO.md): font-mono only on <pre>, <code>, <kbd> or <samp>; everything else is sans-serif.",
     },
   },
   create(context) {
@@ -37,7 +37,7 @@ export default defineRule({
           context.report({
             node: attribute,
             message:
-              "Monospace is only for code (Studio's look, STUDIO.md). Put code in <pre>, <code>, <kbd> or <samp>, and leave text sans-serif.",
+              "Monospace is only for code (Stark's look, STUDIO.md). Put code in <pre>, <code>, <kbd> or <samp>, and leave text sans-serif.",
           });
         }
       },

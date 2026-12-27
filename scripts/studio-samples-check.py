@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs every script of Studio's examples (studio-sample/<id>/) with `cad run`, as their READMEs do, and says which
+"""Runs every script of Stark's examples (studio-sample/<id>/) with `cad run`, as their READMEs do, and says which
 did not exit 0.
 
 Each example is copied to a scratch folder first, so the run writes nothing into the example, and run from its

@@ -5,7 +5,7 @@ description: "Robot files, one job of the robot-simulation skill. Use when the p
 
 # Robot files
 
-One job, the same one as the "Robot files" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Robot files" tile in a part's Toolbox in Stark. Do it with
 the `robot-simulation` skill: read that skill first and follow it, then do what the person asks:
 
 > Make a URDF for the part from its joints, limits and materials, and validate it. Ask me whether I also want a MoveIt SRDF.

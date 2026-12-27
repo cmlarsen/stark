@@ -5,7 +5,7 @@ description: "Check for CNC machining, one job of the cad skill. Use when the pe
 
 # Check for CNC machining
 
-One job, the same one as the "Check for CNC machining" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Check for CNC machining" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the part for CNC machining: tool access, internal corners, thin walls and setups. Tell me what to change.

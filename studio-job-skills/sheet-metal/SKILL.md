@@ -5,7 +5,7 @@ description: "Check as sheet metal, one job of the cad skill. Use when the perso
 
 # Check as sheet metal
 
-One job, the same one as the "Check as sheet metal" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Check as sheet metal" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the part as a sheet metal part: bend radii, reliefs, and hole and edge distances. Tell me what to change.

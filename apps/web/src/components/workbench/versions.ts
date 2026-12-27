@@ -93,9 +93,9 @@ export function restoreNote(input: {
 /** Why a restore did not happen, in plain words: the CAD service's own when it says one. */
 export function plainRestoreError(error: string): string {
   // A CAD service started before Restore came in has no such route.
-  if (/not found/i.test(error)) return "Studio needs a restart before it can restore a version.";
+  if (/not found/i.test(error)) return "Stark needs a restart before it can restore a version.";
   if (/^(?:That is|There is no)\b/.test(error)) return error;
-  return "Studio couldn't restore that version.";
+  return "Stark couldn't restore that version.";
 }
 
 /**
@@ -111,7 +111,7 @@ export function keepsNoVersions(error: string | null | undefined): boolean {
 export function plainVersionsError(error: string | null | undefined): string {
   return keepsNoVersions(error)
     ? "No versions are kept in this project's folder yet, so a change the agent makes can't be restored."
-    : "Studio couldn't read the versions.";
+    : "Stark couldn't read the versions.";
 }
 
 /** A size in a part's script, as the CAD service reads it: `HOOK_DEPTH = 40`. */

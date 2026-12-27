@@ -1,11 +1,11 @@
 ---
 name: brainstorm
-description: "Brainstorm concepts, with the cad skill. Use whenever the person asks for concepts, ideas or options for a part before choosing one, and when the person asks for $brainstorm; it says how to do it in Studio."
+description: "Brainstorm concepts, with the cad skill. Use whenever the person asks for concepts, ideas or options for a part before choosing one, and when the person asks for $brainstorm; it says how to do it in Stark."
 ---
 
 # Brainstorm concepts
 
-One job, the same one as the "Brainstorm concepts" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Brainstorm concepts" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Make 4 concepts of the part with $brainstorm, each a really different way to do its job.
@@ -48,7 +48,7 @@ Four concepts, each:
 - its picture, `cad model snapshot "$ID" <concepts>/set-<n>/<name>.png --preview`;
 - its mass, from `cad model inspect "$ID"`.
 
-Do not open the concepts in the viewer one by one: Studio shows the set under your reply, and the
+Do not open the concepts in the viewer one by one: Stark shows the set under your reply, and the
 person opens the one they want.
 
 ## Write the set
@@ -77,4 +77,4 @@ As each concept is built, rewrite `<concepts>/set-<n>/concepts.json` with every 
 
 End the reply with one or two specific questions about the concepts (which way to take, and what
 the brief left open), then the set's file as a link on its own line:
-`[Concepts, set <n>](<concepts>/set-<n>/concepts.json)`. Studio draws the cards from that link.
+`[Concepts, set <n>](<concepts>/set-<n>/concepts.json)`. Stark draws the cards from that link.

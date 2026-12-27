@@ -1,3 +1,10 @@
+> **These are Studio's own notes, kept for reference.** Stark started from
+> [Studio](https://github.com/amywork777/studio), and most of how it is built is described here. The
+> releases, website, invite codes, usage receiver and accounts below are Studio's: Stark uses none of
+> them. Stark keeps its data in `~/.stark`, its project list in `~/stark-projects`, and new
+> projects in `~/Documents/Stark`. Start with
+> [README.md](README.md).
+
 # text-to-cad Studio
 
 T3 Code made into a hardware app: agents design parts with the text-to-cad plugin, and the CAD

@@ -36,7 +36,7 @@ Four concepts, each:
 - its picture, \`cad model snapshot "$ID" <concepts>/set-<n>/<name>.png --preview\`;
 - its mass, from \`cad model inspect "$ID"\`.
 
-Do not open the concepts in the viewer one by one: Studio shows the set under your reply, and the
+Do not open the concepts in the viewer one by one: Stark shows the set under your reply, and the
 person opens the one they want.
 
 ## Write the set
@@ -65,5 +65,5 @@ As each concept is built, rewrite \`<concepts>/set-<n>/concepts.json\` with ever
 
 End the reply with one or two specific questions about the concepts (which way to take, and what
 the brief left open), then the set's file as a link on its own line:
-\`[Concepts, set <n>](<concepts>/set-<n>/concepts.json)\`. Studio draws the cards from that link.
+\`[Concepts, set <n>](<concepts>/set-<n>/concepts.json)\`. Stark draws the cards from that link.
 `;

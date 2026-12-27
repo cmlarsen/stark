@@ -5,7 +5,7 @@ description: "Review before ordering, one job of the pcb skill. Use when the per
 
 # Review before ordering
 
-One job, the same one as the "Review before ordering" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Review before ordering" tile in a part's Toolbox in Stark. Do it with
 the `pcb` skill: read that skill first and follow it, then do what the person asks:
 
 > Review the board before I order it: the fab's limits, decoupling, track widths for the current they carry, and whether every part can be bought. Ask me which fab and what current you need.

@@ -19,15 +19,15 @@ describe("folderLabel", () => {
       reveal: true,
     });
     expect(showInFolderInput("C:\\Users\\amy\\bracket\\part.3mf", "file").reveal).toBe(true);
-    expect(showInFolderInput("/Users/amy/Studio/bracket", "folder")).toEqual({
-      cwd: "/Users/amy/Studio/bracket",
+    expect(showInFolderInput("/Users/amy/Stark/bracket", "folder")).toEqual({
+      cwd: "/Users/amy/Stark/bracket",
       editor: "file-manager",
     });
   });
 
   it("says where a project's folder is, its home folder written ~", () => {
-    expect(folderPlace("/Users/amy/Studio/bracket")).toBe("~/Studio/bracket");
-    expect(folderPlace("C:\\Users\\amy\\Studio\\bracket")).toBe("~\\Studio\\bracket");
+    expect(folderPlace("/Users/amy/Stark/bracket")).toBe("~/Stark/bracket");
+    expect(folderPlace("C:\\Users\\amy\\Stark\\bracket")).toBe("~\\Stark\\bracket");
     expect(folderPlace("/home/amy/parts")).toBe("~/parts");
     expect(folderPlace("/Volumes/Work/bracket")).toBe("/Volumes/Work/bracket");
     expect(folderPlace("/Users/amyx")).toBe("~");

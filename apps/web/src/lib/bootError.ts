@@ -3,8 +3,8 @@ import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
 const FALLBACK_TRIAGE_COMMAND = "npx t3 triage";
 // Studio's own pages (the same issue link as Settings' Report a problem, `reportProblem.ts`),
 // written out here because the app's modules may not load.
-const DOWNLOAD_URL = "https://texttocad.studio";
-const ISSUE_URL = "https://github.com/amywork777/studio/issues/new";
+const DOWNLOAD_URL = "https://github.com/cmlarsen/stark/releases";
+const ISSUE_URL = "https://github.com/cmlarsen/stark/issues/new";
 const LAST_FAILURE_KEY = "t3code:boot-failed-at";
 // A fork's own name (`apps/web/vite/brand.ts`), read here because the app's modules may not load.
 const APP_NAME = import.meta.env.VITE_APP_BASE_NAME || "T3 Code";
@@ -375,8 +375,7 @@ export function showBootError(error: unknown) {
       : []),
     element("div", {}, [
       element("p", {
-        textContent:
-          `Run this on the computer that runs ${APP_NAME}. Your agent can check the local logs and help you file a bug report.`,
+        textContent: `Run this on the computer that runs ${APP_NAME}. Your agent can check the local logs and help you file a bug report.`,
       }),
       element("div", { id: "boot-error-command" }, [command, copyCommand]),
     ]),

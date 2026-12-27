@@ -133,8 +133,8 @@ const layerWithStudioProject = layerRuntimePolicy.pipe(
   ),
 );
 
-it.layer(layerWithStudioProject)("RuntimePolicyV2 Studio projects", (it) => {
-  it.effect("gives a thread in a Studio project folder the other folders and the brief", () =>
+it.layer(layerWithStudioProject)("RuntimePolicyV2 Stark projects", (it) => {
+  it.effect("gives a thread in a Stark project folder the other folders and the brief", () =>
     Effect.gen(function* () {
       const policy = yield* RuntimePolicy.RuntimePolicyV2;
       const now = yield* DateTime.now;
@@ -148,7 +148,7 @@ it.layer(layerWithStudioProject)("RuntimePolicyV2 Studio projects", (it) => {
         "/project-firmware",
         "/studio/rig",
       ]);
-      assert.include(resolved.projectContext ?? "", "# Studio project: Test rig");
+      assert.include(resolved.projectContext ?? "", "# Stark project: Test rig");
       assert.include(resolved.projectContext ?? "", "- Material: 6061 aluminum");
       assert.include(resolved.projectContext ?? "", "kept in `/studio/rig/project.json`");
       // The person's title block, from Settings, read on the turn.
@@ -175,7 +175,7 @@ it.layer(layerWithStudioProject)("RuntimePolicyV2 Studio projects", (it) => {
     }),
   );
 
-  it.effect("leaves both off for a thread whose folder is in no Studio project", () =>
+  it.effect("leaves both off for a thread whose folder is in no Stark project", () =>
     Effect.gen(function* () {
       const policy = yield* RuntimePolicy.RuntimePolicyV2;
       const now = yield* DateTime.now;
@@ -198,8 +198,8 @@ const layerWithUnreadableProjects = layerRuntimePolicy.pipe(
   ),
 );
 
-it.layer(layerWithUnreadableProjects)("RuntimePolicyV2 unreadable Studio projects", (it) => {
-  it.effect("still resolves the turn without a Studio project", () =>
+it.layer(layerWithUnreadableProjects)("RuntimePolicyV2 unreadable Stark projects", (it) => {
+  it.effect("still resolves the turn without a Stark project", () =>
     Effect.gen(function* () {
       const policy = yield* RuntimePolicy.RuntimePolicyV2;
       const now = yield* DateTime.now;

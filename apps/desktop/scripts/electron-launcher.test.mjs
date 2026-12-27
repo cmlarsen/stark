@@ -24,7 +24,7 @@ describe("electron development launcher", () => {
       T3CODE_PORT: "16566",
       T3CODE_HOME: "/tmp/t3",
       T3CODE_OTLP_PROTOCOL: "http/protobuf",
-      VITE_APP_BASE_NAME: "Studio",
+      VITE_APP_BASE_NAME: "Stark",
       T3CODE_BRAND_DIR: "/repo/brand",
     });
 
@@ -35,7 +35,7 @@ describe("electron development launcher", () => {
     // A fork stays itself when the Dock or a link starts it without the runner.
     assert.include(
       environmentScript,
-      "if [ -z \"${VITE_APP_BASE_NAME:-}\" ]; then export VITE_APP_BASE_NAME='Studio'; fi",
+      "if [ -z \"${VITE_APP_BASE_NAME:-}\" ]; then export VITE_APP_BASE_NAME='Stark'; fi",
     );
     assert.include(
       environmentScript,

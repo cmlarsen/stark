@@ -14,7 +14,7 @@ import { Textarea } from "../ui/textarea";
 import { WorkspacePageContainer } from "../WorkspacePageContainer";
 import { NO_AGENT, OPEN_AGENTS } from "./agentWords";
 import type { ListedProject } from "./projectList";
-import { ENGINEERING_COMPOSER_PLACEHOLDER } from "./studioInterface";
+import { ENGINEERING_COMPOSER_PLACEHOLDER, useSimpleLevel } from "./studioInterface";
 import { splitStarred, useStarredStore } from "./starredProjects";
 import { FileKindIcon } from "./FileKindIcon";
 import { FindButton, openFind } from "./FindButton";
@@ -66,6 +66,7 @@ function StudioHomeFor(props: { readonly environmentId: EnvironmentId }) {
   useOpenShortcut(openFind);
   const { tile, dialogs } = useProjectTiles(environmentId, cards);
   const newPart = useNewPart(environmentId);
+  const simple = useSimpleLevel();
   const split = splitStarred(
     cards,
     useStarredStore((store) => store.starred),
@@ -104,7 +105,7 @@ function StudioHomeFor(props: { readonly environmentId: EnvironmentId }) {
                 start={start}
                 firstTime={layout === "start"}
               />
-              {!loaded ? null : layout === "start" ? (
+              {!loaded || (simple && layout === "start") ? null : layout === "start" ? (
                 <>
                   <section aria-label="Or start from" className={SECTION_STACK}>
                     <h2 className={MODULE_HEADING}>Or start from</h2>
@@ -124,8 +125,10 @@ function StudioHomeFor(props: { readonly environmentId: EnvironmentId }) {
                     <div className="flex items-center gap-2">
                       <h2 className={MODULE_HEADING}>Your projects</h2>
                       <div className="flex-1" />
-                      {importActions === null ? null : <ImportMenu actions={importActions} />}
-                      {newProject(false)}
+                      {importActions === null || simple ? null : (
+                        <ImportMenu actions={importActions} />
+                      )}
+                      {newProject(simple)}
                     </div>
                     {starred.length === 0 ? null : (
                       <TileGroup label="Starred">{starred.map(tile)}</TileGroup>
@@ -136,7 +139,7 @@ function StudioHomeFor(props: { readonly environmentId: EnvironmentId }) {
                       </TileGroup>
                     )}
                   </section>
-                  <GetStarted examples={examples} />
+                  {simple ? null : <GetStarted examples={examples} />}
                 </>
               )}
             </WorkspacePageContainer>
@@ -211,6 +214,13 @@ const SUGGESTIONS = [
   "A wall hook for a road bike, printed in PETG",
   "A NEMA 17 motor mount for 2020 extrusion",
   "A phone stand that holds a phone at 60°",
+] as const;
+
+/** The same at the simple level: everyday things in everyday words. */
+const SIMPLE_SUGGESTIONS = [
+  "A hook for my keys that screws to the wall",
+  "A stand that holds my phone upright",
+  "A little tray for screws, with three sections",
 ] as const;
 
 /**
@@ -291,18 +301,25 @@ function StartProject(props: {
     event.preventDefault();
     startNow();
   };
+  const simple = useSimpleLevel();
   const placeholder =
     chosen === null
-      ? "A bracket that holds a 40 mm fan to a 3 mm aluminium panel…"
+      ? simple
+        ? "Say what you want to make, and roughly how big…"
+        : "A bracket that holds a 40 mm fan to a 3 mm aluminium panel…"
       : ENGINEERING_COMPOSER_PLACEHOLDER;
 
   return (
     <section aria-label="Start" className="flex min-w-0 flex-col gap-4 pt-6 sm:pt-10">
       <div className="flex flex-col items-center gap-1 text-center">
-        <h1 className="text-2xl font-semibold text-foreground">Describe your part</h1>
+        <h1 className="text-2xl font-semibold text-foreground">
+          {simple ? "What do you want to make?" : "Describe your part"}
+        </h1>
         <p className="text-sm text-muted-foreground">
           {chosen === null
-            ? "Add a sketch, drawing or PDF if you have one. Studio makes the project and the AI agent builds a first draft."
+            ? simple
+              ? "Describe it in your own words. You see it in 3D, change it by asking, then print it."
+              : "Add a sketch, drawing or PDF if you have one. Stark makes the project and the AI agent builds a first draft."
             : `A new chat in ${chosen.project.name}. Add a sketch, drawing or PDF if you have one.`}
         </p>
       </div>
@@ -421,7 +438,7 @@ function StartProject(props: {
       </div>
       {props.firstTime && description === "" && attachments.length === 0 ? (
         <ul aria-label="Try" className="flex flex-wrap justify-center gap-2">
-          {SUGGESTIONS.map((suggestion) => (
+          {(simple ? SIMPLE_SUGGESTIONS : SUGGESTIONS).map((suggestion) => (
             <li key={suggestion}>
               <Button
                 variant="outline"

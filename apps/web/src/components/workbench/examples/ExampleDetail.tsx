@@ -54,7 +54,7 @@ function ExampleContent(props: {
     return (
       <ChatPage title="Toolbox">
         <p className="text-sm text-muted-foreground">
-          Studio has no example by that name.{" "}
+          Stark has no example by that name.{" "}
           <Link
             to="/library"
             className="text-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:decoration-foreground"

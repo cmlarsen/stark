@@ -66,7 +66,7 @@ const decodeBrief = Schema.decodeEffect(fromLenientJson(StudioProjectBrief));
 /** A person's commit name for a machine with none, like the checkpoint commits have. */
 const FALLBACK_IDENTITY = [
   "-c",
-  "user.name=Studio",
+  "user.name=Stark",
   "-c",
   "user.email=t3code@users.noreply.github.com",
 ];
@@ -354,7 +354,7 @@ const make = Effect.fn("StudioSync.make")(function* (maxFileBytes: number) {
         "commit",
         "--quiet",
         "--message",
-        "Backed up from Studio",
+        "Backed up from Stark",
       ],
       "prepare",
     );

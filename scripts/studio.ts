@@ -1,7 +1,7 @@
 // @effect-diagnostics nodeBuiltinImport:off - a launcher that only sets the environment and runs the dev runner.
 /**
  * `node scripts/studio.ts [dev|dev:desktop|start:desktop]`: T3 Code as text-to-cad Studio, with the `text-to-cad/`
- * submodule as plugin marketplace, `brand/`, samples, and state in `~/.text-to-cad-studio`. Env:
+ * submodule as plugin marketplace, `brand/`, samples, and state in `~/.stark`. Env:
  * TEXT_TO_CAD_ROOT (another checkout), TEXT_TO_CAD_STUDIO_HOME (state), TEXT_TO_CAD_DEV=1 (the
  * checkout's CAD working copy), STUDIO_SOLIDCRAFT=1 (offer SolidCraft; `_APP=1` bridges the app).
  */
@@ -32,7 +32,7 @@ if (mode !== "dev" && mode !== "dev:desktop" && mode !== "start:desktop") {
 const dev = process.env.TEXT_TO_CAD_DEV?.trim() === "1";
 const home =
   process.env.TEXT_TO_CAD_STUDIO_HOME?.trim() ||
-  NodePath.join(NodeOS.homedir(), dev ? ".text-to-cad-studio-dev" : ".text-to-cad-studio");
+  NodePath.join(NodeOS.homedir(), dev ? ".stark-dev" : ".stark");
 // The checkout's own CAD state, engine and `cad` command, in the checkout's home on its own port, so
 // it never shares an engine with the packaged app. TEXT_TO_CAD_STUDIO_ENGINE_PORT moves the port so a
 // second checkout's Studio can run beside a running one.
@@ -53,7 +53,7 @@ const cadEnv = {
   // Where new projects go, as the built app's (`studioAppBundle.ts`).
   STUDIO_NEW_PROJECTS_DIR:
     process.env.STUDIO_NEW_PROJECTS_DIR?.trim() ||
-    NodePath.join(NodeOS.homedir(), "Documents", "Studio"),
+    NodePath.join(NodeOS.homedir(), "Documents", "Stark"),
 };
 // The checkout's development plugin: its skills and server on its .venv, its page built fresh.
 let marketplace = checkout;
@@ -106,7 +106,7 @@ const SOLIDCRAFT_PORT = "7878";
 const bridged = process.env.STUDIO_SOLIDCRAFT_APP?.trim() === "1";
 if (process.env.STUDIO_SOLIDCRAFT?.trim() === "1" && NodeFS.existsSync(SOLIDCRAFT_APP)) {
   const projects =
-    process.env.STUDIO_PROJECTS_DIR?.trim() || NodePath.join(NodeOS.homedir(), "studio-projects");
+    process.env.STUDIO_PROJECTS_DIR?.trim() || NodePath.join(NodeOS.homedir(), "stark-projects");
   const allowed = [
     projects,
     ...(process.env.SOLIDCRAFT_ALLOW_PATHS?.split(NodePath.delimiter) ?? []),
@@ -143,7 +143,20 @@ if (process.env.STUDIO_SOLIDCRAFT?.trim() === "1" && NodeFS.existsSync(SOLIDCRAF
   );
   NodeFS.writeFileSync(listing, JSON.stringify(market, null, 2));
 }
-if (defaults.length > 1) markets.push(own);
+
+// The print side (studio-plugins/print): slicing with the person's own slicer, and their printer.
+await buildEditorPage(
+  appRoot,
+  NodePath.join(appRoot, "studio-plugins", "print", "editor"),
+  NodePath.join(own, "print", "editor", "editor.html"),
+);
+writeConfig("print", "print", [
+  NodePath.join(own, "print", "server", "server.mjs"),
+  "--data",
+  NodePath.join(home, "print"),
+]);
+defaults.push("print");
+markets.push(own);
 
 // text-to-cad's name, mark, icons and accent (brand/README.md).
 const brandDir = NodePath.join(appRoot, "brand");

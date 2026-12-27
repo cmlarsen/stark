@@ -172,7 +172,7 @@ function describeShape(shape: SketchShape) {
 /** The sketch in words, for the agent to read beside the picture. */
 export function describeSketch(shapes: ReadonlyArray<SketchShape>) {
   return [
-    "A sketch drawn in Studio. It is not to scale: only the dimensions and notes typed here are sizes.",
+    "A sketch drawn in Stark. It is not to scale: only the dimensions and notes typed here are sizes.",
     "Positions are in grid squares from the top left, and only show how the shapes sit together.",
     "",
     ...shapes.map(describeShape),

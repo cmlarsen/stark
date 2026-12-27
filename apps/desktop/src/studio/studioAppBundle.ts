@@ -45,7 +45,7 @@ export function applyStudioAppBundle(input: {
   setDefault(
     env,
     "STUDIO_NEW_PROJECTS_DIR",
-    NodePath.join(input.homeDirectory, "Documents", "Studio"),
+    NodePath.join(input.homeDirectory, "Documents", "Stark"),
   );
   setDefault(env, "T3CODE_DEFAULT_PLUGINS", settings.plugins.join(","));
   // A build made with a usage receiver sends anonymous usage counts there, which Settings can turn off.
@@ -124,8 +124,8 @@ function writeStudioCommands(
 
 // scripts/studio_freecad.py's STAND_IN, which `studio-install-freecad` knows by its mark and replaces.
 const STAND_IN_MARK =
-  "# Studio's freecadcmd until studio-install-freecad installs FreeCAD for Studio.";
-const STAND_IN = `#!/bin/sh\n${STAND_IN_MARK}\necho 'FreeCAD is not installed for Studio: ask the person whether to install it (a download of about 650 MB), then run studio-install-freecad.' >&2\nexit 1\n`;
+  "# Stark's freecadcmd until studio-install-freecad installs FreeCAD for Stark.";
+const STAND_IN = `#!/bin/sh\n${STAND_IN_MARK}\necho 'FreeCAD is not installed for Stark: ask the person whether to install it (a download of about 650 MB), then run studio-install-freecad.' >&2\nexit 1\n`;
 
 /**
  * A `freecadcmd` that exits at once saying FreeCAD is not installed for Studio, first on PATH, so

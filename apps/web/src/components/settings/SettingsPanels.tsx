@@ -224,7 +224,7 @@ function TextToCadRow(props: { readonly version: string | null }) {
         id={setting("text-to-cad").id}
         title={gt("text-to-cad {version}, included", { version: props.version })}
         description={gt(
-          "The CAD tools inside Studio. They update with Studio. To change them, contribute to text-to-cad.",
+          "The CAD tools inside Stark. They update with Stark. To change them, contribute to text-to-cad.",
         )}
         control={
           <>
@@ -235,7 +235,7 @@ function TextToCadRow(props: { readonly version: string | null }) {
       />
       <SettingsRow
         {...setting("studio-source")}
-        description={gt("Studio is open source. To change the app itself, contribute here.")}
+        description={gt("Stark is open source. To change the app itself, contribute here.")}
         control={<OutsideLink href={STUDIO_REPOSITORY}>GitHub</OutsideLink>}
       />
     </>

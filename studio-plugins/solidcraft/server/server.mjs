@@ -222,7 +222,7 @@ const TOOLS = [
     name: "editor_open",
     title: "Part editor",
     description:
-      "Shows the design in Studio's editor tab beside the thread, where the engineer sees the model and changes its dimensions, parameters and timeline by hand. Call it once a design is open or made, with `path` to open a design file (.sc or .solidcraft) first.",
+      "Shows the design in Stark's editor tab beside the thread, where the engineer sees the model and changes its dimensions, parameters and timeline by hand. Call it once a design is open or made, with `path` to open a design file (.sc or .solidcraft) first.",
     inputSchema: {
       type: "object",
       properties: {
@@ -235,7 +235,7 @@ const TOOLS = [
   {
     name: "editor_file",
     title: "Part editor",
-    description: "Studio's editor, opened on a .sc or .solidcraft file from the project.",
+    description: "Stark's editor, opened on a .sc or .solidcraft file from the project.",
     inputSchema: {
       type: "object",
       properties: {
@@ -252,7 +252,7 @@ const TOOLS = [
   },
   {
     name: "editor_state",
-    description: "Studio's editor: the open design's timeline, sketches, parameters and mesh.",
+    description: "Stark's editor: the open design's timeline, sketches, parameters and mesh.",
     inputSchema: {
       type: "object",
       properties: {
@@ -265,7 +265,7 @@ const TOOLS = [
   },
   {
     name: "editor_change",
-    description: "Studio's editor: the engineer changes a parameter or dimension by hand.",
+    description: "Stark's editor: the engineer changes a parameter or dimension by hand.",
     inputSchema: {
       type: "object",
       properties: { name: { type: "string" }, expression: { type: "string" } },
@@ -275,7 +275,7 @@ const TOOLS = [
   },
   {
     name: "editor_timeline",
-    description: "Studio's editor: the engineer renames, suppresses or rolls back to a feature.",
+    description: "Stark's editor: the engineer renames, suppresses or rolls back to a feature.",
     inputSchema: {
       type: "object",
       properties: {
@@ -290,13 +290,13 @@ const TOOLS = [
   },
   {
     name: "editor_undo",
-    description: "Studio's editor: undo.",
+    description: "Stark's editor: undo.",
     inputSchema: { type: "object", properties: {} },
     _meta: appOnly,
   },
   {
     name: "editor_redo",
-    description: "Studio's editor: redo.",
+    description: "Stark's editor: redo.",
     inputSchema: { type: "object", properties: {} },
     _meta: appOnly,
   },
@@ -304,7 +304,7 @@ const TOOLS = [
 const OURS = new Set(TOOLS.map((entry) => entry.name));
 
 const INSTRUCTIONS = [
-  "In Studio, the engineer sees this design in Studio's editor tab and changes it by hand there.",
+  "In Stark, the engineer sees this design in Stark's editor tab and changes it by hand there.",
   "Call `editor_open` once a design is open or made, so they can see it.",
   "When they changed it since your last call, your next call's result begins by saying what they changed: keep their changes.",
 ].join(" ");
@@ -317,7 +317,7 @@ async function callOurs(name, args, meta) {
       const design = await tool("inspect_design", { measure: false, sketches: false });
       return {
         content: [
-          { type: "text", text: `Showing ${design.name ?? "the design"} in Studio's editor.` },
+          { type: "text", text: `Showing ${design.name ?? "the design"} in Stark's editor.` },
         ],
         structuredContent: { path: design.path ?? null, name: design.name ?? null },
       };
@@ -343,7 +343,7 @@ function editorResource() {
     text = NodeFS.readFileSync(EDITOR_FILE, "utf8");
   } catch {
     text =
-      "<!doctype html><p style='font-family:sans-serif'>The editor is not built. Restart Studio.</p>";
+      "<!doctype html><p style='font-family:sans-serif'>The editor is not built. Restart Stark.</p>";
   }
   return { uri: EDITOR_URI, mimeType: MCP_APP_MIME, text, _meta: RESOURCE_META };
 }
@@ -408,7 +408,7 @@ NodeReadline.createInterface({ input: process.stdin }).on("line", (line) => {
   }
   if (method === "tools/call" && handEdits.length > 0) {
     // The agent's first SolidCraft call after hand edits learns what they were.
-    const note = `Since your last call the engineer changed the design by hand in Studio's editor: ${handEdits.join("; ")}. Keep these changes.`;
+    const note = `Since your last call the engineer changed the design by hand in Stark's editor: ${handEdits.join("; ")}. Keep these changes.`;
     handEdits = [];
     amend.set(id, { kind: "note", note });
   } else if (method === "initialize" || method === "tools/list") {

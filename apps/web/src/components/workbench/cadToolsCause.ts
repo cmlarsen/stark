@@ -3,7 +3,7 @@
  * held (one per computer, `PortHeld` in `daemon.py`), or the tools missed the start limit
  * (`startup_timeout_sec`) and keep starting, so a later try finds them. Null for any other failure.
  */
-export const CAD_TOOLS_IN_USE = "Another copy of Studio on this computer is using the CAD tools.";
+export const CAD_TOOLS_IN_USE = "Another copy of Stark on this computer is using the CAD tools.";
 export const CAD_TOOLS_STARTING = "The CAD tools are still starting. Try again in a moment.";
 
 /** The engine's refusal of a port another process holds, as text-to-cad words it. */

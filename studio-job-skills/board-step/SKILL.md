@@ -5,7 +5,7 @@ description: "Board STEP, one job of the pcb skill. Use when the person asks for
 
 # Board STEP
 
-One job, the same one as the "Board STEP" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Board STEP" tile in a part's Toolbox in Stark. Do it with
 the `pcb` skill: read that skill first and follow it, then do what the person asks:
 
 > Export the board as a STEP file with its parts, to design an enclosure around.

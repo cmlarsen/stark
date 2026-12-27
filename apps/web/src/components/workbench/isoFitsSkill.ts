@@ -48,7 +48,7 @@ const FITS_PY = `"""ISO 286-1 limits for a fit or a tolerance class at a nominal
     python fits.py presets       the preferred fits, by what each is for
     add --json to print JSON
 
-Studio writes the table from its ISO 286-1 tables (apps/web/src/components/workbench/isoFits.ts).
+Stark writes the table from its ISO 286-1 tables (apps/web/src/components/workbench/isoFits.ts).
 """
 
 from __future__ import annotations
@@ -62,7 +62,7 @@ TABLE = json.loads(r"""@@TABLE@@""")
 def tolerance_class(name: str, size: float) -> dict:
     rows = TABLE["classes"].get(name)
     if rows is None:
-        raise SystemExit(f"{name}: not in Studio's ISO 286 table ({TABLE['holds']}).")
+        raise SystemExit(f"{name}: not in Stark's ISO 286 table ({TABLE['holds']}).")
     for over, up_to, upper, lower in rows:
         if over < size <= up_to:
             return {"class": name, "feature": "hole" if name[0].isupper() else "shaft",

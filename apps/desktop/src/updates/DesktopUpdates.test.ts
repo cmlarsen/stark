@@ -621,7 +621,7 @@ describe("DesktopUpdates", () => {
     let installedFrom: { readonly version: string | null | undefined; readonly downloads: number } =
       { version: undefined, downloads: 0 };
     const harness = makeHarness({
-      downloadedFile: "/cache/pending/Studio-1.2.4-arm64.zip",
+      downloadedFile: "/cache/pending/Stark-1.2.4-arm64.zip",
       checkForUpdates: Effect.sync(() => harness.emit("update-available", { version: "1.2.4" })),
       downloadUpdate: Effect.sync(() => harness.emit("update-downloaded", { version: "1.2.4" })),
       quitAndInstall: Effect.sync(() => {
@@ -944,7 +944,7 @@ describe("DesktopUpdates", () => {
 
   it.effect("a Mac whose closed window finds the download deleted downloads it again first", () => {
     const harness = makeHarness({
-      downloadedFile: "/cache/pending/Studio-1.2.4-arm64.zip",
+      downloadedFile: "/cache/pending/Stark-1.2.4-arm64.zip",
       checkForUpdates: Effect.sync(() => harness.emit("update-available", { version: "1.2.4" })),
       downloadUpdate: Effect.sync(() => harness.emit("update-downloaded", { version: "1.2.4" })),
     });

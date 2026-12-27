@@ -157,13 +157,13 @@ export async function buildPart(input: {
       : otherwise;
   const asked = await input.post("/api/v1/local/edit/change", { file: input.script, build: true });
   if (!isRecord(asked) || asked.ok !== true) {
-    return { error: said(asked, "Studio's CAD service did not answer.") };
+    return { error: said(asked, "Stark's CAD service did not answer.") };
   }
   const deadline = now() + PART_BUILD_MS;
   for (;;) {
     const probe = await input.post("/api/v1/local/edit/state", { file: input.script, probe: true });
     if (!isRecord(probe) || probe.ok !== true) {
-      return { error: said(probe, "Studio's CAD service did not answer.") };
+      return { error: said(probe, "Stark's CAD service did not answer.") };
     }
     if (typeof probe.partError === "string") return { error: probe.partError };
     if (probe.partBuilt === true && typeof probe.document === "string") {

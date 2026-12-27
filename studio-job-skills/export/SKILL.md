@@ -5,7 +5,7 @@ description: "Export, one job of the cad skill. Use when the person asks for $ex
 
 # Export
 
-One job, the same one as the "Export" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Export" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Export the part as STEP, STL and 3MF.

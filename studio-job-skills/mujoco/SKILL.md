@@ -5,7 +5,7 @@ description: "MuJoCo model, one job of the robot-simulation skill. Use when the 
 
 # MuJoCo model
 
-One job, the same one as the "MuJoCo model" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "MuJoCo model" tile in a part's Toolbox in Stark. Do it with
 the `robot-simulation` skill: read that skill first and follow it, then do what the person asks:
 
 > Make a MuJoCo model of the assembly from its joints, limits and materials, with collision shapes, joint dynamics and actuators, and check it with cad mujoco check. Tell me what the check found and ask me what each actuator should drive.

@@ -107,7 +107,7 @@ function RestoreDialog(props: {
       newProjectName: title,
     });
     if (made === 0)
-      throw new Error("The backup came back, but Studio could not add it as a project.");
+      throw new Error("The backup came back, but Stark could not add it as a project.");
     toastManager.add({
       type: "success",
       title: `Restored ${title}`,
@@ -166,7 +166,7 @@ function RestoreDialog(props: {
                 icon={HardDriveDownloadIcon}
                 title="A folder that syncs"
                 description="Your Google Drive, Dropbox or iCloud Drive folder, or a drive."
-                note={pickFolder === undefined ? "Needs Studio's desktop app." : null}
+                note={pickFolder === undefined ? "Needs Stark's desktop app." : null}
               />
             </div>
             {choice === "github" ? (

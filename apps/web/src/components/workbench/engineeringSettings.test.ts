@@ -31,7 +31,7 @@ describe("engineering settings", () => {
     expect(search("permissions")).toContain("Permissions");
   });
 
-  it("leaves out rows that do nothing in Studio", () => {
+  it("leaves out rows that do nothing in Stark", () => {
     // Home, the switcher and Cmd+K order projects by use; the sidebar never says Done.
     expect(search("project order")).toEqual([]);
     expect(search("mark inactive")).toEqual([]);
@@ -111,11 +111,11 @@ describe("engineering settings", () => {
 
 describe("finding the Interface switch", () => {
   it("opens Appearance in the code interfaces and the Advanced page in engineering", () => {
-    const [there] = searchSettings("studio interface", SETTINGS_SEARCH_ITEMS);
+    const [there] = searchSettings("stark interface", SETTINGS_SEARCH_ITEMS);
     expect(there?.id).toBe("studio-interface");
     expect(there?.to).toBe("/settings/appearance");
     const [here] = searchSettings(
-      "studio interface",
+      "stark interface",
       engineeringSettingsSearchItems(SETTINGS_SEARCH_ITEMS),
     );
     expect(here?.id).toBe("studio-interface");

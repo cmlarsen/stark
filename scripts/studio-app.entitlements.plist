@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  What a signed Studio's programs may do under the hardened runtime notarization requires
+  What a signed Stark's programs may do under the hardened runtime notarization requires
   (scripts/lib/studio-app.ts). The app and every program it carries take these: Electron compiles
   JavaScript as it goes, and the CAD tools' Python loads compiled libraries signed by others, as
   Python packages are.

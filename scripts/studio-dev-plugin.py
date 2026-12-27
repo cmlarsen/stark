@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""text-to-cad's development plugin for Studio: a checkout's working copy, not the release.
+"""text-to-cad's development plugin for Stark: a checkout's working copy, not the release.
 
-Studio reads a text-to-cad checkout as a marketplace, and that plugin runs the released CAD tools
+Stark reads a text-to-cad checkout as a marketplace, and that plugin runs the released CAD tools
 (`uvx cad@<VERSION> mcp`), so work on a branch (FEA, CAM) never reaches it. With TEXT_TO_CAD_DEV=1,
 scripts/studio.ts runs this first, by the checkout's .venv. It lays the plugin out as the app's is
-(scripts/studio_cad_plugin.py), at `<version>-dev.<time>` so Studio takes it as new, its CAD server
-`cad mcp` run by that .venv, and writes Studio's `cad` command, the same .venv's, in CAD_LAUNCHER_DIR
-(scripts/studio.ts sets it, with Studio's own CAD state, before it runs this), so the skills' `cad`
-runs the checkout. Studio's job skills join its skills (scripts/studio_job_skills.py). The result is
-a marketplace at <checkout>/tmp/studio-dev, which Studio uses in place, and its path is the one line
+(scripts/studio_cad_plugin.py), at `<version>-dev.<time>` so Stark takes it as new, its CAD server
+`cad mcp` run by that .venv, and writes Stark's `cad` command, the same .venv's, in CAD_LAUNCHER_DIR
+(scripts/studio.ts sets it, with Stark's own CAD state, before it runs this), so the skills' `cad`
+runs the checkout. Stark's job skills join its skills (scripts/studio_job_skills.py). The result is
+a marketplace at <checkout>/tmp/studio-dev, which Stark uses in place, and its path is the one line
 printed.
 
 Needs the checkout set up as its CONTRIBUTING.md says: `uv sync` (the .venv), `npm ci`, and
@@ -35,7 +35,7 @@ def main(argv: list[str]) -> int:
     checkout = Path(argv[1]).resolve()
     launchers = os.environ.get("CAD_LAUNCHER_DIR", "").strip()
     if not launchers:
-        print("CAD_LAUNCHER_DIR names no folder for Studio's `cad` command (scripts/studio.ts sets it).",
+        print("CAD_LAUNCHER_DIR names no folder for Stark's `cad` command (scripts/studio.ts sets it).",
               file=sys.stderr)
         return 1
     # The checkout's own: this script runs by its .venv (scripts/studio.ts), whose cad is the working copy.
@@ -48,9 +48,9 @@ def main(argv: list[str]) -> int:
     version = f"{(checkout / 'VERSION').read_text(encoding='utf-8').strip()}-dev.{time.strftime('%Y%m%d%H%M%S')}"
     root = checkout / "tmp" / "studio-dev"
     name = lay_out(checkout, root / "plugins" / "text-to-cad", version, python)
-    # Studio's job skills beside text-to-cad's ($fdm, $export, $board-fab: scripts/studio_job_skills.py).
+    # Stark's job skills beside text-to-cad's ($fdm, $export, $board-fab: scripts/studio_job_skills.py).
     add_job_skills(root / "plugins" / name)
-    write_marketplace(root, "text-to-cad-studio-dev", "this checkout", f"{name} from {checkout}, for Studio", name,
+    write_marketplace(root, "text-to-cad-studio-dev", "this checkout", f"{name} from {checkout}, for Stark", name,
                       version)
     write_launcher(Path(launchers), python)
     print(root)

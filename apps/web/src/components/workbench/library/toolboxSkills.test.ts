@@ -30,7 +30,7 @@ const SKILLS_PINNED = NodeFS.readdirSync(SKILLS)
   .toSorted();
 
 // Words no skill's own files would hold, so a tile that falls back to them has none of Studio's.
-const UNSET = "(no words of Studio's)";
+const UNSET = "(no words of Stark's)";
 
 const installed: InstalledPlugin = {
   id: "text-to-cad",

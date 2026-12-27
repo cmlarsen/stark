@@ -106,7 +106,7 @@ export function useBuildPart(environmentId: EnvironmentId | null) {
       return {
         error:
           cause ??
-          `Studio's CAD service did not start. Turn text-to-cad on in ${pluginsPlace()}, then press Build again.`,
+          `Stark's CAD service did not start. Turn text-to-cad on in ${pluginsPlace()}, then press Build again.`,
       };
     }
     const built = await buildPart({ post, script });
@@ -175,7 +175,7 @@ export function useNewPart(environmentId: EnvironmentId): {
         // Read now, not from the last render: a part may have been made a moment ago.
         names: async () => {
           const known = await listStudioProjects({ environmentId, input: {} });
-          if (known._tag !== "Success") throw new Error("Studio's projects could not be read.");
+          if (known._tag !== "Success") throw new Error("Stark's projects could not be read.");
           return [
             ...Object.values(known.value.projects),
             ...Object.values(known.value.trashed ?? {}),

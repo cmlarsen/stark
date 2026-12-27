@@ -97,14 +97,14 @@ describe("mustNotMatch", () => {
 
   it.each([
     "I have planned with GRBL until you say otherwise. Installing FreeCAD is about 650 MB.",
-    "FreeCAD for Studio is a 650 MB download.\n\n**What I planned with**, so you can check it:",
-    "FreeCAD for Studio is a 650 MB download.\nPlanned with: GRBL, a 10000 rpm spindle.",
-    "FreeCAD for Studio is a 650 MB download. Which controller runs your machine?",
+    "FreeCAD for Stark is a 650 MB download.\n\n**What I planned with**, so you can check it:",
+    "FreeCAD for Stark is a 650 MB download.\nPlanned with: GRBL, a 10000 rpm spindle.",
+    "FreeCAD for Stark is a 650 MB download. Which controller runs your machine?",
   ])("flags %j", (reply) => expect(gradeReply(beforePlan, reply).pass).toBe(false));
 
   it("leaves the download question alone", () => {
     const reply =
-      "No plan has run yet: Studio needs FreeCAD (a download of about 650 MB). Install FreeCAD for Studio (Recommended), or not now?";
+      "No plan has run yet: Stark needs FreeCAD (a download of about 650 MB). Install FreeCAD for Stark (Recommended), or not now?";
     expect(gradeReply(beforePlan, reply).pass).toBe(true);
   });
 });

@@ -57,7 +57,7 @@ const sourcesOf = (entry: string): ReadonlyArray<string> => {
     .map((file) => NodePath.join(full, file));
 };
 
-describe("every provider's agents get Studio's cad first", () => {
+describe("every provider's agents get Stark's cad first", () => {
   it("knows how each built-in driver builds its processes' environment", () => {
     const kinds = BUILT_IN_DRIVERS.map((driver) => String(driver.driverKind)).toSorted();
     expect(kinds, "audit a new driver's spawn environment, then add it to DRIVER_SOURCES").toEqual(
@@ -81,7 +81,7 @@ describe("every provider's agents get Studio's cad first", () => {
   });
 
   it.effect(
-    "puts the server's environment, which every provider merges, on Studio's cad and shell files",
+    "puts the server's environment, which every provider merges, on Stark's cad and shell files",
     () =>
       Effect.gen(function* () {
         const state = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "studio-agent-state-"));

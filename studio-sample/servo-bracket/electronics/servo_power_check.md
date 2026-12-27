@@ -31,4 +31,4 @@ Clean. KiCad's rule check finds no errors and no warnings, and the board's own c
 | ❓ need more info | The circuit itself | Not checked. A clean rule check proves the board meets its own rules, not that the right pins are joined. | The circuit as specified | Compare each net's pads with the parts' datasheets: J1's CC resistors, U1's pinout, the servo headers' pin order. |
 | ❓ need more info | The supply against this servo | Not checked. The board is fused at 2 A (`F1`, and "5V 2A" on its silkscreen). The MG996R's stall current is not in this project. | The servo's stall current, from its datasheet or measured | Read the stall current before this board powers the servo. See the open action in [the project's README](../README.md). |
 
-With the board checks skill, Studio runs KiCad's rule checks on a board and says where each finding is and how to fix it.
+With the board checks skill, Stark runs KiCad's rule checks on a board and says where each finding is and how to fix it.

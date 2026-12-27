@@ -10,19 +10,22 @@ import {
 } from "./studioInterface";
 
 const LABELS: Record<StudioInterface, string> = {
-  engineering: "Engineering",
-  both: "Engineering with code",
+  simple: "Simple",
+  engineering: "Engineer",
+  both: "Engineer with code",
   code: "Code",
 };
 
 const DESCRIPTIONS: Record<StudioInterface, string> = {
+  simple:
+    "Describe a part, look at it, print it. The CAD tools stay out of the way until you want them.",
   engineering:
     "Parts, checks and outputs first: the project's Overview, and Analysis, Manufacturing and Documents. The code tools and the terminal stay out of the way.",
   both: "The engineering surfaces with every coding tool kept in view: the project's Overview, plus design options, what changed, the terminal, source files and the agent's commands.",
   code: "Every coding tool in view: design options, what changed, the terminal and the agent's commands, for working on the code behind a model.",
 };
 
-const ORDER: ReadonlyArray<StudioInterface> = ["engineering", "both", "code"];
+const ORDER: ReadonlyArray<StudioInterface> = ["simple", "engineering", "both", "code"];
 
 /**
  * Settings, Appearance, Interface: Studio as an engineering app, a code editor, or engineering with
@@ -57,7 +60,7 @@ function StudioInterfaceRow() {
   return (
     <SettingsRow
       id="studio-interface"
-      title="Studio interface"
+      title="Stark interface"
       description={DESCRIPTIONS[current]}
       control={
         <Select
@@ -67,7 +70,7 @@ function StudioInterfaceRow() {
             if (next !== undefined) setStudioInterface(next);
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label="Studio interface">
+          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label="Stark interface">
             <SelectValue>{LABELS[current]}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false} sideOffset={6}>

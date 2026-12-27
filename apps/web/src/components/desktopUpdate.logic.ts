@@ -6,7 +6,7 @@ import { m, type MessageResolver } from "../i18n/messages";
 export type DesktopUpdateButtonAction = "download" | "install" | "none";
 
 /** Studio's update feed (`STUDIO_UPDATE_FEED`), whose releases hold the notes. */
-const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "amywork777/studio-download";
+const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "cmlarsen/stark";
 const GITHUB_REPOSITORY_SEGMENT = /^[A-Za-z0-9._-]+$/u;
 
 function isValidRepositorySegment(value: string | undefined): value is string {

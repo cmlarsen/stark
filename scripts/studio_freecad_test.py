@@ -117,10 +117,10 @@ class InstallTest(unittest.TestCase):
     def test_check_says_whether_studios_freecad_is_installed_without_running_anything(self) -> None:
         code, said = freecad.check(self.place)
         self.assertEqual(code, 1)
-        self.assertIn("not installed for Studio", said)
+        self.assertIn("not installed for Stark", said)
         self.install(Mac())
         code, said = freecad.check(self.place)
-        self.assertEqual((code, said), (0, f"FreeCAD {freecad.VERSION} is installed for Studio: {self.place.program}"))
+        self.assertEqual((code, said), (0, f"FreeCAD {freecad.VERSION} is installed for Stark: {self.place.program}"))
         self.place.program.unlink()
         self.assertEqual(freecad.check(self.place)[0], 1)
 
@@ -139,7 +139,7 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(freecad.check(self.place)[0], 1)
         self.install(Mac())
         self.assertEqual(self.place.link.readlink(), self.place.program)
-        freecad.stand_in(self.place)  # Studio's next start leaves Studio's FreeCAD linked
+        freecad.stand_in(self.place)  # Stark's next start leaves Stark's FreeCAD linked
         self.assertEqual(self.place.link.readlink(), self.place.program)
         shutil.rmtree(self.place.app)
         freecad.stand_in(self.place)  # and stands in again once it is deleted
@@ -235,10 +235,10 @@ class DetachedInstallTest(unittest.TestCase):
         self.assertTrue(freecad.start(self.place, self.spawn(Mac())))
         code, said = self.wait()
         self.assertEqual(code, 0)
-        self.assertIn("Still installing FreeCAD for Studio", said)
+        self.assertIn("Still installing FreeCAD for Stark", said)
         self.assertIn("studio-install-freecad --wait", said)
         self.finish()
-        self.assertEqual(self.wait(), (0, f"Installed FreeCAD {freecad.VERSION} for Studio: {self.place.program}. "
+        self.assertEqual(self.wait(), (0, f"Installed FreeCAD {freecad.VERSION} for Stark: {self.place.program}. "
                                           "Plan now."))
         self.assertEqual(self.place.link.readlink(), self.place.program)
 
@@ -268,7 +268,7 @@ class DetachedInstallTest(unittest.TestCase):
         self.finish()
         code, said = self.wait()
         self.assertEqual(code, 1)
-        self.assertIn("Studio did not install FreeCAD: FreeCAD is signed by team SOMEONE", said)
+        self.assertIn("Stark did not install FreeCAD: FreeCAD is signed by team SOMEONE", said)
         code, said = freecad.check(self.place)
         self.assertEqual(code, 1)
         self.assertIn("The last install stopped: FreeCAD is signed by team SOMEONE", said)
@@ -279,14 +279,14 @@ class DetachedInstallTest(unittest.TestCase):
         freecad.start(self.place, self.spawn(Mac()))
         code, said = freecad.check(self.place)
         self.assertEqual(code, 1)
-        self.assertIn("being installed for Studio now", said)
+        self.assertIn("being installed for Stark now", said)
         self.finish()
         self.assertEqual(freecad.check(self.place)[0], 0)
 
     def test_wait_with_no_install_running_starts_none(self) -> None:
         code, said = self.wait()
         self.assertEqual(code, 1)
-        self.assertIn("No install of FreeCAD for Studio is running", said)
+        self.assertIn("No install of FreeCAD for Stark is running", said)
         self.assertFalse(self.place.folder.exists())
 
     def test_an_install_whose_process_died_says_so(self) -> None:
@@ -331,7 +331,7 @@ class CamSkillTest(unittest.TestCase):
         self.assertIn(f"each call returns within {freecad.WAIT_S} s", studio)
         self.assertIn("Give each call a timeout of at least 120000 ms", " ".join(studio.split()))
         self.assertIn("If a plan says macOS is waiting for someone to answer whether to open FreeCAD", studio)
-        self.assertIn("a plan stops at once saying Studio's `freecadcmd` reports no version", studio)
+        self.assertIn("a plan stops at once saying Stark's `freecadcmd` reports no version", studio)
         for words in studio_cad_plugin.FREECAD_MAC_INSTALLS:
             self.assertNotIn(words, studio)
 

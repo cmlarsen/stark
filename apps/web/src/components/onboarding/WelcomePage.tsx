@@ -23,7 +23,6 @@ import {
   AuthTerminalOperateScope,
   CommandId,
   AuthOrchestrationOperateScope,
-  defaultInstanceIdForDriver,
   isManagedDriverAllowed,
   ProviderDriverKind,
   ThreadId,
@@ -63,7 +62,6 @@ import {
   splitOnboardingProjectPath,
 } from "../../onboarding/projectImport.logic";
 import {
-  getOnboardingProviderState,
   resolveOnboardingProviderInstallCommand,
   resolveOnboardingProviderLoginCommand,
 } from "../../onboarding/providerReadiness.logic";
@@ -118,8 +116,6 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { cn } from "../../lib/utils";
 import { formatRelativeTime } from "../../timestampFormat";
 import { useEngineeringInterface } from "../workbench/studioInterface";
-import { CodexInviteCard, CodexInviteDialog, InviteCodeRow } from "../workbench/CodexInviteCode";
-import { usesInvite } from "../workbench/codexInvite";
 import { t3FeatureHidden } from "../workbench/hiddenT3Features";
 
 const AGENT_ONBOARDING_THREAD_ID = ThreadId.make("onboarding-agent-setup");
@@ -304,8 +300,8 @@ export function WelcomePage({
             {studio ? (
               <p className="mt-1.5 text-sm text-muted-foreground">
                 <T>
-                  Studio's AI runs on your own Claude or Codex subscription, or on an invite code.
-                  Set up one now; you can add another later in Settings.
+                  Stark's AI runs on your own Claude or Codex subscription. Set up one now; you can
+                  add another later in Settings.
                 </T>
               </p>
             ) : null}
@@ -463,8 +459,6 @@ function AgentsSection({
   const [codexSetupId, setCodexSetupId] = useState<ProviderInstanceId | null>(null);
   const [cliTerminalFor, setCliTerminalFor] = useState<ProviderInstanceId | null>(null);
   const studio = useEngineeringInterface();
-  // Studio's invite dialog stays open while the Codex card under it changes setup.
-  const [inviting, setInviting] = useState(false);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the environment to refresh its provider list when the environment changes
   useEffect(() => {
@@ -634,17 +628,6 @@ function AgentsSection({
     );
   };
 
-  // An invite sets up Codex, so a friend with a code never has to pick it. A Codex on a code is
-  // shown by its invite card, which says so and holds the way back.
-  const configOf = (instanceId: ProviderInstanceId) =>
-    serverConfig?.settings.providerInstances[instanceId]?.config;
-  const onInvite = (provider: ServerProvider) =>
-    studio && provider.driver === "codex" && usesInvite(configOf(provider.instanceId));
-  const codex = [...found, ...available].find((provider) => provider.driver === "codex");
-  const codexInstanceId =
-    codex?.instanceId ?? defaultInstanceIdForDriver(ProviderDriverKind.make("codex"));
-  const invitedCodex = codex !== undefined && onInvite(codex) ? codex : undefined;
-
   const notes = [
     !canOperateTerminal &&
     [...found, ...available].some(
@@ -665,29 +648,14 @@ function AgentsSection({
 
   return (
     <WelcomeSection title={studio ? gt("Sign in") : gt("Agents")}>
-      {found
-        .filter((provider) => provider !== invitedCodex)
-        .map((provider) => (
-          <AgentRow
-            key={provider.instanceId}
-            provider={provider}
-            state={stateOf(provider)}
-            action={actionFor(provider)}
-          />
-        ))}
-      {studio ? (
-        <div className="my-2 empty:hidden">
-          {invitedCodex !== undefined ? (
-            <CodexInviteCard
-              environmentId={environmentId}
-              instanceId={invitedCodex.instanceId}
-              provider={invitedCodex}
-            />
-          ) : (
-            <InviteCodeRow config={configOf(codexInstanceId)} onUse={() => setInviting(true)} />
-          )}
-        </div>
-      ) : null}
+      {found.map((provider) => (
+        <AgentRow
+          key={provider.instanceId}
+          provider={provider}
+          state={stateOf(provider)}
+          action={actionFor(provider)}
+        />
+      ))}
       {checking && found.length === 0 ? (
         <p className="text-sm leading-10 text-muted-foreground">
           <T>
@@ -718,17 +686,15 @@ function AgentsSection({
         </CollapsibleTrigger>
         <CollapsiblePanel>
           <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-            {available
-              .filter((provider) => provider !== invitedCodex)
-              .map((provider) => (
-                <AgentRow
-                  key={provider.instanceId}
-                  provider={provider}
-                  state={stateOf(provider)}
-                  compact
-                  action={actionFor(provider)}
-                />
-              ))}
+            {available.map((provider) => (
+              <AgentRow
+                key={provider.instanceId}
+                provider={provider}
+                state={stateOf(provider)}
+                compact
+                action={actionFor(provider)}
+              />
+            ))}
           </div>
           {acpAllowed ? (
             <div className="flex min-h-9 items-center gap-3">
@@ -750,7 +716,7 @@ function AgentsSection({
           ) : null}
         </CollapsiblePanel>
       </Collapsible>
-      {codexSetupProvider !== null && serverConfig !== null && !onInvite(codexSetupProvider) ? (
+      {codexSetupProvider !== null && serverConfig !== null ? (
         <div key={codexSetupProvider.instanceId} ref={revealOnMount} className="mt-2">
           <OnboardingCodexSetup
             environmentId={environmentId}
@@ -778,14 +744,6 @@ function AgentsSection({
             setTerminalSession(null);
             void refreshProviders({ environmentId, input: {} });
           }}
-        />
-      ) : null}
-      {inviting ? (
-        <CodexInviteDialog
-          environmentId={environmentId}
-          instanceId={codexInstanceId}
-          codexReady={getOnboardingProviderState(codex) === "ready"}
-          onClose={() => setInviting(false)}
         />
       ) : null}
       {addingProvider ? (

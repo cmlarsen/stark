@@ -272,7 +272,7 @@ export function BackupDialog(props: {
                   ? `Into ${backupPlaceLabel(last.place)}. Only what changed is copied.`
                   : "Your Google Drive, Dropbox or iCloud Drive folder, which uploads what is put in it, or a drive. Only what changed is copied each time."
               }
-              note={toFolder ? null : "Needs Studio's desktop app."}
+              note={toFolder ? null : "Needs Stark's desktop app."}
             />
           </div>
           {toGitHub.signIn ? (

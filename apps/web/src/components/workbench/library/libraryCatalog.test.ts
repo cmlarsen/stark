@@ -400,7 +400,7 @@ describe("a skill's own prompt", () => {
   });
 });
 
-describe("Studio's job skills on the Toolbox page (jobSkills.ts)", () => {
+describe("Stark's job skills on the Toolbox page (jobSkills.ts)", () => {
   // text-to-cad's plugin as Studio lays it out: its own skills, then Studio's job skills, each with
   // its openai.yaml face as studio-job-skills/ writes it.
   const laidOut = plugin("text-to-cad", true, [
@@ -442,7 +442,7 @@ describe("Studio's job skills on the Toolbox page (jobSkills.ts)", () => {
     expect(needs("pcb")).toBe(boardTools);
     expect(needs("print3d")).toBe("Needs OrcaSlicer installed.");
     expect(needs("cam")).toBe(
-      "Studio installs FreeCAD on first use on a Mac, about 650 MB; on Windows, needs FreeCAD 1.1 or newer installed.",
+      "Stark installs FreeCAD on first use on a Mac, about 650 MB; on Windows, needs FreeCAD 1.1 or newer installed.",
     );
     expect(needs("cad")).toBeNull();
     expect(needs("fdm")).toBeNull();

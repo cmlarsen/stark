@@ -21,7 +21,7 @@ A part number, price or supplier is only one you read on the supplier's page thi
 
 ## Standard hardware: one script per size
 
-Every bought part lives in \`parts/imported/\`, which Studio shows as Reference parts, apart from
+Every bought part lives in \`parts/imported/\`, which Stark shows as Reference parts, apart from
 the parts the project designs. Each distinct size is a part of its own,
 \`parts/imported/<name>.py\`, writing its STEP beside it. \`<name>\` is the standard and size as a
 Python name (\`iso4762_m3x8\`):

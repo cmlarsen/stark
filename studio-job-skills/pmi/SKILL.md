@@ -1,11 +1,11 @@
 ---
 name: pmi
-description: "3D PMI, with the cad skill. Use whenever a hole and shaft fit or an ISO 286 tolerance class (H7, H7/g6, a press fit) is asked for, as PMI or on a drawing's callout, and when the person asks for $pmi; it says how to do it in Studio."
+description: "3D PMI, with the cad skill. Use whenever a hole and shaft fit or an ISO 286 tolerance class (H7, H7/g6, a press fit) is asked for, as PMI or on a drawing's callout, and when the person asks for $pmi; it says how to do it in Stark."
 ---
 
 # 3D PMI
 
-One job, the same one as the "3D PMI" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "3D PMI" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Add 3D PMI to the part as the cad skill's references/pmi.md says: datums on the faces it is located by, the sizes and positions that matter as tolerances, and a general profile note. Then export it as AP242 STEP with its PMI.

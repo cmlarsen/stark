@@ -2,15 +2,15 @@
 
 ## Summary
 
-A plate milled from 6061-T6 aluminium that holds a NEMA 17 stepper motor to a frame and lets it slide to tension a belt. The motor sits under the plate, located by its pilot in the plate's bore and held by four M3 screws on its 31 mm square; two M5 screws through slots at the plate's ends fix it to the frame. A pocket in the top saves weight and sinks the screw heads flush. It is machined on a 3-axis mill in two setups. It is an example project to learn Studio with.
+A plate milled from 6061-T6 aluminium that holds a NEMA 17 stepper motor to a frame and lets it slide to tension a belt. The motor sits under the plate, located by its pilot in the plate's bore and held by four M3 screws on its 31 mm square; two M5 screws through slots at the plate's ends fix it to the frame. A pocket in the top saves weight and sinks the screw heads flush. It is machined on a 3-axis mill in two setups. It is an example project to learn Stark with.
 
 ## The problem and who has it
 
-A stepper driving a belt (a 3D printer's or a small gantry's axis) must be held square to the belt and moved along it to tension it, then clamped. The plate does both. The brief names no machine or person beyond someone learning Studio: what the motor drives, and on what frame, is an open question.
+A stepper driving a belt (a 3D printer's or a small gantry's axis) must be held square to the belt and moved along it to tension it, then clamped. The plate does both. The brief names no machine or person beyond someone learning Stark: what the motor drives, and on what frame, is an open question.
 
 ## Users and use cases
 
-- A person learning Studio opens the project to see a CNC part taken from its model to its G-code.
+- A person learning Stark opens the project to see a CNC part taken from its model to its G-code.
 - A machinist mills the plate from the drawing and the CAM program.
 - Whoever builds it screws the motor under the plate, puts the plate on the frame with two M5 screws, pulls it back along the slots until the belt is tight, and tightens the screws.
 

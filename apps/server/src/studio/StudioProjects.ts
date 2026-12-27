@@ -1,6 +1,6 @@
 /**
  * Studio projects as files: `<root>/<id>/project.json` and a README, the root `$STUDIO_PROJECTS_DIR`
- * or `~/studio-projects`. Each folder is its own git repository where git exists, each save a commit
+ * or `~/stark-projects`. Each folder is its own git repository where git exists, each save a commit
  * stamped with this app's text-to-cad (`.studio/engine.json`); git never fails a save. Trash moves
  * only `project.json` to `<root>/.trash/<id>/`, so the folder, history and id stay put.
  */
@@ -143,7 +143,7 @@ function projectReadme(file: StudioProjectFile): string {
     "",
     ...(folders.length === 0 ? ["None yet."] : folders),
     "",
-    "Studio keeps this file and `project.json` up to date; push this repository to share the project.",
+    "Stark keeps this file and `project.json` up to date; push this repository to share the project.",
     "",
   ].join("\n");
 }
@@ -164,7 +164,7 @@ const make = Effect.gen(function* () {
   // The app's own (`studioAppBundle.ts`); nothing is stamped where it names none.
   const textToCad = environment.STUDIO_TEXT_TO_CAD_VERSION?.trim() || null;
   const root = path.resolve(
-    configuredRoot ? expandHomePath(configuredRoot, home) : path.join(home, "studio-projects"),
+    configuredRoot ? expandHomePath(configuredRoot, home) : path.join(home, "stark-projects"),
   );
   const saveLock = yield* Semaphore.make(1);
 
@@ -213,7 +213,7 @@ const make = Effect.gen(function* () {
       Effect.flatMap((result) =>
         result.code === 0
           ? Effect.succeed(true)
-          : Effect.logWarning("Saved the Studio project without committing it.", {
+          : Effect.logWarning("Saved the Stark project without committing it.", {
               folder,
               step: args[0],
               exitCode: result.code,
@@ -222,7 +222,7 @@ const make = Effect.gen(function* () {
             }).pipe(Effect.as(false)),
       ),
       Effect.catch((cause) =>
-        Effect.logWarning("Saved the Studio project without committing it.", {
+        Effect.logWarning("Saved the Stark project without committing it.", {
           folder,
           step: args[0],
           cause,
@@ -279,7 +279,7 @@ const make = Effect.gen(function* () {
         }),
       ),
       Effect.catch((cause) =>
-        Effect.logWarning("Skipping a Studio project whose project.json is not a project.", {
+        Effect.logWarning("Skipping a Stark project whose project.json is not a project.", {
           file,
           cause,
         }).pipe(Effect.as(Option.none<A>())),

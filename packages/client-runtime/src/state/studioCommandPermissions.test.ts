@@ -43,7 +43,7 @@ const setup = Effect.gen(function* () {
   return registry;
 });
 
-describe("Studio command permissions", () => {
+describe("Stark command permissions", () => {
   it.effect("requires the destination source control grant to send a project", () =>
     Effect.scoped(
       Effect.gen(function* () {

@@ -991,7 +991,7 @@ describe("referenceLabel", () => {
     });
   });
 
-  it("names a file Studio has no name for by its file name", () => {
+  it("names a file Stark has no name for by its file name", () => {
     expect(referenceLabel(reference(file("C:\\work\\rover\\notes.cfg")))).toEqual({
       name: "notes.cfg",
       where: null,

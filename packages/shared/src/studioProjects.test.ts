@@ -35,7 +35,7 @@ describe("studio projects", () => {
 
   it("tells the agent the folders, marks its own, and leaves out what the brief does not say", () => {
     const context = studioProjectContext(rover, "/work/rover-firmware");
-    expect(context).toContain("# Studio project: Rover arm");
+    expect(context).toContain("# Stark project: Rover arm");
     expect(context).toContain("- `/work/rover-firmware` (this thread's folder)");
     expect(context).toContain("- `/work/rover-cad`\n");
     expect(context).toContain("Work in mm");
@@ -49,7 +49,7 @@ describe("studio projects", () => {
     expect(context).toContain("`brief/references/`");
     // What Studio could not copy in goes with the message, and the agent files it unasked.
     expect(context).toContain(
-      "attached to a message itself, not linked there (Studio could not copy it in): copy it into `brief/references/`",
+      "attached to a message itself, not linked there (Stark could not copy it in): copy it into `brief/references/`",
     );
     // An engineer hears about the design, not the tools: Studio keeps a version every turn.
     expect(context).toContain("## Talking to the person");
@@ -115,7 +115,7 @@ describe("studio projects", () => {
     expect(context).toContain("`## Decisions`");
     expect(context).toContain("(<YYYY-MM-DD>, asked)");
     expect(context).toContain("`- Support the bike by its front wheel (2026-10-19, asked)`");
-    expect(context).toContain("Studio shows every section, folded to its heading");
+    expect(context).toContain("Stark shows every section, folded to its heading");
     // Open questions as taps: the format `readQuestion` reads (`projectReadme.ts`).
     expect(context).toContain("`- <question> [<what you assumed> | <another answer>]`");
     expect(context).toContain("write short points, not paragraphs");
@@ -164,7 +164,7 @@ describe("studio projects", () => {
         "[3] https://example.com/page\n" +
         "[4] own knowledge: what it is\n" +
         "Cite only what you opened in this chat. A claim from your own knowledge, such as a standard you know but did not open, is cited as own knowledge. " +
-        "Studio shows the sources under your answer and marks any it cannot find among what you opened.\n",
+        "Stark shows the sources under your answer and marks any it cannot find among what you opened.\n",
     );
     // After the way of showing work, before the README's.
     expect(context.indexOf("## Sources")).toBeGreaterThan(context.indexOf("## Show your work"));

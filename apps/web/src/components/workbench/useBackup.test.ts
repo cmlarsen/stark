@@ -63,7 +63,7 @@ describe("backup", () => {
     ).not.toMatch(/synced/i);
   });
 
-  it("backs up to GitHub only into a repository of Studio's own", () => {
+  it("backs up to GitHub only into a repository of Stark's own", () => {
     expect(githubChoice(ready)).toEqual({ available: true, note: null, signIn: false });
     expect(
       githubChoice({
@@ -74,7 +74,7 @@ describe("backup", () => {
     ).toEqual({ available: true, note: null, signIn: false });
     expect(githubChoice({ ...ready, folder: { isRepo: true, hasRemote: true } })).toEqual({
       available: false,
-      note: "This folder already has a repository of its own, so Studio leaves it alone.",
+      note: "This folder already has a repository of its own, so Stark leaves it alone.",
       signIn: false,
     });
     // Not signed in says so in plain words, and offers Sign in with GitHub.

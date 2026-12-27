@@ -5,7 +5,7 @@ description: "Board checks, one job of the pcb skill. Use when the person asks f
 
 # Board checks
 
-One job, the same one as the "Board checks" tile in a part's Toolbox in Studio. Do it with
+One job, the same one as the "Board checks" tile in a part's Toolbox in Stark. Do it with
 the `pcb` skill: read that skill first and follow it, then do what the person asks:
 
 > Run KiCad's rule checks on the board: the design rule check on a board, the electrical rule check on a schematic. Tell me each problem, where it is, and how to fix it.

@@ -135,23 +135,23 @@ describe("getDesktopUpdateRefusedInstallError", () => {
 });
 
 describe("desktop update UI helpers", () => {
-  it("builds the release URL on Studio's update feed", () => {
+  it("builds the release URL on Stark's update feed", () => {
     expect(getDesktopUpdateReleaseUrl("0.0.30", undefined)).toBe(
-      "https://github.com/amywork777/studio-download/releases/tag/v0.0.30",
+      "https://github.com/cmlarsen/stark/releases/tag/v0.0.30",
     );
     expect(getDesktopUpdateReleaseHistoryUrl(undefined)).toBe(
-      "https://github.com/amywork777/studio-download/releases",
+      "https://github.com/cmlarsen/stark/releases",
     );
   });
 
   it.each(["owner/repo/extra", "owner#notes/repo", "owner/repo?tab=notes"])(
-    "falls back to Studio's update feed for an invalid configured repository: %s",
+    "falls back to Stark's update feed for an invalid configured repository: %s",
     (repository) => {
       expect(getDesktopUpdateReleaseHistoryUrl(repository)).toBe(
-        "https://github.com/amywork777/studio-download/releases",
+        "https://github.com/cmlarsen/stark/releases",
       );
       expect(getDesktopUpdateReleaseUrl("1.2.3", repository)).toBe(
-        "https://github.com/amywork777/studio-download/releases/tag/v1.2.3",
+        "https://github.com/cmlarsen/stark/releases/tag/v1.2.3",
       );
     },
   );
@@ -161,24 +161,24 @@ describe("desktop update UI helpers", () => {
       getDesktopUpdateInstallConfirmationMessage(
         { availableVersion: "1.1.0", downloadedVersion: "1.1.1" },
         0,
-        "Studio",
+        "Stark",
       ),
-    ).toBe("Install update 1.1.1 and restart Studio?");
+    ).toBe("Install update 1.1.1 and restart Stark?");
     expect(
       getDesktopUpdateInstallConfirmationMessage(
         { availableVersion: null, downloadedVersion: null },
         0,
-        "Studio",
+        "Stark",
       ),
-    ).toBe("Install update and restart Studio?");
+    ).toBe("Install update and restart Stark?");
   });
 
   it("says the restart waits for the chats that are working", () => {
     const state = { availableVersion: "1.1.0", downloadedVersion: "1.1.0" };
-    expect(getDesktopUpdateInstallConfirmationMessage(state, 1, "Studio")).toBe(
-      "Install update 1.1.0 and restart Studio?\n\nStudio restarts when the chat that is working finishes.",
+    expect(getDesktopUpdateInstallConfirmationMessage(state, 1, "Stark")).toBe(
+      "Install update 1.1.0 and restart Stark?\n\nStark restarts when the chat that is working finishes.",
     );
-    expect(getDesktopUpdateInstallConfirmationMessage(state, 3, "Studio")).toContain(
+    expect(getDesktopUpdateInstallConfirmationMessage(state, 3, "Stark")).toContain(
       "when the 3 chats that are working finish.",
     );
   });

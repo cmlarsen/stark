@@ -45,7 +45,7 @@ export function zshStartupFile(file: (typeof ZSH_STARTUP_FILES)[number]): string
     file === ".zshrc"
       ? `[ "\${HISTFILE-}" = "$__studio_self/.zsh_history" ] && HISTFILE="$__studio_user/.zsh_history"\n`
       : "";
-  return `# Studio: the person's own ${file}, then Studio's cad first on PATH (apps/server/src/studio/studioAgentShell.ts).
+  return `# Stark: the person's own ${file}, then Stark's cad first on PATH (apps/server/src/studio/studioAgentShell.ts).
 __studio_self="$ZDOTDIR"
 __studio_user="\${STUDIO_USER_ZDOTDIR:-$HOME}"
 if [ -r "$__studio_user/${file}" ]; then
@@ -60,7 +60,7 @@ unset __studio_self __studio_user
 
 /** Studio's `BASH_ENV`: the person's own (`STUDIO_USER_BASH_ENV`), then Studio's `cad` first. */
 export function bashEnvFile(): string {
-  return `# Studio: the person's own BASH_ENV, then Studio's cad first on PATH (apps/server/src/studio/studioAgentShell.ts).
+  return `# Stark: the person's own BASH_ENV, then Stark's cad first on PATH (apps/server/src/studio/studioAgentShell.ts).
 if [ -n "\${STUDIO_USER_BASH_ENV-}" ] && [ -r "$STUDIO_USER_BASH_ENV" ]; then
   . "$STUDIO_USER_BASH_ENV"
 fi
@@ -115,7 +115,7 @@ export const installStudioAgentShell = Effect.fn("Studio.installAgentShell")(fun
     return true;
   }).pipe(
     Effect.catch((error) =>
-      Effect.logWarning("Studio could not write its agents' shell files", error).pipe(
+      Effect.logWarning("Stark could not write its agents' shell files", error).pipe(
         Effect.as(false),
       ),
     ),

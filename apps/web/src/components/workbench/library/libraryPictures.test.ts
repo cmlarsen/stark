@@ -93,7 +93,7 @@ describe("library covers", () => {
     expect(coverOf("skill:other/thing")).toBeNull();
   });
 
-  it("has a picture for every example Studio ships, and none for one it does not", () => {
+  it("has a picture for every example Stark ships, and none for one it does not", () => {
     const examples = NodeFS.readdirSync(NodePath.join(ROOT, "studio-sample"), {
       withFileTypes: true,
     })

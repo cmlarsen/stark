@@ -9,7 +9,7 @@ export function configureStudioWebGL(platform: string): void {
     if (status !== "disabled_off" && status !== "unavailable_off") return;
     dialog.showErrorBox(
       "3D graphics are unavailable",
-      "Studio could not enable WebGL. Update your graphics driver from Intel, AMD, or NVIDIA, restart Windows, and reopen Studio. If you are using Remote Desktop, try opening Studio directly on the computer. If this continues, include your GPU model and driver version in a support report.",
+      "Stark could not enable WebGL. Update your graphics driver from Intel, AMD, or NVIDIA, restart Windows, and reopen Stark. If you are using Remote Desktop, try opening Stark directly on the computer. If this continues, include your GPU model and driver version in a support report.",
     );
   });
 }

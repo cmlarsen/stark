@@ -439,7 +439,7 @@ export function ReadmeOverview(props: {
             </h2>
             {whatItIs === null ? (
               <p className="text-sm text-muted-foreground">
-                Not written yet. Studio writes it from the project's chats.
+                Not written yet. Stark writes it from the project's chats.
               </p>
             ) : (
               <FoldedWords>

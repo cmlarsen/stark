@@ -2,15 +2,15 @@
 
 ## Summary
 
-A mounting bracket for an MG996R servo, bent from 2 mm 5052-H32 aluminium sheet. The servo sits in the bracket horn up, held by four M3 screws, and the bracket fixes to a wall with two M4 screws. A machined 6061-T6 adapter on the servo's output takes the load, and a printed PETG clip holds the servo's lead. It must hold 20 N at the servo horn. It is an example project to learn Studio with.
+A mounting bracket for an MG996R servo, bent from 2 mm 5052-H32 aluminium sheet. The servo sits in the bracket horn up, held by four M3 screws, and the bracket fixes to a wall with two M4 screws. A machined 6061-T6 adapter on the servo's output takes the load, and a printed PETG clip holds the servo's lead. It must hold 20 N at the servo horn. It is an example project to learn Stark with.
 
 ## The problem and who has it
 
-An MG996R has to be held still, horn up, so it can turn a load. The bracket holds the servo, and the adapter goes on its output in place of the plastic horn, with four M3 holes to bolt an arm or a load to. The brief names no one beyond a person learning Studio: who will use the mount, and for what, is an open question.
+An MG996R has to be held still, horn up, so it can turn a load. The bracket holds the servo, and the adapter goes on its output in place of the plastic horn, with four M3 holes to bolt an arm or a load to. The brief names no one beyond a person learning Stark: who will use the mount, and for what, is an open question.
 
 ## Users and use cases
 
-- A person learning Studio opens the project to see each kind of work it makes.
+- A person learning Stark opens the project to see each kind of work it makes.
 - Whoever builds one orders the bracket from SendCutSend, machines the adapter, prints the clip and puts it together.
 - In use, the bracket is screwed to a wall and the servo turns an arm or a load on the adapter through its 120°.
 - The mount can also be simulated as a one-joint robot (`robots/servo_mount.urdf`).

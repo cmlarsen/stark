@@ -4,7 +4,7 @@
 
 ## The presets
 
-Written by the print3d skill's `scripts/orca_presets.py`, pointed at Bambu Studio's own profiles (OrcaSlicer is not installed here, and its presets are Bambu Studio's format):
+Written by the print3d skill's `scripts/orca_presets.py`, pointed at Bambu Stark's own profiles (OrcaSlicer is not installed here, and its presets are Bambu Stark's format):
 
 ```bash
 python scripts/orca_presets.py --profiles /Applications/BambuStudio.app/Contents/Resources/profiles \
@@ -18,13 +18,13 @@ python scripts/orca_presets.py --profiles /Applications/BambuStudio.app/Contents
 
 ## Why it did not slice
 
-Bambu Studio 02.05.00.66's command line crashes on this Mac before it slices anything: `BambuStudio --slice 0 ...` exits 139 (a segmentation fault), and so does `BambuStudio --info` on a plain 20 mm cube. Its crash report puts the fault in `Slic3r::GUI::PartPlateList::generate_print_polygon`, which calls `GUI_App::plater()` from the command line, where there is no plater. It is Bambu Studio's bug, not the model's or the presets'. Adding the `nozzle_volume_type` its log asks for did not help.
+Bambu Stark 02.05.00.66's command line crashes on this Mac before it slices anything: `BambuStudio --slice 0 ...` exits 139 (a segmentation fault), and so does `BambuStudio --info` on a plain 20 mm cube. Its crash report puts the fault in `Slic3r::GUI::PartPlateList::generate_print_polygon`, which calls `GUI_App::plater()` from the command line, where there is no plater. It is Bambu Stark's bug, not the model's or the presets'. Adding the `nozzle_volume_type` its log asks for did not help.
 
 ## To slice it
 
 Either of these, then hand the `.gcode.3mf` to Bambu Connect with the print3d skill:
 
-- Open `parts/phone_stand_print.3mf` in Bambu Studio (`open -a BambuStudio parts/phone_stand_print.3mf`), pick the P1S, 0.20mm Standard and Bambu PLA Basic, check it lies on its side with nothing to support, slice it and export the plate's sliced file to `manufacturing/phone_stand.gcode.3mf`.
+- Open `parts/phone_stand_print.3mf` in Bambu Stark (`open -a BambuStudio parts/phone_stand_print.3mf`), pick the P1S, 0.20mm Standard and Bambu PLA Basic, check it lies on its side with nothing to support, slice it and export the plate's sliced file to `manufacturing/phone_stand.gcode.3mf`.
 - Or install OrcaSlicer (`brew install --cask orcaslicer`) and slice headless with these presets:
 
   ```bash

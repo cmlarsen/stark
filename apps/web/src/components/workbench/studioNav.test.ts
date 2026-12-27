@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { studioNavSection } from "./studioNav";
 
 describe("studioNavSection", () => {
-  it("places Studio's pages: Home, Chats and Projects", () => {
+  it("places Stark's pages: Home, Chats and Projects", () => {
     expect(studioNavSection("/")).toBe("home");
     expect(studioNavSection("/chats")).toBe("chats");
     expect(studioNavSection("/projects")).toBe("projects");

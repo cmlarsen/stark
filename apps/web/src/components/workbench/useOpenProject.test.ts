@@ -17,12 +17,12 @@ describe("opening a project with no thread yet", () => {
 describe("opening a project whose folder is gone", () => {
   it("names the project and where its folder should be, instead of doing nothing", () => {
     expect(
-      missingFolderNotice({ name: "Untitled part", folders: ["~/Documents/Studio/untitled-part"] }),
+      missingFolderNotice({ name: "Untitled part", folders: ["~/Documents/Stark/untitled-part"] }),
     ).toEqual({
-      title: "Studio can't find Untitled part's folder",
+      title: "Stark can't find Untitled part's folder",
       description:
-        "It should be at ~/Documents/Studio/untitled-part. Move the folder back there, then open the project again.",
+        "It should be at ~/Documents/Stark/untitled-part. Move the folder back there, then open the project again.",
     });
-    expect(missingFolderNotice(null).title).toBe("Studio can't find this project's folder");
+    expect(missingFolderNotice(null).title).toBe("Stark can't find this project's folder");
   });
 });

@@ -11,6 +11,8 @@ import { usePanelTabShortcuts } from "./panelTabShortcuts";
 import { handToChat } from "./handToChat";
 import { surfaceFile } from "./sameFile";
 import { setSimpleView, simpleViewToggle, useSimpleView } from "./simpleView";
+import { PrintButton } from "./PrintButton";
+import { useSimpleLevel } from "./studioInterface";
 import { StudioNew } from "./StudioNew";
 import { StudioTour } from "./StudioTour";
 import { studyMeshKind } from "./partContext";
@@ -112,6 +114,7 @@ export function StudioPanelBar(props: {
     return surface?.kind === "plugin-app" ? pluginViewKey(threadRef, surface.id) : null;
   });
   const simpleView = useSimpleView();
+  const simpleLevel = useSimpleLevel();
   const toggle = useViewerEditState((store) =>
     simpleViewToggle(frontView === null ? undefined : store.byView[frontView]),
   );
@@ -147,9 +150,9 @@ export function StudioPanelBar(props: {
 
   return (
     <div className="flex items-center gap-2" data-studio-toolbar="">
-      <StudioTour chatBusy={props.chatBusy} />
+      {simpleLevel ? null : <StudioTour chatBusy={props.chatBusy} />}
       {/* Hide CAD tools, then Find; New and Import are the + after the tabs. */}
-      {toggle === "hidden" ? null : (
+      {toggle === "hidden" || simpleLevel ? null : (
         <>
           <CadToolsButton
             shown={!simpleView}
@@ -163,7 +166,8 @@ export function StudioPanelBar(props: {
         </>
       )}
       {importHost}
-      <FindButton />
+      {simpleLevel ? null : <FindButton />}
+      <PrintButton threadRef={threadRef} folder={folder} part={subject?.path ?? null} />
       {props.composerRef === null || folder === null || addPart === null ? null : (
         <StudioNew
           hideButton

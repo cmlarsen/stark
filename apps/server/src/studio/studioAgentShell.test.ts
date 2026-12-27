@@ -69,8 +69,8 @@ function setup() {
 const HAS_ZSH = has("zsh");
 const HAS_BASH = has("bash");
 
-describe("Studio's agent shell", () => {
-  it("gives zsh Studio's cad after the person's .zshenv, .zprofile and .zshrc put theirs first", () => {
+describe("Stark's agent shell", () => {
+  it("gives zsh Stark's cad after the person's .zshenv, .zprofile and .zshrc put theirs first", () => {
     if (!HAS_ZSH) return;
     const { run, studio } = setup();
     const ask =
@@ -106,7 +106,7 @@ describe("Studio's agent shell", () => {
     ).toBe("theirs config no");
   });
 
-  it("gives a non-interactive bash Studio's cad after the person's own BASH_ENV", () => {
+  it("gives a non-interactive bash Stark's cad after the person's own BASH_ENV", () => {
     if (!HAS_BASH) return;
     const { run, studio } = setup();
     expect(run("bash", ["-c", "command -v cad; cad; echo $SAW_bashenv"]).split("\n")).toEqual([
@@ -120,7 +120,7 @@ describe("Studio's agent shell", () => {
 describe("the agents' shell environment", () => {
   const join = (...parts: ReadonlyArray<string>) => parts.join("/");
 
-  it("points zsh and bash at Studio's files and keeps the person's own", () => {
+  it("points zsh and bash at Stark's files and keeps the person's own", () => {
     expect(
       agentShellEnvironment(
         { CAD_LAUNCHER_DIR: "/s/bin", ZDOTDIR: "/me/zsh", BASH_ENV: "/me/env" },
@@ -136,7 +136,7 @@ describe("the agents' shell environment", () => {
     });
   });
 
-  it("never keeps Studio's own files as the person's on a second start, and does nothing outside the app or on Windows", () => {
+  it("never keeps Stark's own files as the person's on a second start, and does nothing outside the app or on Windows", () => {
     const again = {
       CAD_LAUNCHER_DIR: "/s/bin",
       ZDOTDIR: "/s/shell",

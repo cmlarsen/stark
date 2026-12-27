@@ -1,0 +1,276 @@
+/* Stark's look, from the host's MCP Apps variables, with Stark's own values as fallbacks. */
+:root {
+  --bg: var(--color-background-primary, #1b1c1f);
+  --panel: var(--color-background-secondary, #222327);
+  --raised: var(--color-background-tertiary, #2a2b30);
+  --text: var(--color-text-primary, #e9e9ec);
+  --muted: var(--color-text-secondary, #9b9ca3);
+  --faint: var(--color-text-tertiary, #6f7077);
+  --border: var(--color-border-primary, rgba(255, 255, 255, 0.09));
+  --accent: var(--color-ring-primary, #5b9cff);
+  --danger: var(--color-text-danger, #ff7a7a);
+  --warning: var(--color-text-warning, #e6b450);
+  --viewport: var(--color-background-secondary, #1f2023);
+  --radius: var(--border-radius-md, 6px);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: var(--color-background-primary, #ffffff);
+  --panel: var(--color-background-secondary, #f6f6f7);
+  --raised: var(--color-background-tertiary, #eeeef0);
+  --text: var(--color-text-primary, #17171a);
+  --muted: var(--color-text-secondary, #62636b);
+  --faint: var(--color-text-tertiary, #8d8e95);
+  --border: var(--color-border-primary, rgba(0, 0, 0, 0.09));
+  --viewport: var(--color-background-secondary, #f4f5f7);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 12px/1.4 var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.page {
+  display: flex;
+  height: 100%;
+  font-size: 14px;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--viewport);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  background: var(--viewport);
+}
+.canvas canvas {
+  display: block;
+}
+.empty {
+  position: absolute;
+  inset: auto 24px 40%;
+  margin: auto;
+  max-width: 300px;
+  text-align: center;
+  color: var(--muted);
+}
+.working {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--bg);
+}
+.layers {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.layers input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.side {
+  width: 300px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-left: 1px solid var(--border);
+}
+.side section {
+  display: grid;
+  gap: 10px;
+}
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 13px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.file {
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.facts dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.facts dd {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.field {
+  display: grid;
+  gap: 4px;
+}
+.field span {
+  color: var(--muted);
+  font-size: 12px;
+}
+select,
+.side input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+}
+details {
+  display: grid;
+  gap: 10px;
+}
+details[open] summary {
+  margin-bottom: 10px;
+}
+details > * + .field {
+  margin-top: 10px;
+}
+details .muted {
+  margin-top: 10px;
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  gap: 8px;
+}
+.side button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.side button.danger {
+  color: var(--danger);
+}
+.side button.start {
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #0b1220;
+  border: 0;
+}
+.photo {
+  width: 100%;
+  border-radius: var(--radius);
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.warning {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  font-size: 13px;
+}
+.warning strong {
+  color: var(--warning);
+}
+.warning ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.problem {
+  color: var(--danger);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .page {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .stage {
+    flex: 0 0 46%;
+    min-height: 240px;
+  }
+  .side {
+    width: auto;
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}

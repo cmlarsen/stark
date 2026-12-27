@@ -117,7 +117,7 @@ describe("a check's result on screen, of a part changed since", () => {
   });
 });
 
-describe("a text-to-cad 0.11 study's result on screen, its part's script edited outside Studio", () => {
+describe("a text-to-cad 0.11 study's result on screen, its part's script edited outside Stark", () => {
   // The wall hook: `cad model solve <id> --study studies/current-refined.json --out
   // studies/current-refined`, its study named for itself, not for the part.
   const root = "/work/wall-hook";

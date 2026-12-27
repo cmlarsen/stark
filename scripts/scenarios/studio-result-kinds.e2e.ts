@@ -2,7 +2,7 @@ import { expect } from "e2e";
 
 import { test, WEB } from "./t3.ts";
 
-test("Studio files a manufacturing preview as a CAM plan", WEB, async ({ t3, app, screen }) => {
+test("Stark files a manufacturing preview as a CAM plan", WEB, async ({ t3, app, screen }) => {
   const project = await t3.project("Machining preview", {
     "manufacturing/cam-preview/result.json": JSON.stringify({
       path: "parts/plate.step",

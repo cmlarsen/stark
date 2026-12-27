@@ -63,7 +63,7 @@ const withSignIn = <A, E>(
 };
 
 it.describe("StudioGitHubSignIn", () => {
-  it.effect("asks GitHub for a code with Studio's client id and the repo scope", () =>
+  it.effect("asks GitHub for a code with Stark's client id and the repo scope", () =>
     withSignIn(
       [
         {

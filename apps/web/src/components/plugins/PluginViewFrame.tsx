@@ -644,7 +644,7 @@ function FailureCard(props: {
               : () => void ask(viewFailureRequest(props.name, props.message))
           }
         >
-          {ask === undefined ? "Try again" : "Ask Studio to fix it"}
+          {ask === undefined ? "Try again" : "Ask Stark to fix it"}
         </Button>
       </div>
     </div>

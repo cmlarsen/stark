@@ -17,5 +17,5 @@ void bridge
     createRoot(root).render(<App bridge={bridge} context={context} />);
   })
   .catch((error: unknown) => {
-    root.textContent = `The editor could not reach Studio: ${error instanceof Error ? error.message : String(error)}`;
+    root.textContent = `The editor could not reach Stark: ${error instanceof Error ? error.message : String(error)}`;
   });

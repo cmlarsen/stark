@@ -160,7 +160,7 @@ async function main() {
   const [appPath, scratchParent] = process.argv.slice(2);
   if (appPath === undefined) {
     console.error(
-      "Usage: node scripts/studio-app-open-check.mjs <Studio.app or Studio.exe> [scratch folder]",
+      "Usage: node scripts/studio-app-open-check.mjs <Stark.app or Stark.exe> [scratch folder]",
     );
     process.exitCode = 2;
     return;

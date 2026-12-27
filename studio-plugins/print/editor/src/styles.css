@@ -258,6 +258,10 @@ progress {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+.problem button {
+  display: block;
+  margin-top: 8px;
+}
 @media (max-width: 620px) {
   .page {
     flex-direction: column;

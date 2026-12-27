@@ -395,7 +395,7 @@ const TOOLS = {
   print_open: {
     title: "Print",
     description:
-      "Opens the Print page beside the chat on a part (STL, 3MF or STEP), where the person sees its layers, picks the filament and starts the print. Call it when they want to print something. It slices the part with their usual presets.",
+      "Opens the Print page beside the chat on a part (STL or 3MF), where the person sees its layers, picks the filament and starts the print. Call it when they want to print something. It slices the part with their usual presets.",
     // Named `part`, not `path`: Studio keeps one tab per `path`, and this tab stands beside the model's.
     inputSchema: object({ part: string("The part file's full path") }, ["part"]),
     _meta: { ui: { resourceUri: PAGE_URI }, "openai/ui": { entrypoints: [{ type: "thread" }] } },
@@ -538,7 +538,7 @@ const TOOLS = {
 };
 
 const INSTRUCTIONS =
-  "Prints parts on the person's own 3D printer. Export the part as STL or STEP, then call print_open so they can see it, or print_prepare to change how it prints. You cannot start a print: the person checks the plate and the loaded filament on the Print page and presses Start there. Never start or control the printer another way, such as its web address from a terminal. Give only the figures these tools return.";
+  "Prints parts on the person's own 3D printer. Export the part as STL, then call print_open so they can see it, or print_prepare to change how it prints. You cannot start a print: the person checks the plate and the loaded filament on the Print page and presses Start there. Never start or control the printer another way, such as its web address from a terminal. Give only the figures these tools return.";
 
 async function respond(method, params = {}) {
   switch (method) {

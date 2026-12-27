@@ -452,6 +452,11 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
         {state?.problem && (
           <p className="problem" role="alert">
             {state.problem}
+            {state.model && !state.job && !state.slicing && (
+              <button type="button" onClick={() => void slice({})}>
+                Try again with my usual settings
+              </button>
+            )}
           </p>
         )}
         {notice && (

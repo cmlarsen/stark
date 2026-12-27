@@ -15,8 +15,9 @@ import { tabExportPlan } from "./tabExport";
 import { knownModelScript } from "./useFolderModels";
 
 /**
- * What Print it slices: a mesh or STEP file as it is, else a fresh STL of the model (`source`).
- * Never a STEP found beside a model: it can be older than the model on screen.
+ * What Print it slices: a mesh as it is, else a fresh STL of the model or STEP file (`source`), as
+ * OrcaSlicer reads no STEP. Never a STEP found beside a model: it can be older than the model on
+ * screen. An STL made from a STEP has a name of its own, to write over nobody's file.
  */
 export function printPlan(
   folder: string,
@@ -27,7 +28,11 @@ export function printPlan(
     /^(?:\/|[A-Za-z]:[\\/])/.test(path)
       ? path
       : `${folder.replace(/[\\/]+$/, "")}/${path.replace(/^(?:\.?[\\/])+/, "")}`;
-  if (/\.(?:stl|3mf|step|stp)$/i.test(part)) return { file: inFull(part), source: null };
+  if (/\.(?:stl|3mf)$/i.test(part)) return { file: inFull(part), source: null };
+  if (/\.(?:step|stp)$/i.test(part)) {
+    const source = inFull(part);
+    return { file: source.replace(/\.\w+$/, "-from-step.stl"), source };
+  }
   const plan = tabExportPlan(part, scriptOf);
   return plan === null ? null : { file: inFull(plan.destination("stl")), source: plan.source };
 }

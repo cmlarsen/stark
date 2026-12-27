@@ -6,10 +6,10 @@ const MODEL = "e1583e71-9801-51ee-8932-367cba35ce8f";
 const none = () => undefined;
 
 describe("what Print it slices", () => {
-  it("is a file as it is, in full", () => {
+  it("is a mesh as it is, in full, and an STL of a STEP under a name of its own", () => {
     expect(printPlan("/p/hook/", "./parts/hook.STEP", none)).toEqual({
-      file: "/p/hook/parts/hook.STEP",
-      source: null,
+      file: "/p/hook/parts/hook-from-step.stl",
+      source: "/p/hook/parts/hook.STEP",
     });
     expect(printPlan("/p/hook", "/p/hook/a.3mf", none)?.file).toBe("/p/hook/a.3mf");
   });

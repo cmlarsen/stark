@@ -1,10 +1,11 @@
 import {
+  type StudioPrinter,
   type StudioProject,
   type StudioProjectBrief,
   usualGeneralTolerance,
 } from "@t3tools/contracts";
 
-import { makingThePart, type StudioPrinter } from "./studioPrinting.ts";
+import { makingThePart } from "./studioPrinting.ts";
 
 /**
  * Studio projects (`StudioProject` in contracts): a named grouping of folders
@@ -330,8 +331,8 @@ export function studioProjectContext(
   titleBlock: StudioTitleBlock | null = null,
   /** This chat's concepts folder (`studioConceptsFolder`). */
   concepts: string | null = null,
-  /** The person's own 3D printer (Settings, Engineering). */
-  printer: StudioPrinter | null = null,
+  /** The person's own 3D printers, their default first (Settings, Engineering). */
+  printers: ReadonlyArray<StudioPrinter> = [],
 ): string {
   const { brief } = project;
   const key = studioFolderKey(folder);
@@ -370,11 +371,12 @@ export function studioProjectContext(
       record === null
         ? ""
         : [
-            `The units, material, process, quantity, drafting standard and general tolerance are the`,
+            `The units, material, process, printer, quantity, drafting standard and general tolerance are the`,
             `project's setup, kept in \`${record}\` under \`brief\`: \`units\` is "mm" or "in",`,
             `\`standard\` is "ISO" or "ASME", \`process\` is one of`,
             `${STUDIO_PROCESSES.map((process) => `"${process}"`).join(", ")}, and \`material\`,`,
-            "`quantity` and `generalTolerance` are text. When asked to change the setup, change only those keys in that",
+            "`quantity` and `generalTolerance` are text; `printer` is the name of one of the person's printers,",
+            "listed under Making the part. When asked to change the setup, change only those keys in that",
             "file, keep it valid JSON, and commit it in its folder with git. Then update the parts the",
             "change clearly affects in the same turn (a wall thickness, a bend radius, a hole for the new",
             "screws) and say what changed and which checks to rerun. Where it could go two very",
@@ -390,7 +392,7 @@ export function studioProjectContext(
     ...section("Links", links),
     ...section("Notes", brief.notes),
     ...section("References", REFERENCES),
-    ...section("Making the part", makingThePart(brief.process, printer, record)),
+    ...section("Making the part", makingThePart(brief, printers, record)),
     ...section("Building a part", BUILDING_A_PART),
     ...section("Undo and mark-up", UNDO),
     ...section("Sketches the person can edit", EDITABLE_SKETCHES),

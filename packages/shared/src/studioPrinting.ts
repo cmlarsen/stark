@@ -1,22 +1,46 @@
-import type { PrinterKind } from "@t3tools/contracts";
+import type { PrinterKind, StudioPrinter } from "@t3tools/contracts";
 
 /**
- * How the agent decides what makes a part, and how it shapes one for the person's own 3D printer
- * (Settings, Engineering, 3D printer). Read every turn, so a new nozzle reaches every project.
+ * How the agent decides what makes a part, and how it shapes one for the person's own 3D printers
+ * (Settings, Engineering, 3D printers). Read every turn, so a new nozzle reaches every project.
  */
 
-/** The printer as the person describes it; an empty field is one they have not said. */
-export interface StudioPrinter {
-  readonly kind: PrinterKind;
-  readonly name: string;
-  /** Width, depth and height in mm, as `printerSize` reads it: "250 x 210 x 210". */
-  readonly buildSize: string;
-  /** In mm. */
-  readonly nozzle: string;
-  readonly materials: string;
-  /** Gap per side in mm between parts that slide together. */
-  readonly clearance: string;
-  readonly limits: string;
+/** What makes a part, as a project's brief says. */
+interface Making {
+  readonly process: string;
+  readonly printer?: string;
+}
+
+const NO_PRINTER: StudioPrinter = {
+  name: "",
+  kind: "fdm",
+  buildSize: "",
+  nozzle: "",
+  materials: "",
+  clearance: "",
+  limits: "",
+};
+
+/** The process that a printer of this kind does, as a brief names it. */
+const processOf = (kind: PrinterKind) =>
+  kind === "resin" ? "3D printing (resin)" : "3D printing (FDM)";
+
+const isDecided = (process: string) => process !== "" && process !== "Not decided";
+
+/**
+ * The person's printers that can make a project's parts, the one it uses first: the one its brief
+ * names, else their default (the first). Empty when its process is not one of theirs.
+ */
+export function projectPrinters(
+  making: Making,
+  printers: ReadonlyArray<StudioPrinter>,
+): ReadonlyArray<StudioPrinter> {
+  const process = making.process.trim();
+  const able = isDecided(process)
+    ? printers.filter((printer) => processOf(printer.kind) === process)
+    : printers;
+  const named = able.find((printer) => printer.name === making.printer?.trim());
+  return named === undefined ? able : [named, ...able.filter((printer) => printer !== named)];
 }
 
 const UNSET_SIZE = [200, 200, 200] as const;
@@ -71,7 +95,7 @@ function aboutThePrinter(printer: StudioPrinter): string[] {
     ...(printer.kind === "fdm" && printer.nozzle === "" ? [`a ${UNSET_NOZZLE} mm nozzle`] : []),
   ];
   return [
-    "The person's printer, as they describe it in Settings, Engineering, 3D printer:",
+    "The printer for this project, as the person describes it in Settings, Engineering, 3D printers:",
     "",
     ...said,
     ...(missing.length === 0
@@ -107,31 +131,77 @@ const resinRules = (printer: StudioPrinter): string[] => [
 ];
 
 const OTHER_PRINTING =
-  "This part is printed by a service or on another machine, not on the printer in Settings. Shape it for that process with the cad skill's rules for it.";
+  "This part is printed by a service or on another machine, not on a printer in Settings. Shape it for that process with the cad skill's rules for it.";
+
+/** One of the person's other printers in a line. */
+function otherPrinter(printer: StudioPrinter): string {
+  const size = printerSize(printer.buildSize);
+  return `- ${[
+    `${printer.name}: ${printer.kind === "resin" ? "resin" : "filament (FDM)"}`,
+    ...(size === null ? [] : [`largest part ${size.join(" x ")} mm`]),
+    ...(printer.kind === "resin" || printer.nozzle === "" ? [] : [`${printer.nozzle} mm nozzle`]),
+    ...(printer.materials === "" ? [] : [`materials ${printer.materials}`]),
+    ...(printer.clearance === "" ? [] : [`sliding clearance ${printer.clearance} mm per side`]),
+    ...(printer.limits === "" ? [] : [`limits: ${printer.limits.replace(/\s*\n\s*/g, "; ")}`]),
+  ].join(", ")}`;
+}
+
+/** The person's other printers, and when the agent uses one instead. */
+function aboutTheOthers(
+  printer: StudioPrinter,
+  others: ReadonlyArray<StudioPrinter>,
+  making: Making,
+  record: string | null,
+): string[] {
+  if (others.length === 0) return [];
+  const otherKind = others.find((other) => other.kind !== printer.kind);
+  return [
+    "",
+    "### Their other printers",
+    "",
+    ...others.map(otherPrinter),
+    "",
+    `Use ${printer.name} unless the person names another one, the part does not fit it in one piece but fits another, or only another has the material or the detail the part needs. Then design for that one, with walls and gaps from its own nozzle and clearance, and say which printer and why in one sentence.`,
+    ...(record === null || (making.printer?.trim() === printer.name && isDecided(making.process))
+      ? []
+      : [
+          `When a part is printed, write the name of its printer, exactly as it is here, as \`printer\` under \`brief\` in \`${record}\`, so the project keeps it.`,
+        ]),
+    ...(otherKind === undefined
+      ? []
+      : [
+          "",
+          `On a ${otherKind.kind === "resin" ? "resin" : "filament"} printer the shaping rules are these instead:`,
+          "",
+          ...(otherKind.kind === "resin" ? resinRules(otherKind) : filamentRules(otherKind)),
+        ]),
+  ];
+}
 
 /**
- * "Making the part": how the process is chosen and, for one the person's printer makes, the printer
+ * "Making the part": how the process is chosen and, for one the person's printers make, the printer
  * and the rules it sets. `record` is the project's `project.json`.
  */
 export function makingThePart(
-  process: string,
-  printer: StudioPrinter | null,
+  making: Making,
+  printers: ReadonlyArray<StudioPrinter>,
   record: string | null,
 ): string {
-  const chosen = process.trim();
-  const decided = chosen !== "" && chosen !== "Not decided";
-  const kind = printer?.kind ?? "fdm";
-  const own = kind === "resin" ? "3D printing (resin)" : "3D printing (FDM)";
-  const isOwn = chosen === own;
+  const process = making.process.trim();
+  const decided = isDecided(process);
+  const [first, ...others] = projectPrinters(making, printers);
+  const printer = first ?? NO_PRINTER;
+  const own = processOf(printer.kind);
+  const kinds = [...new Set([printer, ...others].map(({ kind }) => processOf(kind)))].join(" or ");
   const decide = decided
     ? [
-        `This project's process is ${chosen}. Design every part of it for that. When a part clearly needs another one, say why and recommend it in a question; do not change the process yourself.`,
+        `This project's process is ${process}. Design every part of it for that. When a part clearly needs another one, say why and recommend it in a question; do not change the process yourself.`,
       ]
     : [
         "Decide how the part is made before you model it, because it decides the shape. In this order:",
         "",
         "- What the person says: a named process, machine, printer, filament or shop.",
-        `- What the part is: 3D print it on the person's printer (${own}) unless something rules that out. A bent sheet, a tight bearing or sealing fit, high heat, or a load that plastic will not carry points to another process.`,
+        `- What the part is: 3D print it on the person's printer (${kinds}) unless something rules that out. A bent sheet, a tight bearing or sealing fit, high heat, or a load that plastic will not carry points to another process.`,
         `- When 3D printing is ruled out, design for the process that suits and say why in one sentence. When it is a close call, design for 3D printing and make the process your one question.`,
         "",
         `Say in your reply how the part is made.${
@@ -140,31 +210,39 @@ export function makingThePart(
             : ` Write the process, and the material once you choose it, in \`${record}\` in the same turn.`
         } Bought parts (screws, bearings, inserts) are not printed.`,
       ];
-  if (decided && !isOwn) {
-    return (/^3D printing/.test(chosen) ? [...decide, "", OTHER_PRINTING] : decide).join("\n");
+  // Without a printer described, a filament one is assumed; any other process is made elsewhere.
+  if (decided && (process !== own || (first === undefined && printers.length > 0))) {
+    return (/^3D printing/.test(process) ? [...decide, "", OTHER_PRINTING] : decide).join("\n");
   }
-  const profile: StudioPrinter = printer ?? {
-    kind: "fdm",
-    name: "",
-    buildSize: "",
-    nozzle: "",
-    materials: "",
-    clearance: "",
-    limits: "",
-  };
+  const named = making.printer?.trim() ?? "";
+  const gone = named !== "" && !printers.some(({ name }) => name === named);
   return [
     ...decide,
     "",
     "### The printer",
     "",
-    ...aboutThePrinter(profile),
+    ...(gone
+      ? [
+          `The project names the printer "${named}", which is no longer in Settings. Say so, and use the one below.`,
+          "",
+        ]
+      : []),
+    ...aboutThePrinter(printer),
+    ...(printer.name === ""
+      ? []
+      : [
+          "When you slice a part, use the slicer's printer preset for the printer it is designed for, not the last one used.",
+        ]),
+    ...aboutTheOthers(printer, others, making, record),
     "",
     "### Shaping a printed part",
     "",
     ...(decided ? [] : ["When the part is printed on that printer:", ""]),
-    ...(kind === "resin" ? resinRules(profile) : filamentRules(profile)),
-    "- Size: it must fit the largest part in the way it lies, with about 5 mm to spare. When it does not, split it into parts that locate and fasten to each other, and say so. Never shrink it.",
-    profile.materials === ""
+    ...(printer.kind === "resin" ? resinRules(printer) : filamentRules(printer)),
+    others.length === 0
+      ? "- Size: it must fit the largest part in the way it lies, with about 5 mm to spare. When it does not, split it into parts that locate and fasten to each other, and say so. Never shrink it."
+      : "- Size: it must fit the largest part in the way it lies, with about 5 mm to spare. When it fits none of their printers, split it into parts that locate and fasten to each other, and say so. Never shrink it.",
+    printer.materials === ""
       ? "- Material: choose one for the heat, load and place the part is used in, and say why in one sentence."
       : "- Material: choose from what they have, for the heat, load and place the part is used in. When none of it suits, say so and name the one to buy.",
     "- Before you show it, check its size, thinnest wall and overhangs against these rules, and fix what fails when that does not change what the part does.",

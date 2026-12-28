@@ -16,7 +16,7 @@ description: Print a part on the person's own 3D printer. Use when they say "pri
      `reason` is shown on the Print page: at most 12 plain words, such as "On its side, for strength along the hook." Leave out supports; the page lists them.
      Do not write a document or change the README about the setup. The Print page is where it shows.
      If a warning is left after slicing, fix it with another `print_prepare`, or say why it does not matter.
-     Use preset names exactly as `print_options` gives them.
+     Use preset names exactly as `print_options` gives them. Pass `printer`: the preset for the printer the part was designed for. If there is none, say so.
 4. Reply in one to three short sentences: the orientation, the supports, any warning left, and a better filament if the selected one does not suit the load. The page already shows the time and weight; never estimate them.
 5. Ask them to check the plate and the loaded filament, and press Print on the Print page.
 

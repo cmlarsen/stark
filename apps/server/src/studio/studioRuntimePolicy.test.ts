@@ -70,7 +70,17 @@ const layerRuntimePolicy = RuntimePolicy.layerFromProjectStore.pipe(
     ServerSettings.layerTest({
       titleBlockCompany: "Rig Co",
       titleBlockDrawnBy: "",
-      printerName: "Garage printer",
+      printers: [
+        {
+          name: "Garage printer",
+          kind: "fdm",
+          buildSize: "",
+          nozzle: "",
+          materials: "",
+          clearance: "",
+          limits: "",
+        },
+      ],
     }),
   ),
   Layer.provide(

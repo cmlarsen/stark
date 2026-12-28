@@ -62,9 +62,26 @@ let turn = 0;
 const installed = () => SLICERS.filter((each) => each.find());
 /** What was last sliced with, kept apart for each slicer: their presets have different names. */
 const lastPresets = (slicer) => readSettings().presets?.[slicer.id] ?? {};
+/** The printer preset on the page: the ready print's, else the last one sliced with. */
+const shownPreset = () => {
+  const { slicer, presets } = readSettings();
+  return job?.printer ?? presets?.[slicer]?.printerPreset ?? null;
+};
+/** Each printer preset has its own printer, so a print never goes to one it was not sliced for. */
+const connectionOf = (preset) => {
+  const saved = readSettings().connections ?? {};
+  return preset !== null && Object.hasOwn(saved, preset) ? saved[preset] : null;
+};
 const printer = () => {
-  const saved = readSettings().printer;
+  const saved = connectionOf(shownPreset());
   return saved ? PRINTERS[saved.kind].connect(saved.address) : null;
+};
+/** The printer the person was looking at when they pressed a button, or an error if it is another now. */
+const printerSeen = (address) => {
+  const machine = printer();
+  if (!machine) throw new Error("Connect a printer first.");
+  if (machine.base !== address) throw new Error("The printer has changed. Check it and try again.");
+  return machine;
 };
 
 const optionsCache = new Map();
@@ -256,6 +273,7 @@ async function prepare(args = {}, by = "person") {
       source,
       slicer: slicer.name,
       printer: list.printer,
+      plate: slicer.machine(list.printer).size,
       quality,
       material,
       changes,
@@ -327,6 +345,7 @@ const describe = (ready) => ({
   layers: ready.path.layers.length,
   supported: ready.path.kinds.includes(SUPPORT),
   size: ready.size,
+  plate: ready.plate,
   warnings: ready.warnings,
 });
 
@@ -337,7 +356,6 @@ async function panelState(args) {
     revision += 1;
   }
   if (args.revision === revision) return { unchanged: true, revision };
-  const saved = readSettings();
   let choices = null,
     trouble = problem;
   try {
@@ -359,6 +377,7 @@ async function panelState(args) {
   } catch (error) {
     trouble ??= String(error.message ?? error);
   }
+  const preset = shownPreset();
   return {
     unchanged: false,
     revision,
@@ -366,9 +385,12 @@ async function panelState(args) {
     slicing,
     problem: trouble,
     choices,
-    printer: saved.printer
-      ? { ...saved.printer, kindName: PRINTERS[saved.printer.kind].name }
-      : null,
+    preset,
+    printer: connectionOf(preset),
+    connections: Object.entries(readSettings().connections ?? {}).map(([name, { address }]) => ({
+      preset: name,
+      address,
+    })),
     job: job && { ...describe(job), setup: setupShown(job) },
   };
 }
@@ -422,11 +444,12 @@ function refusal(status) {
 async function panelPrinter() {
   const machine = printer();
   if (!machine) return { connected: false, message: null };
+  const seen = { address: machine.base, preset: shownPreset() };
   try {
     const status = await machine.status();
-    return { connected: true, ...status, refusal: job ? refusal(status) : null };
+    return { connected: true, ...seen, ...status, refusal: job ? refusal(status) : null };
   } catch (error) {
-    return { connected: false, message: String(error.message ?? error) };
+    return { connected: false, ...seen, message: String(error.message ?? error) };
   }
 }
 
@@ -437,8 +460,7 @@ async function panelStart(args) {
   if (args.material !== job.material) throw new Error("Confirm that the filament is loaded.");
   if (changed()) throw new Error("The part has changed since it was sliced. Slice it again.");
   if (starting) throw new Error("The print is already being sent.");
-  const machine = printer();
-  if (!machine) throw new Error("Connect a printer first.");
+  const machine = printerSeen(args.address);
   starting = true;
   const sending = job;
   try {
@@ -573,7 +595,7 @@ const TOOLS = {
   },
   print_status: {
     description:
-      "What the printer is doing now: state, progress, layer and temperatures. Read-only.",
+      "What the printer for the selected printer preset is doing now: state, progress, layer and temperatures. Read-only.",
     inputSchema: object(),
     async run() {
       return { data: await panelPrinter() };
@@ -638,17 +660,27 @@ const TOOLS = {
     run: async (args) => ({ data: panelPreview(args) }),
   },
   panel_connect: {
-    description: "Print page: the person connects their printer, or removes it with no address.",
-    inputSchema: object({ kind: { type: "string" }, address: { type: "string" } }),
+    description:
+      "Print page: the person connects the printer for a printer preset, or removes it with no address.",
+    inputSchema: object(
+      { preset: { type: "string" }, kind: { type: "string" }, address: { type: "string" } },
+      ["preset"],
+    ),
     _meta: page,
     async run(args) {
-      if (!args.address) saveSettings({ printer: undefined });
+      if (starting) throw new Error("A print is being sent. Wait until it starts.");
+      if (!args.preset) throw new Error("Select a printer preset first.");
+      const { [args.preset]: _old, ...others } = readSettings().connections ?? {};
+      if (!args.address) saveSettings({ connections: others });
       else {
         const kind = args.kind ?? "moonraker";
         if (!Object.hasOwn(PRINTERS, kind)) throw new Error(`Unknown kind of printer ${kind}.`);
         const machine = PRINTERS[kind].connect(args.address);
         await machine.status(); // Saved only once it answers.
-        saveSettings({ printer: { kind, address: machine.base } });
+        const { connections } = readSettings();
+        saveSettings({
+          connections: { ...connections, [args.preset]: { kind, address: machine.base } },
+        });
       }
       revision += 1;
       return { data: { ok: true } };
@@ -662,29 +694,36 @@ const TOOLS = {
   },
   panel_photo: {
     description: "Print page: one webcam picture.",
-    inputSchema: object(),
+    inputSchema: object({ address: { type: "string" } }, ["address"]),
     _meta: page,
-    run: async () => ({ data: { photo: (await printer()?.photo()) ?? null } }),
+    run: async (args) => ({ data: { photo: (await printerSeen(args.address).photo()) ?? null } }),
   },
   panel_start: {
     description: "Print page: the person checked the plate and the filament, and pressed Start.",
     inputSchema: object(
-      { job: { type: "string" }, material: { type: "string" }, plateClear: { type: "boolean" } },
-      ["job", "material", "plateClear"],
+      {
+        job: { type: "string" },
+        material: { type: "string" },
+        plateClear: { type: "boolean" },
+        address: { type: "string" },
+      },
+      ["job", "material", "plateClear", "address"],
     ),
     _meta: page,
     run: async (args) => ({ data: await panelStart(args) }),
   },
   panel_control: {
     description: "Print page: the person pauses, resumes or cancels.",
-    inputSchema: object({ action: { type: "string", enum: ["pause", "resume", "cancel"] } }, [
-      "action",
-    ]),
+    inputSchema: object(
+      {
+        action: { type: "string", enum: ["pause", "resume", "cancel"] },
+        address: { type: "string" },
+      },
+      ["action", "address"],
+    ),
     _meta: page,
     async run(args) {
-      const machine = printer();
-      if (!machine) throw new Error("Connect a printer first.");
-      await machine.control(args.action);
+      await printerSeen(args.address).control(args.action);
       return { data: { ok: true } };
     },
   },

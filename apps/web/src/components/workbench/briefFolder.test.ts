@@ -7,6 +7,7 @@ describe("setup requests", () => {
     expect(setupRequest("material", "PETG")).toBe("Change the project's material to PETG.");
     expect(setupRequest("units", "in")).toBe("Change the project's units to inches.");
     expect(setupRequest("quantity", "20")).toBe("Change the project's quantity to 20.");
+    expect(setupRequest("printer", "MINI")).toBe("Change the project's printer to MINI.");
     expect(setupRequest("material", "")).toBe("Clear the project's material.");
     expect(setupRequest("standard", "ASME")).toBe(
       "Change the project's drafting standard to ASME Y14.5.",

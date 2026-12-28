@@ -4,6 +4,7 @@ import {
   type EnvironmentId,
   usualGeneralTolerance,
 } from "@t3tools/contracts";
+import { projectPrinters } from "@t3tools/shared/studioPrinting";
 import { studioFolderName } from "@t3tools/shared/studioProjects";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDownIcon, FileTextIcon, PaperclipIcon } from "lucide-react";
@@ -97,6 +98,9 @@ function useSaveBrief(environmentId: EnvironmentId, cwd: string) {
   };
 }
 
+/** The Printer list's last item, which opens Settings; no printer's name has a line break. */
+const EDIT_PRINTERS = "\nedit";
+
 /** One property of the setup bar: its name, then its control. */
 function Property(props: { readonly label: string; readonly children: ReactNode }) {
   return (
@@ -140,7 +144,11 @@ export function ProjectSetup(props: {
   const saveBrief = useSaveBrief(props.environmentId, props.cwd);
   const canWrite = useEnvironmentScope(props.environmentId, AuthOrchestrationOperateScope);
   const navigate = useNavigate();
-  const printer = useEnvironmentSettings(props.environmentId, (settings) => settings.printerName);
+  const printers = projectPrinters(
+    brief,
+    useEnvironmentSettings(props.environmentId, (settings) => settings.printers),
+  );
+  const printer = printers[0]?.name;
   const [open, setOpen] = useState(false);
   // Each opening starts the sheet from the brief as it stands.
   const [opened, setOpened] = useState(0);
@@ -165,6 +173,7 @@ export function ProjectSetup(props: {
     setQuantity(null);
     if (quantity.trim() !== brief.quantity.trim()) update("quantity", quantity.trim());
   };
+  const openPrinters = () => void navigate({ to: "/settings/engineering" });
   const described = brief.purpose.trim() !== "" || brief.requirements.trim() !== "";
 
   return (
@@ -236,14 +245,39 @@ export function ProjectSetup(props: {
         </Property>
         {printsAtHome(brief.process) ? (
           <Property label="Printer">
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label="Printer settings"
-              onClick={() => void navigate({ to: "/settings/engineering" })}
-            >
-              {printer === "" ? <span className="text-muted-foreground">Set up</span> : printer}
-            </Button>
+            {printer === undefined ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="Printer settings"
+                onClick={openPrinters}
+              >
+                <span className="text-muted-foreground">Set up</span>
+              </Button>
+            ) : (
+              <Select
+                value={printer}
+                disabled={!canWrite}
+                onValueChange={(value) => {
+                  if (value === EDIT_PRINTERS) openPrinters();
+                  else if (value !== null && value !== printer) update("printer", value);
+                }}
+              >
+                <SelectTrigger size="sm" aria-label="Printer">
+                  <SelectValue>{printer}</SelectValue>
+                </SelectTrigger>
+                <SelectPopup alignItemWithTrigger={false} sideOffset={6}>
+                  {printers.map(({ name }) => (
+                    <SelectItem key={name} hideIndicator value={name}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                  <SelectItem hideIndicator value={EDIT_PRINTERS}>
+                    Edit printers…
+                  </SelectItem>
+                </SelectPopup>
+              </Select>
+            )}
           </Property>
         ) : null}
         <Property label="Standard">

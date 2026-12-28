@@ -24,7 +24,7 @@ import {
 } from "./baseSchemas.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 import { ViewerMouse } from "./studioViewer.ts";
-import { DraftingStandard, PrinterKind, ProjectUnits } from "./studioDrawing.ts";
+import { DraftingStandard, StudioPrinter, ProjectUnits } from "./studioDrawing.ts";
 import { UsageModelFilter } from "./usage.ts";
 import { SecretProviderId, SecretProviderSlug } from "./secretReference.ts";
 import { containsSecretReference, SettingsSecretValue } from "./settingsSecretValue.ts";
@@ -1557,14 +1557,8 @@ export const ServerSettings = Schema.Struct({
   newProjectGeneralTolerance: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   titleBlockCompany: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   titleBlockDrawnBy: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
-  // Studio: the person's own 3D printer, which parts are designed for (`studioPrinting.ts` in shared).
-  printerKind: PrinterKind.pipe(Schema.withDecodingDefault(Effect.succeed("fdm" as const))),
-  printerName: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
-  printerBuildSize: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
-  printerNozzle: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
-  printerMaterials: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
-  printerClearance: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
-  printerLimits: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  // Studio: the person's own 3D printers; the first is the default (`studioPrinting.ts` in shared).
+  printers: Schema.Array(StudioPrinter).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   /** Clones default to `<addProjectBaseDirectory>/<host>/<owner>/<repo>`, like ghq. */
   ghqCloneLayout: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   textGenerationModelSelection: ModelSelection.pipe(
@@ -1984,13 +1978,7 @@ export const ServerSettingsPatch = Schema.Struct({
   newProjectGeneralTolerance: Schema.optionalKey(TrimmedString),
   titleBlockCompany: Schema.optionalKey(TrimmedString),
   titleBlockDrawnBy: Schema.optionalKey(TrimmedString),
-  printerKind: Schema.optionalKey(PrinterKind),
-  printerName: Schema.optionalKey(TrimmedString),
-  printerBuildSize: Schema.optionalKey(TrimmedString),
-  printerNozzle: Schema.optionalKey(TrimmedString),
-  printerMaterials: Schema.optionalKey(TrimmedString),
-  printerClearance: Schema.optionalKey(TrimmedString),
-  printerLimits: Schema.optionalKey(TrimmedString),
+  printers: Schema.optionalKey(Schema.Array(StudioPrinter)),
   ghqCloneLayout: Schema.optionalKey(Schema.Boolean),
   textGenerationModelSelection: Schema.optionalKey(ModelSelectionPatch),
   threadTitleInstructions: Schema.optionalKey(TrimmedString),

@@ -17,6 +17,8 @@ interface Job {
   /** Whether the print has any, whatever the setting asked for. */
   readonly supported: boolean;
   readonly size: ReadonlyArray<number> | null;
+  /** The printer's size, as the slicer has it. */
+  readonly plate: ReadonlyArray<number> | null;
   readonly warnings: ReadonlyArray<string>;
   readonly setup: {
     readonly by: "agent" | "automatic";
@@ -44,11 +46,15 @@ interface State {
     readonly qualities: ReadonlyArray<string>;
     readonly materials: Readonly<Record<string, ReadonlyArray<string>>>;
   } | null;
-  readonly printer: { readonly address: string; readonly kindName: string } | null;
+  /** The printer preset on the page, and the printer connected for it. */
+  readonly preset: string | null;
+  readonly printer: { readonly address: string } | null;
+  readonly connections: ReadonlyArray<{ readonly preset: string; readonly address: string }>;
   readonly job: Job | null;
 }
 interface Machine {
   readonly connected: boolean;
+  readonly address?: string;
   readonly message: string | null;
   readonly state?: string;
   readonly busy?: boolean;
@@ -100,8 +106,8 @@ function useRepeat(work: () => Promise<void>, wait: number, on: boolean) {
 
 export function App({ bridge }: { readonly bridge: Bridge }) {
   const [state, setState] = useState<State | null>(null);
-  const [machine, setMachine] = useState<Machine | null>(null);
-  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [answered, setMachine] = useState<Machine | null>(null);
+  const [photo, setPhoto] = useState<(Photo & { readonly address: string }) | null>(null);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const [drawn, setDrawn] = useState<Preview | null>(null);
   const [layer, setLayer] = useState(0);
@@ -150,13 +156,17 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
   const preview = drawn !== null && drawn.job === jobId ? drawn : null;
   const plateClear = jobId !== null && plateFor === jobId;
   const loaded = jobId !== null && loadedFor === jobId;
+  // An answer from the printer of another preset is not this one's.
+  const address = state?.printer?.address;
+  const machine = answered?.address === address ? answered : null;
   const connected = machine?.connected === true;
   useRepeat(refresh, 1000, true);
   useRepeat(look, 3000, state?.printer != null);
   useRepeat(
     async () => {
       try {
-        setPhoto((await bridge.call<{ photo: Photo | null }>("panel_photo")).photo);
+        const { photo } = await bridge.call<{ photo: Photo | null }>("panel_photo", { address });
+        setPhoto(photo && address ? { ...photo, address } : null);
         setPhotoProblem(null);
       } catch (error) {
         setPhotoProblem(words(error));
@@ -176,7 +186,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
       drawing.dispose();
     };
   }, []);
-  const [width, depth] = machine?.reach?.max ?? [];
+  const [width, depth] = machine?.reach?.max ?? job?.plate ?? [];
   useEffect(() => {
     if (width && depth) view.current?.setPlate(width, depth);
   }, [width, depth]);
@@ -240,7 +250,12 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
     setSending(true);
     setNotice(null);
     try {
-      await bridge.call("panel_start", { job: job.id, material: job.material, plateClear });
+      await bridge.call("panel_start", {
+        job: job.id,
+        material: job.material,
+        plateClear,
+        address,
+      });
       setPlateFor(null);
       setLoadedFor(null);
       await look();
@@ -252,8 +267,17 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
   const control = async (action: "pause" | "resume" | "cancel") => {
     setStopping(false);
     try {
-      await bridge.call("panel_control", { action });
+      await bridge.call("panel_control", { action, address });
       await look();
+    } catch (error) {
+      setNotice(words(error));
+    }
+  };
+
+  const disconnect = async () => {
+    try {
+      await bridge.call("panel_connect", { preset: state?.preset });
+      await refresh();
     } catch (error) {
       setNotice(words(error));
     }
@@ -449,11 +473,22 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
           )
         )}
 
-        {state && !state.printer && <Connect bridge={bridge} onDone={refresh} />}
+        {state?.preset && !state.printer && (
+          <Connect
+            key={state.preset}
+            bridge={bridge}
+            preset={state.preset}
+            connections={state.connections}
+            onDone={refresh}
+          />
+        )}
         {state?.printer && (
           <section>
             <h2>Printer</h2>
-            {photo && connected && (
+            <p className="muted">
+              {state.preset} at {state.printer.address}
+            </p>
+            {photo?.address === address && photo && connected && (
               <img
                 className="photo"
                 src={photo.image}
@@ -473,6 +508,11 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                   ? `Nozzle ${Math.round(machine.nozzle?.now ?? 0)} °C, bed ${Math.round(machine.bed?.now ?? 0)} °C`
                   : (machine.message ?? "Cannot connect to the printer.")}
             </p>
+            <div className="row">
+              <button type="button" onClick={() => void disconnect()}>
+                Disconnect
+              </button>
+            </div>
           </section>
         )}
 
@@ -578,19 +618,24 @@ function Amount(props: {
 
 function Connect({
   bridge,
+  preset,
+  connections,
   onDone,
 }: {
   readonly bridge: Bridge;
+  readonly preset: string;
+  /** The printers of other presets, since one printer often has several (one per nozzle). */
+  readonly connections: State["connections"];
   readonly onDone: () => Promise<void>;
 }) {
   const [address, setAddress] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [trying, setTrying] = useState(false);
-  const connect = async () => {
+  const connect = async (to: string) => {
     setTrying(true);
     setProblem(null);
     try {
-      await bridge.call("panel_connect", { address });
+      await bridge.call("panel_connect", { preset, address: to });
       await onDone();
     } catch (error) {
       setProblem(words(error));
@@ -600,19 +645,29 @@ function Connect({
   return (
     <section>
       <h2>Printer</h2>
-      <p className="muted">Klipper printers only. Enter the address used for Mainsail or Fluidd.</p>
+      <p className="muted">
+        No printer is connected for {preset}. Enter the address used for Mainsail or Fluidd. Klipper
+        printers only.
+      </p>
       <div className="row">
         <input
           aria-label="Printer address"
           placeholder="printer.local"
           value={address}
           onChange={(event) => setAddress(event.target.value)}
-          onKeyDown={(event) => event.key === "Enter" && address && void connect()}
+          onKeyDown={(event) => event.key === "Enter" && address && void connect(address)}
         />
-        <button type="button" disabled={!address || trying} onClick={() => void connect()}>
+        <button type="button" disabled={!address || trying} onClick={() => void connect(address)}>
           {trying ? "Connecting..." : "Connect"}
         </button>
       </div>
+      {connections.map((each) => (
+        <div className="row" key={each.preset}>
+          <button type="button" disabled={trying} onClick={() => void connect(each.address)}>
+            Use the same printer as {each.preset}
+          </button>
+        </div>
+      ))}
       {problem && (
         <p className="problem" role="alert">
           {problem}

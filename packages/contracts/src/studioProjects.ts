@@ -17,6 +17,8 @@ export const StudioProjectBrief = Schema.Struct({
   generalTolerance: Schema.optionalKey(Schema.String),
   material: Schema.String,
   process: Schema.String,
+  /** The person's printer that makes it, by its name in Settings; unset is their default. */
+  printer: Schema.optionalKey(Schema.String),
   quantity: Schema.String,
   links: Schema.String,
   notes: Schema.String,

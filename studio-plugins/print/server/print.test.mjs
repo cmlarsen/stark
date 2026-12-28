@@ -265,6 +265,7 @@ after(() => {
   NodeFS.rmSync(dir, { recursive: true, force: true });
 });
 
+const address = () => `http://127.0.0.1:${web.address().port}`;
 const started = () => seen.filter((s) => s === "POST /printer/print/start").length;
 const prepare = async (changes = {}) => {
   await call("print_open", { part: model });
@@ -272,7 +273,13 @@ const prepare = async (changes = {}) => {
 };
 const go = async (more = {}) => {
   const j = await prepare();
-  return call("panel_start", { job: j.id, material: j.material, plateClear: true, ...more });
+  return call("panel_start", {
+    job: j.id,
+    material: j.material,
+    plateClear: true,
+    address: address(),
+    ...more,
+  });
 };
 
 test("only the page can start, stop or connect", async () => {
@@ -292,6 +299,7 @@ test("slices with the last used presets and keeps the slicer's warning", async (
   assert.equal(j.grams, 1.23);
   assert.equal(j.time, "4m 5s");
   assert.deepEqual(j.size, [30, 35, 1]);
+  assert.deepEqual(j.plate, [250, 210, 210]);
   assert.deepEqual(j.warnings, ["Low bed adhesion"]);
   assert.match(
     NodeFS.readFileSync(NodePath.join(dir, "args"), "utf8"),
@@ -302,7 +310,11 @@ test("slices with the last used presets and keeps the slicer's warning", async (
 });
 test("starts only when every check passes", async () => {
   await assert.rejects(go(), /Connect a printer/);
-  await call("panel_connect", { address: `127.0.0.1:${web.address().port}` });
+  await call("panel_connect", {
+    preset: "Mine",
+    address: `127.0.0.1:${web.address().port}`,
+  });
+  await assert.rejects(go({ address: "http://other.local" }), /printer has changed/);
   await assert.rejects(go({ plateClear: false }), /plate is empty/);
   await assert.rejects(go({ material: "PLA" }), /filament/);
   await assert.rejects(go({ job: "old" }), /has changed/);
@@ -322,7 +334,12 @@ test("starts only when every check passes", async () => {
   const j = await prepare();
   NodeFS.utimesSync(model, 2_000_000_000, 2_000_000_000);
   await assert.rejects(
-    call("panel_start", { job: j.id, material: j.material, plateClear: true }),
+    call("panel_start", {
+      job: j.id,
+      material: j.material,
+      plateClear: true,
+      address: address(),
+    }),
     /changed since/,
   );
   assert.equal(started(), 0);
@@ -413,6 +430,32 @@ test("OrcaSlicer: the person's presets, on a copy of their settings", async () =
   assert.equal((await call("print_prepare")).quality, "Strong");
   assert.equal((await call("print_prepare", { slicer: "prusaslicer" })).material, "PETG");
   await assert.rejects(call("print_prepare", { slicer: "other" }), /no slicer/);
+});
+
+test("a print goes only to the printer connected for its own preset", async () => {
+  const before = started();
+  await call("print_open", { part: model });
+  const j = await call("print_prepare", { slicer: "orcaslicer" });
+  assert.equal(j.printer, "Prusa MK3S 0.4 nozzle");
+  const page = await call("panel_state", { revision: -1 });
+  assert.equal(page.preset, j.printer);
+  assert.equal(page.printer, null);
+  assert.deepEqual(page.connections, [{ preset: "Mine", address: address() }]);
+  assert.equal((await call("panel_printer")).connected, false);
+  const ask = { job: j.id, material: j.material, plateClear: true, address: address() };
+  await assert.rejects(call("panel_start", ask), /Connect a printer/);
+  await assert.rejects(
+    call("panel_control", { action: "cancel", address: address() }),
+    /Connect a printer/,
+  );
+  assert.equal(started(), before);
+  // One printer can have several presets, and removing one leaves the other.
+  await call("panel_connect", { preset: j.printer, address: address() });
+  assert.equal((await call("panel_printer")).connected, true);
+  await call("panel_connect", { preset: j.printer });
+  assert.equal((await call("panel_printer")).connected, false);
+  await call("print_prepare", { slicer: "prusaslicer" });
+  assert.equal((await call("panel_printer")).address, address());
 });
 
 test("the agent sets a part up once, and its choice is used until the shape changes", async () => {

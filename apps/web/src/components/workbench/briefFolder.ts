@@ -25,6 +25,7 @@ export type SetupKey =
   | "units"
   | "material"
   | "process"
+  | "printer"
   | "quantity"
   | "standard"
   | "generalTolerance";
@@ -34,6 +35,7 @@ const SETUP_WORDS: Record<SetupKey, string> = {
   units: "units",
   material: "material",
   process: "process",
+  printer: "printer",
   quantity: "quantity",
   standard: "drafting standard",
   generalTolerance: "general tolerance",

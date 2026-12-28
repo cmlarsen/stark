@@ -1,4 +1,7 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+
+import { TrimmedNonEmptyString, TrimmedString } from "./baseSchemas.ts";
 
 /**
  * Studio: whose rules a project's drawings are read by (Settings, Engineering). ISO is ISO GPS with
@@ -21,6 +24,23 @@ export function usualGeneralTolerance(standard: DraftingStandard, units: Project
   return units === "in" ? "±.005" : "±0.1";
 }
 
-/** The person's own 3D printer: by filament (FDM) or resin. */
+/** What a 3D printer prints with: filament (FDM) or resin. */
 export const PrinterKind = Schema.Literals(["fdm", "resin"]);
 export type PrinterKind = typeof PrinterKind.Type;
+
+const printerText = TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed("")));
+
+/** One of the person's own 3D printers, known by its name; an empty field is one they have not said. */
+export const StudioPrinter = Schema.Struct({
+  name: TrimmedNonEmptyString,
+  kind: PrinterKind.pipe(Schema.withDecodingDefault(Effect.succeed("fdm" as const))),
+  /** Width, depth and height in mm: "250 x 210 x 210". */
+  buildSize: printerText,
+  /** In mm. */
+  nozzle: printerText,
+  materials: printerText,
+  /** Gap per side in mm between parts that slide together. */
+  clearance: printerText,
+  limits: printerText,
+});
+export type StudioPrinter = typeof StudioPrinter.Type;

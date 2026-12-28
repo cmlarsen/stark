@@ -188,5 +188,11 @@ export function createStudioProjectsEnvironmentAtoms<R, E>(
       tag: WS_METHODS.studioGitHubSignInCheck,
       scheduler: createAtomCommandScheduler(),
     }),
+    /** Files a problem report as an issue on Stark's tracker. */
+    problemReportFile: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-problem-report:file",
+      tag: WS_METHODS.studioProblemReportFile,
+      scheduler: createAtomCommandScheduler(),
+    }),
   };
 }

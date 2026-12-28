@@ -1,7 +1,7 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "npx t3 triage";
-// Studio's own pages (the same issue link as Settings' Report a problem, `reportProblem.ts`),
+// Studio's own pages (the tracker Report a problem files on, `StudioProblemReports.ts`),
 // written out here because the app's modules may not load.
 const DOWNLOAD_URL = "https://github.com/cmlarsen/stark/releases";
 const ISSUE_URL = "https://github.com/cmlarsen/stark/issues/new";

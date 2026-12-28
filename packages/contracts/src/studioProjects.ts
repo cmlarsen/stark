@@ -215,6 +215,32 @@ export class StudioGitHubSignInError extends Schema.TaggedError<StudioGitHubSign
   { message: Schema.String },
 ) {}
 
+/** A problem report, filed as an issue on Stark's public tracker. */
+export const StudioProblemReportInput = Schema.Struct({
+  title: TrimmedNonEmptyString,
+  /** Markdown: what the person wrote and the app's state. */
+  body: Schema.String,
+  /** Adds the `tackle` label. */
+  tackle: Schema.Boolean,
+  /** Images, models or any other file; `data` is base64. */
+  files: Schema.Array(Schema.Struct({ name: Schema.String, data: Schema.String })),
+});
+export type StudioProblemReportInput = typeof StudioProblemReportInput.Type;
+
+export const StudioProblemReportResult = Schema.Struct({
+  number: Schema.Number,
+  url: TrimmedNonEmptyString,
+  /** False when the account may file issues but not add files to the repository. */
+  filesAttached: Schema.Boolean,
+});
+export type StudioProblemReportResult = typeof StudioProblemReportResult.Type;
+
+/** A report was not filed. The message is shown to the person as it is. */
+export class StudioProblemReportError extends Schema.TaggedError<StudioProblemReportError>()(
+  "StudioProblemReportError",
+  { failure: Schema.Literals(["sign-in", "no-access", "github"]), message: Schema.String },
+) {}
+
 /** A send or a receive stopped. The message is shown to the person as it is. */
 export class StudioSyncError extends Schema.TaggedError<StudioSyncError>()("StudioSyncError", {
   /**

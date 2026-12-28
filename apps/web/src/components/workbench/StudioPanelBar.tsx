@@ -14,6 +14,7 @@ import { setSimpleView, simpleViewToggle, useSimpleView } from "./simpleView";
 import { HistoryButtons } from "./HistoryButtons";
 import { MarkUpButton } from "./MarkUpButton";
 import { PrintButton } from "./PrintButton";
+import { ReportProblemButton } from "./ReportProblemButton";
 import { useSimpleLevel } from "./studioInterface";
 import { StudioNew } from "./StudioNew";
 import { StudioTour } from "./StudioTour";
@@ -183,6 +184,7 @@ export function StudioPanelBar(props: {
         }
       />
       {simpleLevel ? null : <FindButton />}
+      <ReportProblemButton />
       {folder === null ? null : (
         <HistoryButtons
           threadRef={threadRef}

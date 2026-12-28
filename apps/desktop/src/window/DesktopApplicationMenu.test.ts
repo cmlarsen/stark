@@ -17,7 +17,6 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
-import * as StudioMenu from "../studio/studioMenu.ts";
 import * as DesktopApplicationMenu from "./DesktopApplicationMenu.ts";
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
@@ -64,7 +63,6 @@ const layerElectronApp = Layer.succeed(ElectronApp.ElectronApp, {
 interface MenuServices {
   readonly checkResult?: DesktopUpdateCheckResult;
   readonly shownMessageBox?: Deferred.Deferred<Electron.MessageBoxOptions>;
-  readonly opened?: Deferred.Deferred<string>;
 }
 
 const layerElectronDialog = ({ shownMessageBox }: MenuServices) =>
@@ -129,15 +127,11 @@ const layerElectronMenu = (
     showContextMenu: () => Effect.succeedNone,
   } satisfies ElectronMenu.ElectronMenu["Service"]);
 
-const layerElectronShell = (opened?: Deferred.Deferred<string>) =>
-  Layer.succeed(ElectronShell.ElectronShell, {
-    openExternal: (rawUrl) =>
-      (opened === undefined ? Effect.void : Deferred.succeed(opened, String(rawUrl))).pipe(
-        Effect.as(true),
-      ),
-    openSystemSettings: () => Effect.succeed(false),
-    copyText: () => Effect.void,
-  });
+const layerElectronShell = Layer.succeed(ElectronShell.ElectronShell, {
+  openExternal: () => Effect.succeed(true),
+  openSystemSettings: () => Effect.succeed(false),
+  copyText: () => Effect.void,
+});
 
 const configureMenu = (
   selectedAction: Deferred.Deferred<string>,
@@ -155,7 +149,7 @@ const configureMenu = (
         Layer.provideMerge(layerDesktopWindow(selectedAction)),
         Layer.provideMerge(layerDesktopUpdates(services)),
         Layer.provideMerge(layerElectronDialog(services)),
-        Layer.provideMerge(layerElectronShell(services.opened)),
+        Layer.provideMerge(layerElectronShell),
         Layer.provideMerge(layerElectronApp),
         Layer.provideMerge(
           DesktopEnvironment.layer({ ...environmentInput, ...environment }).pipe(
@@ -215,26 +209,25 @@ const checkForUpdatesFromMacMenu = (state: Partial<DesktopUpdateState>) =>
   });
 
 describe("DesktopApplicationMenu", () => {
-  it.effect("opens Stark's issues from the Help menu", () =>
+  it.effect("asks the app for its problem report from the Help menu", () =>
     Effect.gen(function* () {
       const selectedAction = yield* Deferred.make<string>();
       const applicationMenuTemplate =
         yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
-      const opened = yield* Deferred.make<string>();
 
-      yield* configureMenu(selectedAction, applicationMenuTemplate, {}, { opened });
+      yield* configureMenu(selectedAction, applicationMenuTemplate);
 
       const template = yield* Deferred.await(applicationMenuTemplate);
       const helpMenu = template.find((item) => item.role === "help");
       if (!Array.isArray(helpMenu?.submenu)) {
         throw new Error("Expected a Help menu with a submenu.");
       }
-      const feedback = helpMenu.submenu.find((item) => item.label === "Report a problem");
+      const feedback = helpMenu.submenu.find((item) => item.label === "Report a Problem…");
       if (typeof feedback?.click !== "function") {
-        throw new Error("Expected Report a problem to have a click handler.");
+        throw new Error("Expected Report a Problem… to have a click handler.");
       }
       feedback.click({} as Electron.MenuItem, {} as Electron.BrowserWindow, {} as KeyboardEvent);
-      assert.equal(yield* Deferred.await(opened), StudioMenu.FEEDBACK_URL);
+      assert.equal(yield* Deferred.await(selectedAction), "report-problem");
     }),
   );
 

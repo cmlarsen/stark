@@ -90,10 +90,10 @@ export function githubDescription(input: {
   /** Whether the online copy holds everything here; null until that is read. */
   readonly synced: boolean | null;
 }): string {
-  const versions = "Each backup is a version you can go back to.";
+  const versions = "Each backup is saved as a version.";
   if (input.repository === null) {
     const owner = input.account === null ? "" : `, ${input.account}`;
-    return `A private copy on your GitHub account${owner}. ${versions}`;
+    return `A private backup in your GitHub account${owner}. ${versions}`;
   }
   const state = input.synced === null ? "" : input.synced ? "Synced. " : "Not synced. ";
   return `Into ${input.repository}, private. ${state}${versions}`;
@@ -118,16 +118,16 @@ export function githubChoice(input: {
   if (!input.signedIn || input.account === null) {
     return {
       available: false,
-      note: "Not signed in to GitHub on this computer yet.",
+      note: "Not signed in to GitHub.",
       signIn: true,
     };
   }
   const not = (note: string | null) => ({ available: false, note, signIn: false });
-  if (input.folders !== 1) return not("GitHub backup is for a project of one folder.");
+  if (input.folders !== 1) return not("GitHub backup requires a project with one folder.");
   if (input.folder === null) return not(null);
-  if (!input.folder.isRepo) return not("This folder has no version history to send yet.");
+  if (!input.folder.isRepo) return not("This folder has no versions to back up.");
   if (input.folder.hasRemote && input.backedUpTo === null) {
-    return not("This folder already has a repository of its own, so Stark leaves it alone.");
+    return not("This folder already has a GitHub repository.");
   }
   return { available: true, note: null, signIn: false };
 }

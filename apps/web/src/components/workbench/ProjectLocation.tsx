@@ -57,10 +57,10 @@ export function ProjectLocationInput(props: {
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label="Choose a folder"
-          title="Choose a folder"
+          aria-label="Choose folder…"
+          title="Choose folder…"
           onClick={() =>
-            void pickFolder("Save new projects in", "Choose").then((picked) => {
+            void pickFolder("Location for new projects", "Choose").then((picked) => {
               if (picked !== null) props.onChange(picked);
             })
           }

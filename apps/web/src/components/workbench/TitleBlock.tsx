@@ -198,7 +198,7 @@ function ThreadTitleBlock(
           </TitleCell>
         ) : model ? (
           <TitleCell label="Checks" className="hidden shrink-0 @md/title-block:flex" tone="faint">
-            Not checked yet
+            Not checked
           </TitleCell>
         ) : null}
         {checked}

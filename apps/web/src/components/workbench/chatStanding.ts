@@ -10,7 +10,7 @@ import { historyOutcome } from "./projectHistory";
  */
 export function chatStanding(chat: EnvironmentThreadShell) {
   const outcome = historyOutcome(chat);
-  if (outcome === "needs-you") return { text: "Needs you", tone: "text-info-foreground" };
+  if (outcome === "needs-you") return { text: "Waiting for reply", tone: "text-info-foreground" };
   if (outcome === "working") return { text: "Working", tone: "text-foreground" };
   if (outcome === "failed") return { text: "Failed", tone: "text-destructive" };
   if (outcome === "limited") return { text: "Usage limit", tone: "text-warning-foreground" };

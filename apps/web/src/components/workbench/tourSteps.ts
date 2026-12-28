@@ -25,48 +25,48 @@ export const tourSteps = (platform: string): ReadonlyArray<TourStep> => [
   {
     target: '[data-tour="project"]',
     sidebar: true,
-    title: "This is your project",
-    body: `Everything you make lives inside it. Every project is listed here, with its chats under it: click one to fold it, or its … to rename it, back it up or show it in ${getLocalFileManagerName(platform)}.`,
+    title: "Projects",
+    body: `Lists each project and its chats. Use the … menu to rename a project, back it up or show it in ${getLocalFileManagerName(platform)}.`,
   },
   {
     target: "[data-pinned-project-tab]",
-    title: "The Overview",
-    body: "Every file in the project in one place, like a Google Drive folder: its CAD, electronics, analysis and documents.",
+    title: "Overview",
+    body: "Shows all files in the project: CAD, electronics, analysis and documents.",
   },
   {
     target: "[data-right-panel-tab-list]",
-    title: "Your tabs",
-    body: `What you opened lately, like browser tabs. Ctrl+Tab goes round them, and ${formatShortcutLabel(
+    title: "Tabs",
+    body: `Shows open files. Press Ctrl+Tab for the next tab, or ${formatShortcutLabel(
       { key: "1", modKey: true, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false },
       platform,
-    )} to 9 jumps to one.`,
+    )} to 9 for a numbered tab.`,
   },
   {
     target: "[data-studio-new-tab]",
     title: "New",
-    body: "The + after your tabs starts a part, a board or a document, as a browser's opens a new tab.",
+    body: "The + button creates a part, board or document.",
   },
   {
     // The model view in front, whichever tab holds it (`KeptSurface`).
     target: "[data-studio-surface]:not([hidden])",
-    title: "Pick, then say what to change",
-    body: "Click faces, edges or parts on the model, then write what to change in Describe a change at its foot. It goes to the chat with your picks.",
+    title: "Change the model",
+    body: "Click faces, edges or parts on the model, then enter the change in the box below it. The change and the selection are sent to the chat.",
   },
   {
     target: "[data-studio-cad-tools]",
-    title: "Edit it by hand",
-    body: "This button shows or hides the ribbon and the FeatureManager, as in SolidWorks. A change you make there is written into the part's script.",
+    title: "CAD tools",
+    body: "Shows or hides the ribbon and the FeatureManager. Changes are saved in the part's script.",
   },
   {
     target: "[data-pinned-project-tab]",
-    title: "How checks report",
-    body: "A check says passed, warning or failed, with its numbers, on the Overview and under the part. A check that has not run says so and offers to run it.",
+    title: "Checks",
+    body: "Results are passed, warning or failed, and are shown in the Overview and under the part. Checks that were not run are marked.",
   },
   {
     // The Toolbox's button, the one way in, there whether the Toolbox is open or not.
     target: "[data-right-panel-toggle]",
-    title: "What to do with a part",
-    body: "The Toolbox button, top right, has the part's jobs: Analysis, Manufacturing and Documents. A press on one starts it in the chat.",
+    title: "Toolbox",
+    body: "Contains tools for Analysis, Manufacturing and Documents. Click a tool to start it in the chat.",
   },
 ];
 

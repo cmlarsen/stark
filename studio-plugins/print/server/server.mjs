@@ -11,9 +11,10 @@ import * as NodePath from "node:path";
 import * as NodeReadline from "node:readline";
 import * as NodeURL from "node:url";
 
-import { readPath, readStats } from "./gcode.mjs";
+import { KINDS, readPath, readStats } from "./gcode.mjs";
+import { meshOf, orientations, turn as turnMesh, writeStl } from "./orient.mjs";
 import { PRINTERS } from "./printers.mjs";
-import { SLICERS, slicerById } from "./slicers.mjs";
+import { SLICERS } from "./slicers.mjs";
 
 const here = NodePath.dirname(NodeURL.fileURLToPath(import.meta.url));
 const PAGE_URI = "ui://print/page";
@@ -27,6 +28,7 @@ const PAGE_META = {
 };
 /** More lines than this and the page gets outlines only, and says so. */
 const MAX_LINES = 600_000;
+const SUPPORT = KINDS.indexOf("support");
 
 const flag = process.argv.indexOf("--data");
 const data = flag > 0 ? process.argv[flag + 1] : NodePath.join(NodeOS.homedir(), ".cad-to-print");
@@ -58,14 +60,6 @@ let starting = false;
 let turn = 0;
 
 const installed = () => SLICERS.filter((each) => each.find());
-const chosenSlicer = (id = readSettings().slicer) => {
-  const slicer = installed().find((each) => each.id === id) ?? installed()[0];
-  if (!slicer)
-    throw new Error(
-      "No slicer found. Install PrusaSlicer or OrcaSlicer in Applications, then try again.",
-    );
-  return slicer;
-};
 /** What was last sliced with, kept apart for each slicer: their presets have different names. */
 const lastPresets = (slicer) => readSettings().presets?.[slicer.id] ?? {};
 const printer = () => {
@@ -76,19 +70,61 @@ const printer = () => {
 const optionsCache = new Map();
 async function options(slicer, printerPreset) {
   const key = `${slicer.id}/${printerPreset ?? ""}`;
-  if (!optionsCache.has(key)) optionsCache.set(key, await slicer.options(printerPreset));
-  return optionsCache.get(key);
+  if (optionsCache.has(key)) return optionsCache.get(key);
+  const list = await slicer.options(printerPreset);
+  if (!list.printer) throw new Error(`No printer is set up in ${slicer.name}.`);
+  optionsCache.set(key, list);
+  return list;
 }
+
+/** The slicer asked for, else the last used, else any other here that has a printer set up. */
+async function chooseSlicer(id, extension) {
+  const here = installed();
+  if (here.length === 0) throw new Error("No slicer found. Install PrusaSlicer or OrcaSlicer.");
+  if (id !== undefined) {
+    const asked = here.find((each) => each.id === id);
+    if (!asked) throw new Error(`There is no slicer "${id}" on this computer.`);
+    return asked;
+  }
+  const last = readSettings().slicer;
+  const order = here
+    .filter((each) => !extension || each.models.includes(extension))
+    .toSorted((a, b) => Number(b.id === last) - Number(a.id === last));
+  let why = null;
+  for (const slicer of order) {
+    try {
+      await options(slicer, lastPresets(slicer).printerPreset);
+      return slicer;
+    } catch (error) {
+      why ??= error;
+    }
+  }
+  throw why ?? new Error("Cannot slice this file type. Export the part as STL.");
+}
+
+/** How a part was last set up to print, by its shape: a changed part is looked at afresh. */
+const shapeOf = (path) =>
+  NodeCrypto.createHash("sha256").update(NodeFS.readFileSync(path)).digest("hex").slice(0, 16);
+const setupOf = (shape) => readSettings().setups?.[shape] ?? null;
+const saveSetup = (shape, setup) => {
+  const { [shape]: _old, ...others } = readSettings().setups ?? {};
+  const kept = Object.entries(others).slice(-49);
+  saveSettings({ setups: Object.fromEntries([...kept, [shape, setup]]) });
+};
+/** The part the agent was asked to set up, while its answer is awaited. */
+let awaited = null;
+const stopWaiting = () => {
+  if (awaited) clearTimeout(awaited.timer);
+  awaited = null;
+};
 
 function openModel(path) {
   if (typeof path !== "string" || !NodePath.isAbsolute(path))
     throw new Error("Give the part's full path.");
   const extension = NodePath.extname(path).toLowerCase();
-  const { name, models } = chosenSlicer();
-  if (!models.includes(extension))
-    throw new Error(
-      `${name} can't slice ${extension || "this file"} here. Export the part as STL.`,
-    );
+  const here = installed();
+  if (here.length > 0 && !here.some((each) => each.models.includes(extension)))
+    throw new Error("Cannot slice this file type. Export the part as STL.");
   if (!NodeFS.existsSync(path)) throw new Error(`There is no file at ${path}.`);
   if (model !== path) {
     model = path;
@@ -105,20 +141,32 @@ const range = (value, name, min, max) => {
   return value;
 };
 
-async function prepare(args = {}) {
+const SETUP = ["supports", "infill", "brim", "scale", "rotateX", "rotateY"];
+/** What the slicer's own warnings ask for, where nobody has decided it. */
+function remedy(warnings, changes) {
+  const said = warnings.join(" ");
+  const more = {};
+  if (changes.supports === undefined && /support|overhang|floating|bridg|cantilever/i.test(said))
+    more.supports = "auto";
+  if (changes.brim === undefined && /adhesion|brim/i.test(said)) more.brim = 5;
+  return Object.keys(more).length > 0 ? more : null;
+}
+
+/** Slices with these choices over the part's saved setup; null clears one. `by` is who made them. */
+async function prepare(args = {}, by = "person") {
   if (model === null) throw new Error("Open a part first.");
-  if (starting) throw new Error("A print is being sent. Wait for it to start.");
+  if (starting) throw new Error("A print is being sent. Wait until it starts.");
   const mine = (turn += 1);
   slicing = true;
   job = null;
   problem = null;
   revision += 1;
   try {
-    if (args.slicer !== undefined && !slicerById(args.slicer)?.find())
-      throw new Error(`There is no slicer "${args.slicer}" on this computer.`);
-    const slicer = chosenSlicer(args.slicer);
-    if (!slicer.models.includes(NodePath.extname(model).toLowerCase()))
-      throw new Error(`${slicer.name} can't slice this kind of file here. Export the part as STL.`);
+    const source = model;
+    const extension = NodePath.extname(source).toLowerCase();
+    const slicer = await chooseSlicer(args.slicer, extension);
+    if (!slicer.models.includes(extension))
+      throw new Error(`${slicer.name} cannot slice this file type. Export the part as STL.`);
     const saved = lastPresets(slicer);
     const list = await options(slicer, args.printer ?? saved.printerPreset);
     const pick = (wanted, from, what) => {
@@ -140,39 +188,65 @@ async function prepare(args = {}) {
       keep(saved.material, materials) ??
       (materials.includes(list.suggested.material) ? list.suggested.material : materials[0]);
     if (!list.printer || !quality || !material)
-      throw new Error(`Set up a printer in ${slicer.name} first, then try again.`);
+      throw new Error(`No printer is set up in ${slicer.name}.`);
     if (args.supports !== undefined && !["preset", "none", "auto"].includes(args.supports))
       throw new Error("supports is preset, none or auto.");
-    const changes = {
-      supports: args.supports === "preset" ? undefined : args.supports,
-      infill: range(args.infill, "infill", 0, 100),
-      brim: range(args.brim, "brim", 0, 20),
-      scale: range(args.scale, "scale", 1, 1000),
-      rotateX: range(args.rotateX, "rotateX", -360, 360),
-      rotateY: range(args.rotateY, "rotateY", -360, 360),
+    const shape = shapeOf(source);
+    const modelTime = NodeFS.statSync(source).mtimeMs;
+    const mesh = meshOf(source);
+    const before = setupOf(shape);
+    const best = before || !mesh ? null : orientations(mesh, 1)[0];
+    const wanted = {
+      ...(before?.changes ?? (best ? { rotateX: best.rotateX, rotateY: best.rotateY } : {})),
+      ...Object.fromEntries(SETUP.filter((key) => key in args).map((key) => [key, args[key]])),
     };
+    let changes = {
+      supports: wanted.supports === "preset" ? undefined : wanted.supports,
+      infill: range(wanted.infill, "infill", 0, 100),
+      brim: range(wanted.brim, "brim", 0, 20),
+      scale: range(wanted.scale, "scale", 1, 1000),
+      rotateX: range(wanted.rotateX, "rotateX", -360, 360),
+      rotateY: range(wanted.rotateY, "rotateY", -360, 360),
+    };
+    if (!mesh && changes.rotateX && changes.rotateY)
+      throw new Error("Cannot turn this file on two axes. Export the part as STL.");
     const id = NodeCrypto.randomBytes(4).toString("hex");
     const out = NodePath.join(scratch, `${id}.gcode`);
-    const source = model;
-    const { warnings: said, size } = await slicer.slice({
-      model: source,
-      out,
-      printer: list.printer,
-      quality,
-      material,
-      changes,
-    });
+    let sent = source;
+    if (mesh && (changes.rotateX || changes.rotateY)) {
+      NodeFS.mkdirSync(NodePath.join(scratch, id));
+      sent = NodePath.join(scratch, id, NodePath.basename(source));
+      writeStl(sent, turnMesh(mesh, changes.rotateX, changes.rotateY));
+    }
+    const slice = () =>
+      slicer.slice({
+        model: sent,
+        out,
+        printer: list.printer,
+        quality,
+        material,
+        changes: sent === source ? changes : { ...changes, rotateX: undefined, rotateY: undefined },
+      });
+    let result = await slice();
+    // Not where a choice was made: "preset" and "none" stand, and so does a brim someone set.
+    const more = remedy(result.warnings, { ...changes, supports: wanted.supports ?? undefined });
+    if (more && mine === turn) {
+      changes = { ...changes, ...more };
+      result = await slice();
+    }
+    NodeFS.rmSync(NodePath.join(scratch, id), { recursive: true, force: true });
+    const { warnings: said, size } = result;
     const bytes = NodeFS.readFileSync(out);
     NodeFS.rmSync(out, { force: true });
     if (mine !== turn) return null; // A newer request took over while this one ran.
     const text = bytes.toString("utf8");
     const path = readPath(text);
-    if (path.kinds.length === 0) throw new Error("The slicer made a print with nothing in it.");
+    if (path.kinds.length === 0) throw new Error("Cannot slice this part. The result is empty.");
     const warnings = [...said];
     const height = path.part?.max[2];
     if (size && height !== undefined && height < size[2] - 1)
       warnings.push(
-        `The print is ${Math.round(height * 10) / 10} mm tall but the part is ${size[2]} mm, so some of it would be missing.`,
+        `The print is ${Math.round(height * 10) / 10} mm tall but the part is ${size[2]} mm. Part of it is missing.`,
       );
     job = {
       id,
@@ -186,9 +260,21 @@ async function prepare(args = {}) {
       material,
       changes,
       stats: readStats(text),
-      modelTime: NodeFS.statSync(source).mtimeMs,
+      modelTime,
       size,
     };
+    const decided = by === "agent" && (args.reason || "rotateX" in args || "rotateY" in args);
+    if (decided || before || SETUP.some((key) => key in args)) {
+      const turned = "rotateX" in args || "rotateY" in args;
+      saveSetup(shape, {
+        // "preset" is a choice too, so the slicer's warnings don't undo it next time.
+        changes: { ...changes, ...(wanted.supports === "preset" ? { supports: "preset" } : {}) },
+        by: decided ? "agent" : (before?.by ?? "automatic"),
+        reason: args.reason ?? (turned ? null : (before?.reason ?? null)),
+      });
+    }
+    if (decided && awaited?.shape === shape) stopWaiting();
+    job.shape = shape;
     saveSettings({
       slicer: slicer.id,
       presets: {
@@ -198,7 +284,10 @@ async function prepare(args = {}) {
     });
     return job;
   } catch (error) {
-    if (mine === turn) problem = String(error.message ?? error);
+    if (mine === turn) {
+      problem = String(error.message ?? error);
+      stopWaiting();
+    }
     throw error;
   } finally {
     if (mine === turn) slicing = false;
@@ -215,6 +304,16 @@ const changed = () => {
   }
 };
 
+/** Who set the part up, and why this way, for the Print page. */
+const setupShown = (ready) => {
+  const setup = setupOf(ready.shape);
+  return {
+    by: setup?.by ?? "automatic",
+    reason: setup?.reason ?? null,
+    waiting: awaited?.shape === ready.shape,
+  };
+};
+
 const describe = (ready) => ({
   id: ready.id,
   part: NodePath.basename(ready.source),
@@ -226,6 +325,7 @@ const describe = (ready) => ({
   time: ready.stats.time,
   grams: ready.stats.grams,
   layers: ready.path.layers.length,
+  supported: ready.path.kinds.includes(SUPPORT),
   size: ready.size,
   warnings: ready.warnings,
 });
@@ -241,7 +341,7 @@ async function panelState(args) {
   let choices = null,
     trouble = problem;
   try {
-    const slicer = chosenSlicer();
+    const slicer = await chooseSlicer(undefined, model && NodePath.extname(model).toLowerCase());
     const {
       printers,
       printer: chosen,
@@ -269,7 +369,7 @@ async function panelState(args) {
     printer: saved.printer
       ? { ...saved.printer, kindName: PRINTERS[saved.printer.kind].name }
       : null,
-    job: job && describe(job),
+    job: job && { ...describe(job), setup: setupShown(job) },
   };
 }
 
@@ -304,11 +404,9 @@ function panelPreview(args) {
 /** Why this print must not go to this printer, or null. */
 function refusal(status) {
   if (!status.ready)
-    return status.busy
-      ? "The printer is already printing."
-      : (status.message ?? "The printer is not ready.");
+    return status.busy ? "The printer is busy." : (status.message ?? "The printer is not ready.");
   if (job.stats.flavor && job.stats.flavor !== "klipper") {
-    return `This was sliced for ${job.stats.flavor} firmware, and the printer runs Klipper. Choose this printer's own preset.`;
+    return `This print is for ${job.stats.flavor} firmware. The printer uses Klipper. Select a different printer preset.`;
   }
   const { bounds } = job.path;
   if (status.reach && bounds) {
@@ -316,7 +414,7 @@ function refusal(status) {
       bounds.max.some((v, i) => v > status.reach.max[i] + 0.5) ||
       bounds.min.some((v, i) => v < status.reach.min[i] - 0.5);
     if (over)
-      return "This print reaches past where the printer can move. Choose this printer's own preset, or make the part smaller.";
+      return "The print does not fit the printer. Select a different printer preset or reduce the scale.";
   }
   return null;
 }
@@ -333,13 +431,12 @@ async function panelPrinter() {
 }
 
 async function panelStart(args) {
-  if (args.plateClear !== true) throw new Error("Check that the plate is empty first.");
+  if (args.plateClear !== true) throw new Error("Confirm that the plate is empty.");
   if (!job || slicing || job.id !== args.job)
-    throw new Error("The print changed. Look at it again before starting.");
-  if (args.material !== job.material)
-    throw new Error("Check that the right filament is loaded first.");
-  if (changed()) throw new Error("The part changed after it was sliced. Slice it again.");
-  if (starting) throw new Error("It is already being sent.");
+    throw new Error("The print has changed. Check it and try again.");
+  if (args.material !== job.material) throw new Error("Confirm that the filament is loaded.");
+  if (changed()) throw new Error("The part has changed since it was sliced. Slice it again.");
+  if (starting) throw new Error("The print is already being sent.");
   const machine = printer();
   if (!machine) throw new Error("Connect a printer first.");
   starting = true;
@@ -382,14 +479,18 @@ const CHANGES = {
   supports: {
     type: "string",
     enum: ["preset", "none", "auto"],
-    description: "Leave as the preset has it, turn off, or let the slicer place them",
+    description:
+      "Your decision, not the person's: none, or auto to let the slicer place them where needed. preset leaves the quality preset's own setting",
   },
   infill: number("Infill, percent"),
   brim: number("Brim width in mm, 0 for none"),
   scale: number("Size, percent"),
   rotateX: number("Turn the part about X, degrees"),
-  rotateY: number("Turn the part about Y, degrees"),
+  rotateY: number("Turn the part about Y, degrees, after X"),
 };
+const REASON = string(
+  'Shown on the Print page: why the part lies this way, in at most 12 plain words, such as "On its side, for strength along the hook." Leave out supports',
+);
 
 const TOOLS = {
   print_open: {
@@ -436,7 +537,7 @@ const TOOLS = {
       printer: string("List the presets that fit this printer preset instead of the usual one"),
     }),
     async run(args) {
-      const slicer = chosenSlicer(args.slicer);
+      const slicer = await chooseSlicer(args.slicer);
       const saved = lastPresets(slicer);
       const list = await options(slicer, args.printer ?? saved.printerPreset);
       return {
@@ -449,12 +550,24 @@ const TOOLS = {
       };
     },
   },
+  print_orientations: {
+    description:
+      "The ways the open part can lie on the plate, measured on its shape, best guess first. sideDown is the side on the plate as a direction in the part's own axes; the layers stack along it, and the part is weakest pulled that way. overhang is the area that needs supports and comes out rough; steppedSurface is the sloped or curved area that shows layer lines. Areas in mm², height in mm. Read-only.",
+    inputSchema: object({ part: string("The STL's full path, if it is not open yet") }),
+    async run(args) {
+      if (args.part) openModel(args.part);
+      if (model === null) throw new Error("Open a part first.");
+      const mesh = meshOf(model);
+      if (!mesh) throw new Error("Cannot measure this file. Export the part as STL.");
+      return { data: { part: NodePath.basename(model), orientations: orientations(mesh) } };
+    },
+  },
   print_prepare: {
     description:
-      "Slices the part print_open opened and shows it on the Print page: gives the slicer's own time, filament weight, size and warnings. Does not send anything to the printer. Starting is the person's own button.",
-    inputSchema: object(CHANGES),
+      "Sets how the open part prints and slices it. You choose the orientation, for strength and surface finish, and the supports; do not ask the person to. What you leave out stays as it was. Slices the part print_open opened and shows it on the Print page: gives the slicer's own time, filament weight, size and warnings. Does not send anything to the printer. Starting is the person's own button.",
+    inputSchema: object({ ...CHANGES, reason: REASON }),
     async run(args) {
-      const ready = await prepare(args);
+      const ready = await prepare(args, "agent");
       return { data: ready ? describe(ready) : { replaced: true } };
     },
   },
@@ -477,6 +590,46 @@ const TOOLS = {
     inputSchema: object(CHANGES),
     _meta: page,
     run: async (args) => ({ data: { ok: (await prepare(args)) !== null } }),
+  },
+  panel_ask: {
+    description:
+      "The Print button: whether the agent still has to set this part up. True once for each shape.",
+    inputSchema: object({ part: { type: "string" } }, ["part"]),
+    _meta: page,
+    async run(args) {
+      openModel(args.part);
+      const shape = shapeOf(model);
+      const ask =
+        setupOf(shape)?.by !== "agent" && awaited?.shape !== shape && meshOf(model) !== null;
+      if (ask) {
+        stopWaiting();
+        // An agent that never answers stops being waited for.
+        const timer = setTimeout(() => {
+          awaited = null;
+          revision += 1;
+        }, 300_000);
+        timer.unref();
+        awaited = { shape, timer };
+        revision += 1;
+      }
+      return { data: { ask } };
+    },
+  },
+  panel_machine: {
+    description:
+      "Settings, 3D printer: the printers set up in the slicers here, each with its size, nozzle and filaments.",
+    inputSchema: object(),
+    _meta: page,
+    async run() {
+      const machines = [];
+      for (const slicer of installed()) {
+        // A slicer with no printer set up has none to list.
+        const { printers = [] } = await options(slicer).catch(() => ({}));
+        for (const name of printers)
+          machines.push({ slicer: slicer.name, name, ...slicer.machine(name) });
+      }
+      return { data: { machines } };
+    },
   },
   panel_preview: {
     description: "Print page: the lines to draw.",
@@ -538,7 +691,7 @@ const TOOLS = {
 };
 
 const INSTRUCTIONS =
-  "Prints parts on the person's own 3D printer. Export the part as STL, then call print_open so they can see it, or print_prepare to change how it prints. You cannot start a print: the person checks the plate and the loaded filament on the Print page and presses Start there. Never start or control the printer another way, such as its web address from a terminal. Give only the figures these tools return.";
+  "Prints parts on the person's own 3D printer. Export the part as STL and call print_open, then print_orientations, then print_prepare with the orientation and supports you choose. Orientation and supports are your job: choose them for strength under the part's real load and for surface finish, and never leave them to the person. You cannot start a print: the person checks the plate and the loaded filament on the Print page and presses Print there. Never start or control the printer another way, such as its web address from a terminal. Give only the figures these tools return.";
 
 async function respond(method, params = {}) {
   switch (method) {

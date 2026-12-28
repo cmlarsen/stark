@@ -151,7 +151,7 @@ function TemplatePreview(props: {
         )}
         {template.outline === undefined ? null : (
           <div className="flex flex-col gap-1.5">
-            <h3 className={MODULE_HEADING}>What it covers</h3>
+            <h3 className={MODULE_HEADING}>Contents</h3>
             <ol className="flex list-decimal flex-col gap-0.5 ps-4 text-xs text-foreground marker:text-muted-foreground">
               {template.outline.map((section) => (
                 <li key={section}>{section}</li>
@@ -183,7 +183,7 @@ function BrowseLibrary(props: { readonly onBrowse: () => void }) {
         render={<Link {...libraryHref({ group: "Design", from: here })} />}
         onClick={props.onBrowse}
       >
-        Browse the Toolbox
+        Browse Toolbox
       </Button>
     </div>
   );
@@ -344,8 +344,7 @@ export function NewDialog(props: {
             {starts.length === 0
               ? ""
               : `Start ${startLine}${props.newProject ? " in a new project" : ""}. `}
-            {isPart ? "Create opens it with the CAD tools." : "Create hands it to the agent."} To
-            work on a part you already have, use the Toolbox.
+            {isPart ? "The part opens with the CAD tools." : "The agent creates the file."}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -426,7 +425,7 @@ export function NewDialog(props: {
               </div>
               {discipline === "Documents" && (props.onAddTemplate || props.onShowTemplates) ? (
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span>Your own formats, such as a client's PRD:</span>
+                  <span>Custom templates:</span>
                   {props.onAddTemplate ? (
                     <Button
                       variant="outline"
@@ -434,7 +433,7 @@ export function NewDialog(props: {
                       onClick={() => void props.onAddTemplate?.()}
                     >
                       <FilePlusIcon />
-                      Add a template
+                      Add template…
                     </Button>
                   ) : null}
                   {props.onShowTemplates ? (
@@ -465,13 +464,13 @@ export function NewDialog(props: {
                   <Field label="Part">
                     {props.parts.length === 0 ? (
                       <span className="text-xs text-muted-foreground">
-                        No parts in this project yet. Start with a part.
+                        No parts in this project. Create a part first.
                       </span>
                     ) : (
                       <Select value={part ?? ""} onValueChange={(value) => setPart(value || null)}>
                         <SelectTrigger size="sm" className="w-full" aria-label="Part">
                           <SelectValue>
-                            {part === null ? "Choose a part" : partShown(part)}
+                            {part === null ? "Choose part" : partShown(part)}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectPopup alignItemWithTrigger={false} sideOffset={6}>
@@ -526,7 +525,7 @@ export function NewDialog(props: {
                   </Field>
                 )}
                 {isPart ? null : (
-                  <Field label="What it is" htmlFor={`${id}-description`}>
+                  <Field label="Description" htmlFor={`${id}-description`}>
                     <Textarea
                       id={`${id}-description`}
                       size="sm"
@@ -534,10 +533,10 @@ export function NewDialog(props: {
                       onChange={(event) => setDescription(event.target.value)}
                       placeholder={
                         writesDocument
-                          ? "Anything it should say, or leave out"
+                          ? "Content to include or leave out"
                           : needsPart
-                            ? "Anything the agent should know: loads, machine, finish"
-                            : "Size, features, what it attaches to"
+                            ? "Loads, machine, finish"
+                            : "Size, features, mating parts"
                       }
                     />
                   </Field>

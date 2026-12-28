@@ -335,7 +335,7 @@ function ProjectsList(props: { readonly environmentId: EnvironmentId }) {
           <h2 className={MODULE_HEADING}>Projects</h2>
         </div>
         {list === null ? null : entries.length === 0 ? (
-          <p className={emptyClass}>No projects yet. Start one from Home.</p>
+          <p className={emptyClass}>No projects.</p>
         ) : (
           entries.map((entry) => (
             <ProjectRow

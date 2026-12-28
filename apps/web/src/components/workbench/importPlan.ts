@@ -163,7 +163,7 @@ export function describeCounts(files: ReadonlyArray<ImportFile>): string {
     const count = counts.get(kind) ?? 0;
     return count === 0 ? [] : [`${count} ${KIND_WORDS[kind][count === 1 ? 0 : 1]}`];
   });
-  return parts.length === 0 ? "Nothing yet" : parts.join(", ");
+  return parts.length === 0 ? "None" : parts.join(", ");
 }
 
 export function countByKind(files: ReadonlyArray<ImportFile>): Record<StudioImportKind, number> {

@@ -9,7 +9,7 @@ export const BRAINSTORM_GUIDE = `## What to start from
   message links), their words, or the part they name: read all of it first. Its sizes, and what it
   must hold, fit or fasten to, are the brief. With no part named or open, they are the start: ask
   nothing first.
-- "More like this" names a concept by its script: read that script, keep what makes it work and
+- "Create similar" names a concept by its script: read that script, keep what makes it work and
   vary the rest.
 - Build first, then ask: where the brief leaves something open, choose, and ask about it after.
 

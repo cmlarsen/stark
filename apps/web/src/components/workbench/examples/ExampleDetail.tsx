@@ -54,12 +54,12 @@ function ExampleContent(props: {
     return (
       <ChatPage title="Toolbox">
         <p className="text-sm text-muted-foreground">
-          Stark has no example by that name.{" "}
+          Example not found.{" "}
           <Link
             to="/library"
             className="text-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:decoration-foreground"
           >
-            See the library
+            Open library
           </Link>
         </p>
       </ChatPage>
@@ -86,15 +86,15 @@ function ExampleContent(props: {
   return (
     <ChatPage
       title={sample.name}
-      lede="An example, view only. A copy goes to your projects, and the example never changes."
+      lede="Example project, read-only. Copy it to your projects to edit it."
       action={
         <div className="flex flex-col items-start gap-1 sm:items-end">
           <Button size="sm" disabled={!example.canCopy || copying !== null} onClick={copy}>
             {copying === "copying"
               ? "Copying…"
               : copying === "building"
-                ? "Building the part…"
-                : "Make a copy to edit"}
+                ? "Building part…"
+                : "Copy to projects"}
           </Button>
           <span className="text-xs text-muted-foreground">
             {example.canCopy ? `Makes ${example.copyName}` : NEEDS_DESKTOP_APP}
@@ -107,12 +107,12 @@ function ExampleContent(props: {
         className="w-full max-w-2xl rounded-lg border border-border"
       />
       <section className={SECTION_STACK}>
-        <h2 className={MODULE_HEADING}>What it is</h2>
+        <h2 className={MODULE_HEADING}>Description</h2>
         {whatItIs === null ? null : <p className="max-w-2xl text-sm text-foreground">{whatItIs}</p>}
       </section>
       {sample.shows.length === 0 ? null : (
         <section className={SECTION_STACK}>
-          <h2 className={MODULE_HEADING}>What it shows</h2>
+          <h2 className={MODULE_HEADING}>Features</h2>
           <ul className="flex flex-wrap gap-2">
             {sample.shows.map((tag) => (
               <li key={tag}>

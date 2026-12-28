@@ -20,12 +20,12 @@ export function ConnectAgentCard(props: {
       <div className="flex flex-col gap-0.5">
         <p className="text-sm font-medium text-foreground">{NO_AGENT}</p>
         <p className="text-xs text-muted-foreground">
-          Connect your Claude or Codex subscription to design by describing.
+          Sign in with a Claude or Codex subscription.
         </p>
       </div>
       <div className="flex gap-2">
         <Button size="xs" disabled={props.onConnect === null} onClick={() => props.onConnect?.()}>
-          Connect an agent
+          Connect agent…
         </Button>
       </div>
     </div>

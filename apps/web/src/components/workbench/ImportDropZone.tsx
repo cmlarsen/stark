@@ -60,10 +60,10 @@ export function ImportDropZone(props: {
             <FolderInputIcon className="size-4 text-primary" aria-hidden="true" />
             {props.into === undefined
               ? dragging === 1
-                ? "Drop to import it"
+                ? "Drop to import"
                 : `Drop to import ${dragging} items`
               : dragging === 1
-                ? `Drop to add it to ${props.into.name}`
+                ? `Drop to add to ${props.into.name}`
                 : `Drop to add ${dragging} items to ${props.into.name}`}
           </div>
         </div>

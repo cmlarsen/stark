@@ -36,7 +36,7 @@ export function copyBrief(sample: StudioSample) {
 }
 
 /** What a button or card that only the desktop app can do says beside it. */
-export const NEEDS_DESKTOP_APP = "Needs the desktop app.";
+export const NEEDS_DESKTOP_APP = "Requires the desktop app.";
 
 /**
  * A file of an example, as its `studio-sample.json` or a link names it, written with "/": null for

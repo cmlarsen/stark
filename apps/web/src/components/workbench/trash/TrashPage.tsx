@@ -31,16 +31,16 @@ function DeleteForeverDialog(props: {
     <AlertDialog open={props.name !== null} onOpenChange={(open) => !open && props.onCancel()}>
       <AlertDialogPopup>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete {props.name ?? "this project"} forever</AlertDialogTitle>
+          <AlertDialogTitle>Delete {props.name ?? "this project"} permanently?</AlertDialogTitle>
           <AlertDialogDescription>
-            Deletes {props.name ?? "this project"} and its chats from Stark. Its folder stays on
-            your disk. This can't be undone.
+            Deletes {props.name ?? "this project"} and its chats from Stark. The project folder is
+            not deleted. This cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
           <Button variant="secondary" onClick={props.onDelete}>
-            Delete forever
+            Delete
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>
@@ -79,12 +79,10 @@ function TrashPageFor(props: { readonly environmentId: EnvironmentId }) {
     <ChatPage
       title="Trash"
       count={entries.length}
-      lede="Projects and their chats stay here until you delete them forever."
+      lede="Projects and chats remain here until deleted."
     >
       {list === null ? null : entries.length === 0 ? (
-        <p className="py-6 text-sm text-muted-foreground">
-          Trash is empty. A project's menu has Move to Trash.
-        </p>
+        <p className="py-6 text-sm text-muted-foreground">Trash is empty.</p>
       ) : (
         <ul className="flex flex-col border-t border-border">
           {entries.map((entry) => (
@@ -114,7 +112,7 @@ function TrashPageFor(props: { readonly environmentId: EnvironmentId }) {
                   disabled={busy.has(entry.id)}
                   onClick={() => setDeleting({ id: entry.id, name: entry.name })}
                 >
-                  Delete forever
+                  Delete
                 </Button>
               </div>
             </li>

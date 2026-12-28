@@ -602,6 +602,7 @@ export function PluginViewFrame(props: {
           <iframe
             ref={frameRef}
             aria-label={target.title}
+            data-view-key={props.editStateKey}
             className="block min-h-0 w-full flex-1 border-0"
             style={{ colorScheme: theme.appearance }}
             sandbox={"src" in frame ? PLUGIN_VIEW_STAGED_SANDBOX : PLUGIN_VIEW_SRCDOC_SANDBOX}

@@ -121,7 +121,7 @@ export function lightestConcept(concepts: ReadonlyArray<Concept>): string | null
   ).script;
 }
 
-/** The message a card's "More like this" hands to the chat, naming the concept by its script. */
+/** The message a card's "Create similar" hands to the chat, naming the concept by its script. */
 export function moreLikeThisPrompt(concept: Concept, scriptLink: string): string {
   return (
     `Make ${CONCEPTS_PER_SET} more concepts like ${concept.name} (${scriptLink}) with $brainstorm: ` +

@@ -21,9 +21,11 @@ describe("tour", () => {
         .map((step) => step.body)
         .join(" ");
     expect(words("MacIntel")).toContain("show it in Finder.");
-    expect(words("MacIntel")).toContain("and ⌘1 to 9 jumps to one.");
+    expect(words("MacIntel")).toContain("or ⌘1 to 9 for a numbered tab.");
     expect(words("Win32")).toContain("show it in File Explorer.");
-    expect(words("Win32")).toContain("Ctrl+Tab goes round them, and Ctrl+1 to 9 jumps to one.");
+    expect(words("Win32")).toContain(
+      "Press Ctrl+Tab for the next tab, or Ctrl+1 to 9 for a numbered tab.",
+    );
     expect(words("Win32")).not.toMatch(/Finder|Cmd|⌘/);
   });
 

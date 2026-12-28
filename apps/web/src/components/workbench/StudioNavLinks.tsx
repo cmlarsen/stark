@@ -72,7 +72,7 @@ export function StudioHomeLink(props: { readonly environmentId: EnvironmentId })
 function LevelSwitch() {
   const simple = useSimpleLevel();
   return (
-    <div role="group" aria-label="How much to show" className="mb-1 flex rounded-md bg-muted p-0.5">
+    <div role="group" aria-label="Interface" className="mb-1 flex rounded-md bg-muted p-0.5">
       {(["simple", "engineering"] as const).map((level) => {
         const on = simple === (level === "simple");
         return (
@@ -153,7 +153,7 @@ function PlaceItem(props: {
         size="compact"
         isActive={props.marked}
         aria-current={props.marked ? "page" : undefined}
-        aria-label={count > 0 ? `${props.label}, ${count} waiting on you` : props.label}
+        aria-label={count > 0 ? `${props.label}, ${count} waiting for reply` : props.label}
         onClick={props.onClick}
       >
         <Icon aria-hidden="true" />

@@ -58,7 +58,7 @@ export function ProjectStarters(props: {
     <div className="pointer-events-auto mt-4 grid grid-cols-2 gap-1">
       {noAgent ? (
         <p className="col-span-2 pb-1 text-xs text-muted-foreground">
-          {NO_AGENT}. Connect one in Settings to start a job.
+          {NO_AGENT}. Sign in to an agent in Settings.
         </p>
       ) : null}
       {starters.map((starter) => {

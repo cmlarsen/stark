@@ -59,7 +59,7 @@ export function ProjectExportMenu(props: {
       </MenuTrigger>
       <MenuPopup align="end" side="bottom" sideOffset={6}>
         <MenuGroup>
-          <MenuGroupLabel>Everything, as one zip</MenuGroupLabel>
+          <MenuGroupLabel>All files (zip)</MenuGroupLabel>
           {EXPORT_CONTENTS.map((item) => (
             <MenuCheckboxItem
               key={item.id}
@@ -82,7 +82,7 @@ export function ProjectExportMenu(props: {
         </MenuGroup>
         <MenuSeparator />
         <MenuGroup>
-          <MenuGroupLabel>One kind, as its own zip</MenuGroupLabel>
+          <MenuGroupLabel>One type (zip)</MenuGroupLabel>
           {singles.map((item) => (
             <MenuItem
               key={item.id}

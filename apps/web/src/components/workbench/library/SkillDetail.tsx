@@ -99,7 +99,7 @@ export function SkillDetail(props: {
   };
   const remove = async () => {
     const confirmed = await requestConfirmDialog(
-      `Remove ${props.name}? Its files are deleted and the agent stops using it.`,
+      `Remove ${props.name}? Its files will be deleted.`,
     );
     if (confirmed !== true) return;
     const removed = await removeSkill({ environmentId, input: { skill: entry.name } });
@@ -121,8 +121,8 @@ export function SkillDetail(props: {
         )}
         {own ? null : (
           <p className="text-sm text-muted-foreground">
-            This skill comes with {entry.pluginName} and updates with it. A copy is yours to change;
-            jobs in the Toolbox keep using this one.
+            Included with {entry.pluginName} and updated with it. Edits are made to a copy. The
+            Toolbox uses this version.
           </p>
         )}
         <div className={cn("grid min-w-0 gap-4", files.length > 0 && "sm:grid-cols-[11rem_1fr]")}>
@@ -153,7 +153,7 @@ export function SkillDetail(props: {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor={`${id}-for`}>What it is for</Label>
+                <Label htmlFor={`${id}-for`}>Purpose</Label>
                 <Textarea
                   id={`${id}-for`}
                   value={fields.description}
@@ -174,7 +174,7 @@ export function SkillDetail(props: {
             </div>
           ) : content.error !== null ? (
             <p className="text-sm text-muted-foreground">
-              Could not read this skill. Restart Stark and try again.
+              Cannot read this skill. Restart Stark and try again.
             </p>
           ) : file === null || file.endsWith(".md") ? (
             <div className="min-w-0">
@@ -229,7 +229,7 @@ export function SkillDetail(props: {
           </>
         ) : (
           <Button size="sm" onClick={() => void copy()}>
-            Edit a copy
+            Edit copy
           </Button>
         )}
       </DialogFooter>

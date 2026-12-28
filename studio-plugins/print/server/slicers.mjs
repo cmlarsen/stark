@@ -15,9 +15,7 @@ const run = (command, args, timeout) =>
       { timeout, maxBuffer: 64 * 1024 * 1024 },
       (error, stdout, stderr) => {
         if (error?.killed)
-          reject(
-            new Error(`The slicer took longer than ${timeout / 1000} seconds and was stopped.`),
-          );
+          reject(new Error(`The slicer did not finish within ${timeout / 1000} seconds.`));
         else resolve({ code: error ? (error.code ?? 1) : 0, stdout, stderr });
       },
     );
@@ -37,6 +35,26 @@ function iniSection(text, name) {
   }
   return values;
 }
+
+/** The room a bed's corners ("0x0", "250x210") and a height leave a part, in whole mm; null if unsaid. */
+export function buildSize(corners, height) {
+  const points = corners.map((corner) => corner.split("x").map(Number));
+  const across = (axis) => {
+    const along = points.map((point) => point[axis]);
+    return Math.floor(Math.max(...along) - Math.min(...along));
+  };
+  const size = [across(0), across(1), Math.floor(Number(height))];
+  return size.every((each) => Number.isFinite(each) && each > 0) ? size : null;
+}
+
+/** Filament types as people say them, each once. */
+const typeNames = (types) => [
+  ...new Set(
+    types
+      .filter(Boolean)
+      .map((type) => (type === "FLEX" ? "TPU" : type === "NYLON" ? "Nylon" : type)),
+  ),
+];
 
 /** PrusaSlicer's warnings: a "warning:" line and the block under it, up to its next progress line. */
 export function readWarnings(said, modelName) {
@@ -107,7 +125,7 @@ const prusa = {
         30_000,
       );
       const start = asked.stdout.indexOf("{");
-      if (start < 0) throw new Error(`PrusaSlicer could not list the presets for ${printer}.`);
+      if (start < 0) throw new Error(`Cannot read the presets for ${printer} from PrusaSlicer.`);
       const listed = JSON.parse(asked.stdout.slice(start, asked.stdout.lastIndexOf("}") + 1));
       // User presets are listed apart from the built-in ones; theirs go first.
       const all = [...(listed.user_print_profiles ?? []), ...(listed.print_profiles ?? [])];
@@ -130,6 +148,37 @@ const prusa = {
         quality,
         material: fits.includes(last.filament) ? last.filament : (fits[0] ?? null),
       },
+    };
+  },
+  /** What a printer preset says of the machine, and the types of the filaments the person has saved. */
+  machine(printer) {
+    const text = (file) => {
+      try {
+        return NodeFS.readFileSync(file, "utf8");
+      } catch {
+        return "";
+      }
+    };
+    const own = (type) => {
+      const dir = NodePath.join(this.data, type);
+      return NodeFS.existsSync(dir)
+        ? NodeFS.readdirSync(dir)
+            .filter((file) => file.endsWith(".ini"))
+            .map((file) => text(NodePath.join(dir, file)))
+        : [];
+    };
+    const value = (saved, key) =>
+      new RegExp(`^${key} = (.+)$`, "m").exec(saved)?.[1].trim() ?? undefined;
+    const saved = text(NodePath.join(this.data, "printer", `${printer}.ini`));
+    // One of the person's own holds every value; a built-in one is not read, and leaves them unsaid.
+    return {
+      kind: value(saved, "printer_technology") === "SLA" ? "resin" : "fdm",
+      size: buildSize(
+        (value(saved, "bed_shape") ?? "").split(","),
+        value(saved, "max_print_height"),
+      ),
+      nozzle: Number(value(saved, "nozzle_diameter")?.split(",")[0]) || null,
+      materials: typeNames(own("filament").map((each) => value(each, "filament_type"))),
     };
   },
   async slice({ model, out, printer, quality, material, changes = {} }) {
@@ -173,7 +222,7 @@ const prusa = {
         .filter((l) => l && !/^\d+ =>/.test(l))
         .slice(-6)
         .join(" ");
-      throw new Error(`PrusaSlicer could not slice this part. ${why}`.trim());
+      throw new Error(`PrusaSlicer cannot slice this part. ${why}`.trim());
     }
     const size = await modelSize(this.app, turned, model);
     return { size, warnings: readWarnings(said, NodePath.basename(model)) };
@@ -282,7 +331,7 @@ const orca = {
       ? printerPreset
       : (lastPrinter ?? printers[0] ?? null);
     if (!printer)
-      throw new Error("Open OrcaSlicer once and choose your printer there, then try again.");
+      throw new Error("No printer is set up in OrcaSlicer. Open OrcaSlicer and add a printer.");
 
     const system = this.base(machines, printer);
     const { model, nozzle } = catalog.machine?.[system] ?? {};
@@ -357,6 +406,37 @@ const orca = {
     }
     return files;
   },
+  /** What a printer preset says of the machine, and the types of the filaments the person has saved. */
+  machine(printer) {
+    const machines = this.own("machine");
+    const said = this.whole(machines, printer);
+    // The rest is in the built-in presets it is based on, each beside the next.
+    const folders = [
+      NodePath.join(this.data, "system"),
+      NodePath.join(NodePath.dirname(this.app), "../Resources/profiles"),
+    ].flatMap((root) =>
+      NodeFS.existsSync(root)
+        ? NodeFS.readdirSync(root).map((vendor) => NodePath.join(root, vendor, "machine"))
+        : [],
+    );
+    const chain = [said];
+    for (let at = said.inherits, i = 0; at && i < 10; i += 1) {
+      const file = folders
+        .map((folder) => NodePath.join(folder, `${at}.json`))
+        .find((each) => NodeFS.existsSync(each));
+      const preset = file ? readJson(file) : null;
+      if (preset) chain.unshift(preset);
+      at = preset?.inherits;
+    }
+    const values = Object.assign({}, ...chain);
+    const filaments = [...this.own("filament").values()];
+    return {
+      kind: "fdm",
+      size: buildSize([values.printable_area ?? ""].flat(), values.printable_height),
+      nozzle: Number([values.nozzle_diameter].flat()[0]) || null,
+      materials: typeNames(filaments.flatMap((each) => each.filament_type ?? [])),
+    };
+  },
   async slice({ model, out, printer, quality, material, changes = {} }) {
     const quick = {};
     if (changes.supports === "none") quick.enable_support = "0";
@@ -410,7 +490,7 @@ const orca = {
       if (sliced.length > 1) throw new Error("This part does not fit on one plate.");
       if (result.code !== 0 || sliced.length === 0) {
         if (result.code === 239)
-          throw new Error(`OrcaSlicer says "${quality}" is not for ${printer}. Choose another.`);
+          throw new Error(`"${quality}" does not fit ${printer}. Select a different quality.`);
         const why = `${result.stdout}\n${result.stderr}`
           .split("\n")
           .map((line) => line.replace(/^operator\(\): ?/, "").trim())
@@ -418,7 +498,7 @@ const orca = {
           .slice(-3)
           .join(" ")
           .replaceAll(`${folder}/`, "");
-        throw new Error(`OrcaSlicer could not slice this part. ${why}`.trim());
+        throw new Error(`OrcaSlicer cannot slice this part. ${why}`.trim());
       }
       NodeFS.renameSync(NodePath.join(folder, sliced[0]), out);
       let said = "";

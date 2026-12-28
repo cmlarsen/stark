@@ -11,27 +11,27 @@ const WORDS: Record<
 > = {
   usage_limit: {
     label: "Usage limit reached",
-    detail: "The AI agent has used its allowance for now.",
+    detail: "The agent's usage limit has been reached.",
   },
   provider_error: {
-    label: "The AI agent ran into a problem",
-    detail: "It may be a passing fault on its side.",
+    label: "The agent stopped because of an error",
+    detail: "The agent service returned an error.",
   },
   transport_error: {
-    label: "The connection to the AI agent dropped",
-    detail: "Check this computer's internet connection.",
+    label: "The connection to the agent was lost",
+    detail: "Check the internet connection.",
   },
   permission_error: {
-    label: "The AI agent was refused",
-    detail: "Check its sign-in under Settings, AI agents.",
+    label: "The agent was denied access",
+    detail: "Check the sign-in in Settings, AI agents.",
   },
   validation_error: {
-    label: "The AI agent could not take that request",
-    detail: "Change what you asked and send it again.",
+    label: "The agent cannot process the request",
+    detail: "Change the request and send it again.",
   },
   unknown: {
-    label: "The AI agent ran into a problem",
-    detail: "It gave no reason.",
+    label: "The agent stopped because of an error",
+    detail: "No reason was given.",
   },
 };
 

@@ -50,6 +50,7 @@ import {
   StartModule,
   useFoldedModules,
 } from "./OverviewModules";
+import { isReferencePath } from "./referenceFiles";
 import {
   DESIGN_GROUPS,
   filePlaces,
@@ -60,6 +61,7 @@ import {
 } from "./projectFiles";
 import { PartVersions, type VersionedPart } from "./PartVersions";
 import { ProjectEverything } from "./ProjectEverything";
+import { ProjectReferences } from "./ProjectReferences";
 import { ProjectSizes } from "./ProjectSizes";
 import { ProjectThreads } from "./ProjectThreads";
 import { useEngineeringInterface } from "./studioInterface";
@@ -278,8 +280,8 @@ function LeadPart(props: {
               {status !== null
                 ? `${sentenceCase(STATUS[status].caption)} on ${name}`
                 : outOfDate
-                  ? `${name} changed since its last check`
-                  : "No checks run yet"}
+                  ? `${name} changed since the last check`
+                  : "No checks run"}
               {props.where === undefined ? "" : ` · ${props.where}`}
             </p>
             {status === null && !outOfDate && props.onRunCheck !== null ? (
@@ -370,9 +372,7 @@ function OpenIssues(props: {
       </h2>
       {props.issues.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          {props.checked
-            ? "Nothing open. Every check that has run passed."
-            : "No checks have run yet. Open a part and use Check to run one."}
+          {props.checked ? "No open issues. All checks that were run passed." : "No checks run."}
         </p>
       ) : (
         <ul className="flex flex-col border-t border-border">
@@ -403,11 +403,11 @@ function OpenIssues(props: {
                 <div className="flex flex-wrap gap-2">
                   {props.composerRef === null ? null : (
                     <Button size="sm" variant="outline" onClick={() => propose(entry)}>
-                      Propose a fix
+                      Suggest fix
                     </Button>
                   )}
                   <Button size="sm" variant="ghost-muted" onClick={() => props.onShow(entry)}>
-                    Show the result
+                    Show result
                   </Button>
                 </div>
               </li>
@@ -724,7 +724,7 @@ export function ProjectOverview(props: {
         : [
             {
               label: drawings === 1 ? "Drawing" : `Drawings ${drawings}`,
-              opens: "Open the drawing",
+              opens: "Open drawing",
               onPress: () => props.onOpen(drawing.root, drawing.path),
             },
           ]),
@@ -733,7 +733,7 @@ export function ProjectOverview(props: {
         : [
             {
               label: "Parts list",
-              opens: "Open the parts list",
+              opens: "Open parts list",
               onPress: () => props.onOpen(partsList.root, partsList.path),
             },
           ]),
@@ -792,7 +792,7 @@ export function ProjectOverview(props: {
           {props.heading === null ? null : about}
           {props.readme}
           {reading ? (
-            <p className="text-xs text-muted-foreground">Reading the project</p>
+            <p className="text-xs text-muted-foreground">Loading project…</p>
           ) : engineering ? null : (
             // Studio's way to start a part is New, in the toolbar; Files below says so.
             <StartModule byHand={props.byHand} onStartPart={props.onStartPart} />
@@ -838,12 +838,34 @@ export function ProjectOverview(props: {
         </div>
       )}
 
+      {props.heading === null ? null : (
+        <ProjectReferences
+          environmentId={props.environmentId}
+          threadRef={props.threadRef}
+          cwd={props.heading.cwd}
+          paths={folders.find((folder) => folder.root === props.heading?.cwd)?.paths ?? []}
+          mutationId={props.mutationId}
+          composerRef={props.composerRef}
+          folded={folded.includes("References")}
+          onFold={() => toggle("References")}
+          onOpen={props.onOpen}
+        />
+      )}
+
       {/* What the project holds, the latest first, as a Drive folder shows it (`ProjectEverything`). */}
       {engineering ? (
         <ProjectEverything
           environmentId={props.environmentId}
           threadRef={props.threadRef}
-          folders={folders}
+          folders={
+            // References are listed just above.
+            props.heading === null
+              ? folders
+              : folders.map((folder) => ({
+                  ...folder,
+                  paths: folder.paths?.filter((path) => !isReferencePath(path)) ?? null,
+                }))
+          }
           parts={partsByPath}
           onOpenFile={props.onOpen}
         />
@@ -865,7 +887,6 @@ export function ProjectOverview(props: {
             folded={folded.includes("Versions")}
             onFold={() => toggle("Versions")}
             onOpen={props.onOpen}
-            composerRef={props.composerRef}
           />
         )}
         {/* A project of one part shows it above, large; these are for picking among several. */}
@@ -947,7 +968,7 @@ export function ProjectOverview(props: {
                     onClick={props.onShowThreads}
                     className="text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:underline"
                   >
-                    {engineering ? "Every chat" : "Every thread"}
+                    {engineering ? "All chats" : "All threads"}
                   </button>
                 )
               }

@@ -37,7 +37,7 @@ describe("a brainstorm's set of concepts", () => {
           },
           { name: "Twice", script: "bent_plate.py", mass_g: 1 },
           { script: "saddle.py", mass_g: "about 30" },
-          { name: "In the project", script: "parts/concept.py" },
+          { name: "Added to project", script: "parts/concept.py" },
           { name: "Outside", script: "../elsewhere.py" },
           { name: "Absolute", script: "/tmp/part.py" },
           { name: "Not a script", script: "truss.step" },

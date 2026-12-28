@@ -22,8 +22,8 @@ export function CadToolsButton(props: {
 }) {
   const label = props.shown ? "Hide CAD tools" : "Show CAD tools";
   const description = props.shown
-    ? "Put away the toolbar, the design tree and the feature boxes. Click the model and ask the agent instead."
-    : "Sketch, extrude and edit features yourself, with the tree and the toolbar, like NX or SolidWorks.";
+    ? "Hides the toolbar, design tree and feature boxes."
+    : "Shows the toolbar, design tree and feature boxes.";
   return (
     <Tooltip>
       {/* Hovered through a span: a held button takes no pointer of its own, and says why. */}
@@ -45,7 +45,7 @@ export function CadToolsButton(props: {
         <TooltipRich
           title={label}
           description={description}
-          {...(props.held ? { note: "Finish or cancel the command first" } : {})}
+          {...(props.held ? { note: "Finish or cancel the current command first" } : {})}
         />
       </TooltipPopup>
     </Tooltip>

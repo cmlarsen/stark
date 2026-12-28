@@ -24,6 +24,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../
 import { Switch } from "../ui/switch";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { STANDARD_LABELS } from "./briefFolder";
+import { PrinterSettings } from "./PrinterSettings";
 
 const MOUSE_LABELS: Record<ViewerMouse, string> = {
   studio: "Stark",
@@ -62,11 +63,12 @@ export function EngineeringSettingsPanel() {
   const zoomToPointer = useClientSettings((settings) => settings.viewerZoomToPointer);
   return (
     <SettingsPageContainer>
+      <PrinterSettings />
       <SettingsSection id="engineering-mouse" title="Mouse and view">
         <SettingsRow
           id="viewer-mouse"
           devicePreference
-          title="Navigate like"
+          title="Mouse controls"
           description={
             mouse === "studio"
               ? MOUSE_HOW.studio
@@ -90,7 +92,7 @@ export function EngineeringSettingsPanel() {
                 if (next !== undefined) void updateClientSettings({ viewerMouse: next });
               }}
             >
-              <SelectTrigger size="sm" className="w-full sm:w-44" aria-label="Navigate like">
+              <SelectTrigger size="sm" className="w-full sm:w-44" aria-label="Mouse controls">
                 <SelectValue>{MOUSE_LABELS[mouse]}</SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false} sideOffset={6}>
@@ -107,7 +109,7 @@ export function EngineeringSettingsPanel() {
           id="viewer-reverse-wheel"
           devicePreference
           title="Reverse wheel zoom"
-          description="Roll the wheel toward you to zoom in. A pinch on a trackpad is unchanged."
+          description="Scroll toward you to zoom in. Trackpad pinch is not affected."
           control={
             <Switch
               checked={reverseWheel}
@@ -122,7 +124,7 @@ export function EngineeringSettingsPanel() {
           id="viewer-zoom-to-pointer"
           devicePreference
           title="Zoom toward the pointer"
-          description="Zoom into what is under the pointer. Off, the wheel zooms into the middle of the view."
+          description="When off, the wheel zooms to the center of the view."
           control={
             <Switch
               checked={zoomToPointer}
@@ -157,7 +159,7 @@ function NewProjectSettings() {
         serverScoped
         settingKeys={["newProjectUnits"]}
         title="Units"
-        description="What a new project is designed and drawn in. Each project can change its own."
+        description="Units for new projects. Each project can use its own."
         control={
           <ToggleGroup
             aria-label="Units"
@@ -178,7 +180,7 @@ function NewProjectSettings() {
         serverScoped
         settingKeys={["newProjectStandard"]}
         title="Drafting standard"
-        description={`${STANDARD_HOW[standard]} Whose rules a new project's drawings are read by.`}
+        description={`${STANDARD_HOW[standard]} Applies to drawings in new projects.`}
         control={
           <Select
             value={standard}
@@ -205,7 +207,7 @@ function NewProjectSettings() {
         serverScoped
         settingKeys={["newProjectGeneralTolerance"]}
         title="General tolerance"
-        description="What every size without its own tolerance is held to. Leave empty for the standard's usual."
+        description="Applies to dimensions without their own tolerance. Leave empty to use the standard's default."
         control={
           <DraftInput
             size="sm"
@@ -252,7 +254,7 @@ function TitleBlockSettings() {
         serverScoped
         settingKeys={["titleBlockDrawnBy"]}
         title="Drawn by"
-        description="The name in every drawing's DRAWN cell."
+        description="Shown in the DRAWN field of every drawing."
         control={
           <DraftInput
             size="sm"

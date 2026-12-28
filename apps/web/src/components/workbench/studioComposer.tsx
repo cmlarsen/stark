@@ -1,8 +1,7 @@
 import type { EnvironmentId, RuntimeMode, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
-import { T, useGT } from "gt-react";
-import { DraftingCompassIcon } from "lucide-react";
-import { useState } from "react";
+import { useGT } from "gt-react";
+import { PaperclipIcon } from "lucide-react";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useRightPanelStore } from "../../rightPanelStore";
@@ -10,13 +9,13 @@ import { ComposerAttachButton } from "../chat/ComposerAttachmentStrip";
 import type { ComposerCommandItem } from "../chat/ComposerCommandMenu";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { drawAttachedPages } from "./drawingPages";
-import { copyIntoReferences, splitForReferences } from "./attachToReferences";
+import { addToReferences, splitForReferences } from "./attachToReferences";
 import { ENGINEERING_RUNTIME_MODES } from "./engineeringTraits";
 import { partLabel } from "./partNames";
-import { SketchDialog } from "./SketchDialog";
+import { ReferenceMenu } from "./ReferenceMenu";
 import { droppedPath } from "./studioImportBridge";
+import { refreshReferences } from "./useReferences";
 import {
   ENGINEERING_COMPOSER_PLACEHOLDER,
   ENGINEERING_FOLLOW_UP_PLACEHOLDER,
@@ -112,11 +111,10 @@ export function revealChat(
   }
 }
 
-interface SketchState {
-  readonly open: boolean;
-  readonly setOpen: (open: boolean) => void;
+interface ReferenceState {
   readonly threadId: ThreadId | null;
-  readonly addComposerAttachments: (files: File[]) => Promise<boolean>;
+  /** Add reference: everything is kept in References, a sketch and a picture with no path too. */
+  readonly add: (files: File[]) => void;
 }
 
 /**
@@ -140,8 +138,15 @@ export function useStudioComposer(input: {
   const engineeringInterface = useEngineeringInterface();
   const gt = useGT();
   const { gitCwd, addComposerAttachments, insertComposerTextAtEnd } = input;
-  const attachFiles = async (files: File[], pictures: "chat" | "references" = "chat") => {
-    if (!engineeringInterface || input.pendingUserInputCount > 0 || gitCwd === null) {
+  const attachFiles = async (
+    files: File[],
+    pictures: "chat" | "references" = "chat",
+    /** Asked for as a reference (the menu), not pasted or dropped into the chat. */
+    asReference = pictures === "references",
+  ) => {
+    // A question waiting takes what the chat attaches as its answer; the Overview's is a reference.
+    const answering = input.pendingUserInputCount > 0;
+    if (!engineeringInterface || (answering && pictures === "chat") || gitCwd === null) {
       return addComposerAttachments(files);
     }
     // A remote environment's folder is not on this computer: its agent files what it is sent.
@@ -151,15 +156,24 @@ export function useStudioComposer(input: {
       (file) => (here ? droppedPath(file) : null),
       pictures,
     );
-    const references = await copyIntoReferences(
+    // With no path here. A picture pasted into the chat is only the chat's.
+    const unfiled = here
+      ? [...filedByAgent, ...(asReference ? chat.filter((file) => droppedPath(file) === null) : [])]
+      : [];
+    const added = await addToReferences(
       gitCwd,
       copied.map((entry) => entry.path),
+      unfiled,
     );
+    const references = [...added.paths, ...added.files];
+    if (references.length > 0) refreshReferences(input.environmentId, gitCwd);
     drawAttachedPages(
       gitCwd,
-      references.map((reference, index) => ({ source: copied[index]!.file, reference })),
+      added.paths.map((reference, index) => ({ source: copied[index]!.file, reference })),
     );
-    for (const reference of references) {
+    for (const reference of answering ? [] : references) {
+      // Beside its picture, where the agent looks for it.
+      if (/\/sketch(?: \(\d+\))?\.txt$/.test(reference)) continue;
       insertComposerTextAtEnd(`${serializeComposerFileLink(`${gitCwd}/${reference}`)} `, {
         ensureLeadingBoundary: true,
       });
@@ -168,13 +182,15 @@ export function useStudioComposer(input: {
       toastManager.add({
         type: "success",
         title: gt("Added to References"),
-        description: copied.map((entry) => entry.file.name).join(", "),
+        description: [...copied.map((entry) => entry.file), ...unfiled]
+          .map((file) => file.name)
+          .join(", "),
       });
     }
     // A copy that failed has said so: its files go with the message, so nothing is lost.
     const forAgent = [
-      ...filedByAgent,
-      ...(references.length > 0 ? [] : copied.flatMap((c) => (c.inChat ? [] : [c.file]))),
+      ...(added.files.length > 0 ? [] : filedByAgent),
+      ...(added.paths.length > 0 ? [] : copied.flatMap((c) => (c.inChat ? [] : [c.file]))),
     ];
     // The agent files these from the chat by its standing instructions (`studioProjectContext`),
     // so nothing is written into the person's own words.
@@ -182,60 +198,44 @@ export function useStudioComposer(input: {
     return inserted || references.length > 0 || forAgent.length > 0;
   };
   const attachFilesStable = useStableCallback(attachFiles);
-  const [sketchOpen, setSketchOpen] = useState(false);
-  const sketch: SketchState = {
-    open: sketchOpen,
-    setOpen: setSketchOpen,
+  const sketch: ReferenceState = {
     threadId: input.activeThreadId,
-    addComposerAttachments,
+    add: (files) => void attachFilesStable(files, "chat", true),
   };
   return { attachFiles: attachFilesStable, sketch };
 }
 
-/** T3's attach button, and beside it in the engineering interface, Draw a sketch. */
+/** T3's attach button; in the engineering interface, Add reference (`ReferenceMenu`) in its place. */
 export function StudioAttachButton(props: {
   readonly addComposerAttachments: (files: File[]) => Promise<boolean>;
   readonly focusComposer: () => void;
-  readonly sketch: SketchState;
+  readonly sketch: ReferenceState;
 }) {
   const engineeringInterface = useEngineeringInterface();
   const gt = useGT();
-  const { sketch } = props;
-  return (
-    <>
+  if (!engineeringInterface) {
+    return (
       <ComposerAttachButton
         addComposerAttachments={props.addComposerAttachments}
         focusComposer={props.focusComposer}
       />
-      {engineeringInterface ? (
-        <>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={() => sketch.setOpen(true)}
-                  aria-label={gt("Draw a sketch")}
-                />
-              }
-            >
-              <DraftingCompassIcon />
-            </TooltipTrigger>
-            <TooltipPopup>
-              <T>Draw a sketch</T>
-            </TooltipPopup>
-          </Tooltip>
-          <SketchDialog
-            key={sketch.threadId}
-            open={sketch.open}
-            onOpenChange={sketch.setOpen}
-            onAttach={(files) => void sketch.addComposerAttachments(files)}
-          />
-        </>
-      ) : null}
-    </>
+    );
+  }
+  return (
+    <ReferenceMenu
+      key={props.sketch.threadId}
+      onFiles={props.sketch.add}
+      trigger={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={gt("Add reference")}
+          title={gt("Add reference")}
+        >
+          <PaperclipIcon className="translate-y-px" />
+        </Button>
+      }
+    />
   );
 }

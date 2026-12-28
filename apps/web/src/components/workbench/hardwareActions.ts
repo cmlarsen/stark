@@ -68,7 +68,7 @@ export const ACTION_SECTIONS: ReadonlyArray<ActionSectionDef> = [
   { id: "standard", group: "Manufacture", title: "Off-the-shelf parts" },
   { id: "board-files", group: "Manufacture", title: "Circuit board" },
   { id: "drawings", group: "Document", title: "Drawings" },
-  { id: "building", group: "Document", title: "Building it" },
+  { id: "building", group: "Document", title: "Assembly" },
   { id: "pictures", group: "Document", title: "Pictures and motion" },
   { id: "reports", group: "Document", title: "Reports" },
   { id: "robot", group: "Document", title: "Robot description", more: true },
@@ -84,7 +84,7 @@ export interface HardwareAction {
   readonly label: string;
   /**
    * What you get: what its skill makes, its Toolbox tile's tooltip, in the voice of its library
-   * entry's "You get" (`libraryCatalog.ts`). A sentence of at most 100 characters.
+   * entry's "Output" (`libraryCatalog.ts`). A sentence of at most 100 characters.
    */
   readonly gets: string;
   /**
@@ -634,13 +634,13 @@ export interface HardwareActionMenu {
   readonly sections: ReadonlyArray<ActionSection>;
   /** The rest, a submenu each, under `moreLabel`. */
   readonly others: ReadonlyArray<ActionSection>;
-  /** The heading over the submenus: "More simulations", "Other ways to make it". */
+  /** The heading over the submenus: "More simulations", "Other processes". */
   readonly moreLabel: string;
 }
 
 export const MORE_LABELS: Record<HardwareActionGroup, string> = {
   Evaluate: "More simulations",
-  Manufacture: "Other ways to make it",
+  Manufacture: "Other processes",
   Document: "More documents",
 };
 
@@ -658,9 +658,9 @@ export function jobFits(action: HardwareAction, kind: string): boolean {
 export function hardwareActions(
   kind: string | null,
   skills: ReadonlySet<string>,
-  process: MakingProcess | string = "Not decided",
+  process: MakingProcess | string = "Not set",
 ): HardwareActionMenu[] {
-  const decided = process.trim() !== "" && process !== "Not decided";
+  const decided = process.trim() !== "" && process !== "Not set";
   const offered = HARDWARE_ACTIONS.filter(
     (action) =>
       (kind === null || jobFits(action, kind)) &&
@@ -688,7 +688,8 @@ export function hardwareActions(
     ]);
     const others = filled(defs.filter((def) => !inMenu(def)));
     if (sections.length === 0 && others.length === 0) return [];
-    const moreLabel = group === "Manufacture" && !decided ? "Ways to make it" : MORE_LABELS[group];
+    const moreLabel =
+      group === "Manufacture" && !decided ? "Manufacturing processes" : MORE_LABELS[group];
     return [{ group, sections, others, moreLabel }];
   });
 }

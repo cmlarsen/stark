@@ -30,9 +30,9 @@ export interface LibraryDocument {
   readonly name: string;
   readonly what: string;
   readonly give: string;
-  /** "It asks you first", or null when it asks nothing first. */
+  /** "Questions asked", or null when it asks nothing first. */
   readonly asks: string | null;
-  /** "You get". */
+  /** "Output". */
   readonly gets: string;
   /** New's templates that make it, by id. */
   readonly templates: ReadonlyArray<string>;

@@ -65,6 +65,13 @@ typecheck and the tests on every push to `main` and every change request.
     empty and the filament is right. No slicer or its presets are ever bundled: Stark uses the one
     installed, and only reads its settings.
     _Tests: `studio-plugins/print/server/print.test.mjs`._
+14. **Plain interface text.** Everything on screen reads like standard Windows 98 or macOS text. A
+    button or menu item is a verb, or a verb and a noun (Print, Open, Create part), with an ellipsis
+    only when a dialog follows. A label or heading is a noun (Projects, Files), never a question or a
+    slogan. A status or empty state is a short fact (No projects). An error says what cannot be done,
+    then the reason or what to do. No chat, reassurance, selling or metaphor. Facts a decision needs,
+    such as what a deletion removes, stay.
+    _Review._
 
 # T3 Code
 

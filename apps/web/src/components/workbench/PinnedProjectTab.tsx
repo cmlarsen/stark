@@ -50,7 +50,7 @@ export function PinnedProjectTab(props: {
           <LayoutDashboardIcon className="size-3.5 text-primary" aria-hidden="true" />
           <span>Overview</span>
         </TooltipTrigger>
-        <TooltipPopup side="bottom">Overview, everything in the project</TooltipPopup>
+        <TooltipPopup side="bottom">Project overview</TooltipPopup>
       </Tooltip>
     );
   }

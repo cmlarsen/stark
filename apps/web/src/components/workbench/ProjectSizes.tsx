@@ -102,7 +102,7 @@ export function ProjectSizes(props: {
     if ("error" in result) {
       toastManager.add({
         type: "error",
-        title: `Couldn't change ${size.name}`,
+        title: `Cannot change ${size.name}`,
         description: plainSizesError(result.error),
       });
       return false;
@@ -120,7 +120,7 @@ export function ProjectSizes(props: {
   };
 
   const add = async (name: string, text: string, note: string): Promise<string | null> => {
-    if (post === null || home === null) return "Stark's CAD service is not running.";
+    if (post === null || home === null) return "The CAD service is not running.";
     const result = await addSharedSize(post, { folder: home.folder, name, text, note });
     if ("error" in result) return plainSizesError(result.error);
     tell(sharedAddedNote({ name, file: result.file, text }));
@@ -144,7 +144,7 @@ export function ProjectSizes(props: {
     >
       <div className={SECTION_STACK}>
         {read === null ? (
-          <p className="text-xs text-muted-foreground">Reading the sizes</p>
+          <p className="text-xs text-muted-foreground">Loading sizes…</p>
         ) : home === null ? (
           // No folder could be read: the first one's reason.
           <p className="text-xs text-muted-foreground">
@@ -152,8 +152,7 @@ export function ProjectSizes(props: {
           </p>
         ) : shown.length === 0 ? (
           <p className="max-w-prose text-sm text-muted-foreground">
-            No shared sizes yet. Sizes several parts share go in {home.sizes.sharedFile}; a part's
-            own sizes are at its Equations, a press on Sizes under it.
+            No shared sizes. Shared sizes are stored in {home.sizes.sharedFile}.
           </p>
         ) : (
           shown.map((entry) => (
@@ -182,7 +181,7 @@ export function ProjectSizes(props: {
         {added !== null && props.composerRef !== null ? (
           <div className="flex flex-wrap items-center gap-2 text-sm text-foreground">
             <span>
-              {added.name} is in {added.file}. No part uses it yet.
+              {added.name} was added to {added.file}. No part uses it.
             </span>
             <Button
               size="sm"
@@ -193,7 +192,7 @@ export function ProjectSizes(props: {
                 setAdded(null);
               }}
             >
-              Use it in parts
+              Use in parts
             </Button>
           </div>
         ) : null}
@@ -221,7 +220,7 @@ function SizeTable(props: {
         {group.kind === "shared" ? (
           <span className="truncate text-xs text-muted-foreground">
             {group.usedBy.length === 0
-              ? "No part uses these yet"
+              ? "Not used by any part"
               : `Used by ${group.usedBy.map(humanName).join(", ")}`}
           </span>
         ) : null}
@@ -252,8 +251,8 @@ function SizeRow(props: {
     if (!SIZE_NUMBER.test(typed)) {
       toastManager.add({
         type: "error",
-        title: `Couldn't change ${size.name}`,
-        description: `${size.name} is a number here, like 12.5.`,
+        title: `Cannot change ${size.name}`,
+        description: `${size.name} must be a number, such as 12.5.`,
       });
       return;
     }
@@ -271,7 +270,7 @@ function SizeRow(props: {
           autoFocus
           disabled={saving}
           defaultValue={size.text}
-          aria-label={`${size.name}, Enter to change`}
+          aria-label={`${size.name}, press Enter to change`}
           onFocus={(event) => event.currentTarget.select()}
           onBlur={() => {
             if (!saving) setEditing(false);
@@ -316,11 +315,11 @@ function AddShared(props: {
     const named = asSizeName(name);
     const typed = text.trim();
     if (!SIZE_NAME.test(named)) {
-      setProblem("Give it a name of letters, digits and spaces, starting with a letter.");
+      setProblem("The name must start with a letter and contain only letters, digits and spaces.");
       return;
     }
     if (!SIZE_NUMBER.test(typed)) {
-      setProblem("Its value is a number, like 2.5.");
+      setProblem("The value must be a number, such as 2.5.");
       return;
     }
     setSaving(true);
@@ -356,8 +355,8 @@ function AddShared(props: {
           size="sm"
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="What it's for, like every outer wall"
-          aria-label="What it's for"
+          placeholder="Description"
+          aria-label="Description"
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -370,8 +369,8 @@ function AddShared(props: {
         <span className="text-xs text-muted-foreground">
           {problem ??
             (props.where === null
-              ? `It goes in ${props.sharedFile}, and parts use it by name.`
-              : `It goes in ${props.sharedFile} in ${props.where}, and its parts use it by name.`)}
+              ? `Stored in ${props.sharedFile}.`
+              : `Stored in ${props.sharedFile} in ${props.where}.`)}
         </span>
       </div>
     </form>

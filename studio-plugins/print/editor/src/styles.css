@@ -160,6 +160,13 @@ h2 {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.facts .wide {
+  grid-column: 1 / -1;
+}
+.facts .wide dd {
+  font-size: 13px;
+  font-weight: 400;
+}
 .field {
   display: grid;
   gap: 4px;

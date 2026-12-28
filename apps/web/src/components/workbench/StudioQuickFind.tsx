@@ -262,7 +262,7 @@ function QuickFindBody(props: {
     part === null || partTitle === null
       ? null
       : {
-          label: `What to do with ${partTitle}`,
+          label: `Actions for ${partTitle}`,
           rows: findJobs(menus, query).map(({ action, place }) => ({
             value: `job:${action.id}`,
             icon: <JobIcon group={action.group} />,
@@ -470,7 +470,7 @@ function QuickFindBody(props: {
           {
             value: "go:tour",
             icon: <CompassIcon className={ICON} />,
-            title: "Take the tour",
+            title: "Tour",
             terms: "tour help start learn how onboarding",
             run: go(() => {
               const last = cards[0];
@@ -579,22 +579,18 @@ function QuickFindBody(props: {
       mode="none"
       value={query}
       onValueChange={setQuery}
-      aria-label="Find a project, a part, a document or a chat, or what to do with a part"
+      aria-label="Search projects, parts, documents, chats and actions"
       inputProps={{
         placeholder:
           partTitle === null
-            ? "Find a project, a part, a document or a chat"
-            : `Find anything, or what to do with ${partTitle}`,
+            ? "Search projects, parts, documents and chats"
+            : `Search, or choose an action for ${partTitle}`,
       }}
       {...(groups.length === 0 ? {} : { footerActionLabel: "Choose" })}
-      footerTrailing={
-        typed || partTitle === null ? null : (
-          <span>Type what to do, like a strength check or G-code</span>
-        )
-      }
+      footerTrailing={typed || partTitle === null ? null : <span>Search actions</span>}
     >
       {groups.length === 0 ? (
-        <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nothing matches that.</p>
+        <p className="px-4 py-6 text-center text-sm text-muted-foreground">No matching items.</p>
       ) : (
         <CommandList>
           {groups.map((group) => (

@@ -93,7 +93,7 @@ describe("shownChats", () => {
 describe("foldedStanding", () => {
   it("says a chat needs the person ahead of one at work, and nothing of quiet chats", () => {
     const asking = chat("asking", undefined, { hasPendingApprovals: true });
-    expect(foldedStanding([chat("quiet"), asking])?.text).toBe("Needs you");
+    expect(foldedStanding([chat("quiet"), asking])?.text).toBe("Waiting for reply");
     expect(foldedStanding([chat("quiet")])).toBeNull();
   });
 });

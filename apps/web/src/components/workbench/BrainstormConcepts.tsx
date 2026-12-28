@@ -71,7 +71,7 @@ export function ReplyConcepts(props: {
 
 /**
  * One set of concepts as a grid of cards: each its picture, name, mass and material. A card opens
- * its concept to look at; "Use this" makes it a part of the project; "More like this" asks the chat
+ * its concept to look at; "Add to project" makes it a part of the project; "Create similar" asks the chat
  * for four more grown from it.
  */
 function BrainstormConcepts(props: {
@@ -113,7 +113,7 @@ function BrainstormConcepts(props: {
       data-brainstorm-set={set}
     >
       <h3 className="text-xs text-muted-foreground">
-        {read.concepts.length} concepts · not in the project until you use one
+        {read.concepts.length} concepts, not added to the project
       </h3>
       <ul className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
         {read.concepts.map((concept) => (
@@ -251,7 +251,7 @@ function ConceptCard(props: {
           {changed ? (
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
               <OutOfDateIcon className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">Changed since this picture</span>
+              <span className="truncate">Changed since the picture was made</span>
             </span>
           ) : null}
         </div>
@@ -262,10 +262,10 @@ function ConceptCard(props: {
           variant={used ? "ghost-muted" : "outline"}
           disabled={adding || (!used && (addPart === null || asPart === null))}
           onClick={takeIntoProject}
-          aria-label={used ? `Open ${partPath}` : `Use ${concept.name} in the project`}
+          aria-label={used ? `Open ${partPath}` : `Add ${concept.name} to the project`}
         >
           {used ? <CheckIcon aria-hidden="true" /> : <PackagePlusIcon aria-hidden="true" />}
-          {used ? "In the project" : adding ? "Adding…" : "Use this"}
+          {used ? "Added to project" : adding ? "Adding…" : "Add to project"}
         </Button>
         <Button
           size="xs"
@@ -274,7 +274,7 @@ function ConceptCard(props: {
           onClick={moreLikeThis}
         >
           <CopyPlusIcon aria-hidden="true" />
-          More like this
+          Create similar
         </Button>
       </div>
     </li>

@@ -56,18 +56,17 @@ export function AddSkillTile(props: {
             <PlusIcon aria-hidden="true" className="size-6 text-primary" />
           </span>
         }
-        name="Add a skill"
-        blurb="Teach the agent a job of your own."
+        name="Add skill"
+        blurb="Create a skill for the agent."
         note={null}
         onOpen={() => setOpen(true)}
       />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogPopup className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add a skill</DialogTitle>
+            <DialogTitle>Add skill</DialogTitle>
             <DialogDescription>
-              A skill teaches the agent one job. It uses a skill when what you ask matches what the
-              skill is for.
+              Skills are instructions the agent uses for matching requests.
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
@@ -81,7 +80,7 @@ export function AddSkillTile(props: {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor={`${id}-for`}>What it is for</Label>
+              <Label htmlFor={`${id}-for`}>Purpose</Label>
               <Textarea
                 id={`${id}-for`}
                 value={description}

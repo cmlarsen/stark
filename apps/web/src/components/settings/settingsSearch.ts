@@ -340,6 +340,48 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("mouse wheel zoom cursor pointer center")],
   },
   {
+    id: "printer-name",
+    title: msg("Printer"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer name model prusa bambu creality printing")],
+  },
+  {
+    id: "printer-kind",
+    title: msg("Printer type"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer fdm filament resin sla")],
+  },
+  {
+    id: "printer-build-size",
+    title: msg("Largest part"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer build volume bed plate size width depth height")],
+  },
+  {
+    id: "printer-nozzle",
+    title: msg("Nozzle"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer nozzle diameter line width")],
+  },
+  {
+    id: "printer-materials",
+    title: msg("Printer materials"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer filament resin pla petg abs asa tpu nylon")],
+  },
+  {
+    id: "printer-clearance",
+    title: msg("Fit clearance"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer clearance gap tolerance sliding press fit")],
+  },
+  {
+    id: "printer-limits",
+    title: msg("Printer limits"),
+    to: "/settings/engineering",
+    searchTerms: [msg("3d printer limits enclosure temperature overhang capabilities")],
+  },
+  {
     id: "new-project-units",
     title: msg("Units"),
     to: "/settings/engineering",

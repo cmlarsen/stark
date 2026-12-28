@@ -74,20 +74,20 @@ describe("viewFailure", () => {
     expect(
       viewFailure(notStarted("port 3345 is held by another process: stop it"), "Base"),
     ).toEqual({
-      headline: "Not opened: Base",
+      headline: "Cannot open Base",
       why: CAD_TOOLS_IN_USE,
       action: "retry",
     });
     expect(viewFailure("path is outside the thread's workspace", "Base").why).toBe(
-      "The model view only opens files in this chat's folder.",
+      "Only files in this chat's folder can be opened.",
     );
   });
 
   it("asks the agent to fix any other failure, with the reason as it came", () => {
     const failure = viewFailure("ValueError: no solid in base.step", "Base");
     expect(failure).toEqual({
-      headline: "Not opened: Base",
-      why: "The CAD tools couldn't read it.",
+      headline: "Cannot open Base",
+      why: "The CAD tools cannot read the file.",
       action: "ask",
     });
     expect(viewFailureRequest("Base", " ValueError: no solid in base.step\n")).toBe(

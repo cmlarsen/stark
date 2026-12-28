@@ -119,6 +119,14 @@ export interface StartAttachment {
   readonly file: File | null;
 }
 
+/** Whether two are one file, added twice: by its path, else by its name, size and time. */
+export const sameAttachment = (a: StartAttachment, b: StartAttachment): boolean =>
+  a.path !== null || b.path !== null
+    ? a.path === b.path
+    : a.name === b.name &&
+      a.file?.size === b.file?.size &&
+      a.file?.lastModified === b.file?.lastModified;
+
 /** A file's or folder's name: the last part of its path. */
 export const nameOfPath = (path: string): string =>
   path.split(/[\\/]+/).findLast((part) => part !== "") ?? path;

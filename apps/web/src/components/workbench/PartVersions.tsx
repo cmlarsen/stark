@@ -3,7 +3,6 @@ import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { studioFolderKey } from "@t3tools/shared/studioProjects";
 import { useEffect, useRef, useState } from "react";
 
-import type { ComposerHandleRef } from "~/composerHandleContext";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
 import { projectEnvironment } from "~/state/projects";
@@ -17,21 +16,15 @@ import { GitInstallSteps } from "./GitInstallSteps";
 import { OverviewModule } from "./OverviewModules";
 import type { ProjectFile } from "./projectFiles";
 import { useStudioProjectsList } from "./useStudioProjects";
-import {
-  restoreVersion,
-  useCadService,
-  usePartVersions,
-  useVersionRequestStore,
-} from "./useVersions";
+import { useCadService, useVersionRequestStore } from "./useVersions";
+import { usePartHistory } from "./usePartHistory";
 import { type VersionChoice, WhatChanged } from "./WhatChanged";
 import {
   checkpointScopeOf,
   isPartPath,
   keepsNoVersions,
-  plainRestoreError,
   plainVersionsError,
   readCheckpointRef,
-  restoreNote,
   versionChoices,
   versionedPath,
 } from "./versions";
@@ -83,8 +76,6 @@ export function PartVersions(props: {
   readonly folded: boolean;
   readonly onFold: () => void;
   readonly onOpen: (root: string, path: string) => void;
-  /** The chat's composer, where a restore's note to the agent goes quietly, as a hand edit's does. */
-  readonly composerRef?: ComposerHandleRef | null;
 }) {
   useNowMinute();
   const post = useCadService(props.threadRef);
@@ -111,16 +102,15 @@ export function PartVersions(props: {
   const part =
     asked ?? props.parts.find((entry) => partKey(entry) === chosenKey) ?? props.parts[0] ?? null;
   const key = part === null ? "" : partKey(part);
-  // Each restore reads the versions again, as the agent's changes do.
-  const [restores, setRestores] = useState(0);
-  const [restoring, setRestoring] = useState(false);
-  const listed = usePartVersions({
-    post,
+  // Turning versions on reads them again, as the agent's changes do.
+  const [starts, setStarts] = useState(0);
+  const history = usePartHistory({
+    threadRef: props.threadRef,
     folder: part?.root ?? "",
     path: part === null ? null : versionedPath(part.file),
-    mutationId: `${props.mutationId ?? ""}\n${restores}`,
+    mutationId: `${props.mutationId ?? ""}\n${starts}`,
   });
-  const versions = listed?.versions ?? null;
+  const { versions } = history;
   // With no git on the computer nothing keeps versions, whatever the read's own error says.
   const needsGit = useStudioProjectsList(props.environmentId).data?.git === false;
   const byScope = useChatsByScope(props.chats);
@@ -192,41 +182,15 @@ export function PartVersions(props: {
   };
 
   // Restore this version, as Google Docs has it: no question first, since what was on disk is kept
-  // as a version (`versions.py` `restore`); the agent hears of it with the next message.
+  // as a version (`usePartHistory`).
   const restore = async () => {
-    if (post === null || part === null || newer === null || restoring) return;
     const version = versions?.[newerIndex];
-    if (version === undefined) return;
-    setRestoring(true);
-    const result = await restoreVersion(post, {
-      folder: part.root,
-      path: versionedPath(part.file),
-      version: version.id,
-    });
-    setRestoring(false);
-    if ("error" in result) {
-      toastManager.add({
-        type: "error",
-        title: `Couldn't restore ${newer.label}`,
-        description: plainRestoreError(result.error),
-      });
-      return;
-    }
-    const when = formatRelativeTimeLabel(new Date(version.time * 1000).toISOString());
-    props.composerRef?.current?.insertTextAtEnd(
-      restoreNote({ part: part.file.title, version: newer.label, when, files: result.restored }),
-      { ensureLeadingBoundary: true, stayHidden: true },
-    );
-    toastManager.add({
-      type: "success",
-      title: `Restored ${newer.label} of ${part.file.title}`,
-      ...(result.kept === null ? {} : { description: "What you had is kept as a version." }),
-    });
+    if (version === undefined || newer === null) return;
+    if (!(await history.restore(version, "restore", newer.label))) return;
     // The newest version, the one just restored, against what was there before it (a chip's
     // request for a turn's version lets go).
     settle();
     setPicked(null);
-    setRestores((count) => count + 1);
   };
   const restorable = versions !== null && newerIndex !== -1 && newerIndex < versions.length - 1;
 
@@ -245,17 +209,17 @@ export function PartVersions(props: {
     if (result._tag === "Failure") {
       toastManager.add({
         type: "error",
-        title: "Couldn't start keeping versions",
-        description: "The files in the folder are as they were.",
+        title: "Cannot turn on versions",
+        description: "The files in the folder were not changed.",
       });
       return;
     }
     toastManager.add({
       type: "success",
-      title: "Versions are kept from now on",
-      description: "Each time the agent changes a part, a version is kept.",
+      title: "Versions turned on",
+      description: "A version is saved each time the agent changes a part.",
     });
-    setRestores((count) => count + 1);
+    setStarts((count) => count + 1);
   };
 
   const newestFirst = choices.toReversed();
@@ -295,16 +259,16 @@ export function PartVersions(props: {
       >
         <div className="flex flex-col gap-3">
           {part === null ? (
-            <p className="text-xs text-muted-foreground">No part yet, so no versions.</p>
-          ) : listed === null ? (
-            <p className="text-xs text-muted-foreground">Reading the versions.</p>
-          ) : versions === null && !needsGit && keepsNoVersions(listed.error) ? (
+            <p className="text-xs text-muted-foreground">No versions.</p>
+          ) : versions === null && history.error === null ? (
+            <p className="text-xs text-muted-foreground">Loading versions…</p>
+          ) : versions === null && !needsGit && keepsNoVersions(history.error) ? (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
               <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-                {plainVersionsError(listed.error)}
+                {plainVersionsError(history.error)}
               </p>
               <Button size="sm" disabled={starting} onClick={() => void keepVersions()}>
-                {starting ? "Starting…" : "Keep versions"}
+                {starting ? "Starting…" : "Turn on versions"}
               </Button>
             </div>
           ) : versions === null ? (
@@ -313,17 +277,17 @@ export function PartVersions(props: {
                 <>
                   {
                     // oxlint-disable-next-line t3code/studio-engineering-words -- Names the program the person must install.
-                    "Versions are off until git is installed. "
+                    "Versions are off. Git is not installed. "
                   }
                   <GitInstallSteps environmentId={props.environmentId} />
                 </>
               ) : (
-                plainVersionsError(listed.error)
+                plainVersionsError(history.error)
               )}
             </p>
           ) : versions.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No versions yet. Each time the agent changes {part.file.title}, a version is kept.
+              No versions. A version is saved each time the agent changes {part.file.title}.
             </p>
           ) : (
             <>
@@ -370,12 +334,8 @@ export function PartVersions(props: {
                   <p className="min-w-0 flex-1 text-xs text-muted-foreground">
                     {newer.label} of {part.file.title}, {newer.detail}
                   </p>
-                  <Button
-                    size="sm"
-                    disabled={restoring || post === null}
-                    onClick={() => void restore()}
-                  >
-                    {restoring ? "Restoring…" : "Restore this version"}
+                  <Button size="sm" disabled={history.held} onClick={() => void restore()}>
+                    Restore version
                   </Button>
                 </div>
               )}

@@ -135,11 +135,23 @@ function cadPostFrom(
 const failure = (reply: unknown) =>
   isRecord(reply) && typeof reply.error === "string"
     ? reply.error
-    : "Stark's CAD service did not answer.";
+    : "The CAD service is not responding.";
 
 interface VersionsState {
   readonly versions: ReadonlyArray<PartVersion> | null;
   readonly error: string | null;
+}
+
+/** The lists asked for and not answered yet: the toolbar and every reply's Changes ask for one part. */
+const listing = new Map<string, Promise<unknown>>();
+
+function listVersions(post: CadPost, folder: string, path: string, revision: string | null) {
+  const key = `${folder}\n${path}\n${revision ?? ""}`;
+  const asked = listing.get(key);
+  if (asked !== undefined) return asked;
+  const reply = post("/api/v1/local/versions", { folder, path }).finally(() => listing.delete(key));
+  listing.set(key, reply);
+  return reply;
 }
 
 /**
@@ -159,7 +171,7 @@ export function usePartVersions(input: {
   useEffect(() => {
     if (post === null || path === null) return;
     let cancelled = false;
-    void post("/api/v1/local/versions", { folder, path }).then((reply) => {
+    void listVersions(post, folder, path, mutationId).then((reply) => {
       if (cancelled) return;
       setState(
         isRecord(reply) && reply.ok === true && Array.isArray(reply.versions)
@@ -170,7 +182,6 @@ export function usePartVersions(input: {
     return () => {
       cancelled = true;
     };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `mutationId` is the agent changing files: the versions are read again.
   }, [folder, key, mutationId, path, post]);
   return state !== null && state.key === key ? state : null;
 }

@@ -114,7 +114,7 @@ function WritingOverview() {
         <Skeleton className="h-3 w-1/2" />
       </div>
       <p className="text-sm text-muted-foreground">
-        <span className="live-tool-shine">Writing the overview</span>
+        <span className="live-tool-shine">Writing overview…</span>
       </p>
     </div>
   );
@@ -349,7 +349,7 @@ export function ReadmeOverview(props: {
   if (waiting) {
     return (
       <section aria-label="README" className={SECTION_STACK}>
-        <h2 className={MODULE_HEADING}>What it is</h2>
+        <h2 className={MODULE_HEADING}>Description</h2>
         <WritingOverview />
       </section>
     );
@@ -358,7 +358,7 @@ export function ReadmeOverview(props: {
   const longDecisions = sections.decisions.length > LONG_DECISIONS;
   const decisions =
     sections.decisions.length === 0 ? (
-      <p className="text-sm text-muted-foreground">No decisions yet</p>
+      <p className="text-sm text-muted-foreground">No decisions</p>
     ) : (
       <ul className="flex flex-col gap-2">
         {sections.decisions.map((decision) => {
@@ -432,15 +432,11 @@ export function ReadmeOverview(props: {
         {describedAbove ? null : (
           <div className={SECTION_STACK}>
             <h2 className={MODULE_HEADING}>
-              What it is
-              {sections.whatItIs === null ? null : (
-                <span className={MODULE_NOTE}>From the README</span>
-              )}
+              Description
+              {sections.whatItIs === null ? null : <span className={MODULE_NOTE}>From README</span>}
             </h2>
             {whatItIs === null ? (
-              <p className="text-sm text-muted-foreground">
-                Not written yet. Stark writes it from the project's chats.
-              </p>
+              <p className="text-sm text-muted-foreground">No description.</p>
             ) : (
               <FoldedWords>
                 <Typed words={sections.whatItIs} multiline onSave={save}>

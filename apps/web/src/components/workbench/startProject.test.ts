@@ -8,6 +8,7 @@ import {
   provisionalProjectName,
   referencePaths,
   setPendingStart,
+  sameAttachment,
   startMessage,
   takePendingStart,
 } from "./startProject";
@@ -244,5 +245,20 @@ describe("firstChatName", () => {
     expect(
       firstChatName("/projects/servo-bracket", "t9", "Servo bracket", "Fix the holes"),
     ).toBeNull();
+  });
+});
+
+describe("sameAttachment", () => {
+  it("knows a file added twice, with or without its path", () => {
+    const picked = (path: string) => ({ name: "rod.stl", path, file: null });
+    expect(sameAttachment(picked("/a/rod.stl"), picked("/a/rod.stl"))).toBe(true);
+    expect(sameAttachment(picked("/a/rod.stl"), picked("/b/rod.stl"))).toBe(false);
+    const held = (text: string) => ({
+      name: "sketch.png",
+      path: null,
+      file: new File([text], "sketch.png", { lastModified: 1 }),
+    });
+    expect(sameAttachment(held("one"), held("one"))).toBe(true);
+    expect(sameAttachment(held("one"), held("other"))).toBe(false);
   });
 });

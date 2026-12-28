@@ -140,7 +140,7 @@ export async function defaultRoots(
 }
 
 /** A name in the folder nothing has yet: `part.step`, then `part (2).step`. */
-async function freeName(folder: string, name: string): Promise<string> {
+export async function freeName(folder: string, name: string): Promise<string> {
   const extension = NodePath.extname(name);
   const stem = name.slice(0, name.length - extension.length);
   for (let n = 1; ; n += 1) {

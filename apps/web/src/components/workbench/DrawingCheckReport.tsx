@@ -187,14 +187,14 @@ export function DrawingCheckReport(props: {
       const failure = squashAtomCommandFailure(written);
       toastManager.add({
         type: "error",
-        title: "Could not export the report",
+        title: "Cannot export the report",
         description: failure instanceof Error ? failure.message : undefined,
       });
       return;
     }
     toastManager.add({
       type: "success",
-      title: "Exported the report as Markdown",
+      title: "Report exported as Markdown",
       description: file,
       actionProps: { children: "Open", onClick: () => openInPanel(plugins, threadRef, file) },
     });
@@ -209,7 +209,7 @@ export function DrawingCheckReport(props: {
             await savePdf(drawingCheckHtml(check, title), `${root.replace(/[\\/]+$/, "")}/${file}`);
             toastManager.add({
               type: "success",
-              title: "Exported the report as PDF",
+              title: "Report exported as PDF",
               description: file,
               actionProps: {
                 children: "Open",
@@ -219,7 +219,7 @@ export function DrawingCheckReport(props: {
           } catch (error) {
             toastManager.add({
               type: "error",
-              title: "Could not export the report",
+              title: "Cannot export the report",
               description: error instanceof Error ? error.message : undefined,
             });
           }
@@ -238,7 +238,7 @@ export function DrawingCheckReport(props: {
         </div>
         <p className="text-sm text-muted-foreground">
           {check.measuredBy === null
-            ? "Nothing on the model has been measured yet."
+            ? "No model measurements."
             : `Measured on the built model by ${check.measuredBy}.`}{" "}
           Drawing in{" "}
           {check.units === "in" ? "inches" : check.units === "mm" ? "millimetres" : "degrees"}.
@@ -257,7 +257,7 @@ export function DrawingCheckReport(props: {
               onClick={() => openInPanel(plugins, threadRef, check.model ?? check.part ?? "")}
             >
               <ShapesIcon />
-              Show the part
+              Show part
             </Button>
           )}
           {drawing === null ? null : (
@@ -267,7 +267,7 @@ export function DrawingCheckReport(props: {
               onClick={() => openInPanel(plugins, threadRef, drawing)}
             >
               <FileTextIcon />
-              Open the drawing
+              Open drawing
             </Button>
           )}
           <Menu>
@@ -420,7 +420,7 @@ export function DrawingCheckReport(props: {
                         onClick={() => openInPanel(plugins, threadRef, source.file ?? "")}
                       >
                         <FileTextIcon />
-                        Open the drawing
+                        Open drawing
                         {row.where === null ? "" : `, page ${row.where.page}`}
                       </Button>
                     )}
@@ -433,7 +433,7 @@ export function DrawingCheckReport(props: {
                         }
                       >
                         <ShapesIcon />
-                        Show the part
+                        Show part
                       </Button>
                     )}
                   </div>

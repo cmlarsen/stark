@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useRightPanelStore } from "~/rightPanelStore";
-import { copyIntoReferences } from "./attachToReferences";
+import { addToReferences } from "./attachToReferences";
 import { drawAttachedPages } from "./drawingPages";
 import type { NewJob } from "./NewDialog";
 import { humanName } from "./partNames";
@@ -107,21 +107,27 @@ function useStartProject(environmentId: EnvironmentId) {
       const { attachments } = start;
       if (description === "" && attachments.length === 0) return false;
       const paths = attachments.flatMap((attachment) => attachment.path ?? []);
-      // What has no path on this computer goes with the first message, as a chat attaches it.
+      // With no path on this computer: a sketch drawn here, or a picture from another app.
       const files = attachments.flatMap((attachment) =>
         attachment.path === null && attachment.file !== null ? [attachment.file] : [],
       );
       const prepare = async (folder: string, newProject: boolean) => {
-        const references = await copyIntoReferences(folder, paths);
+        const added = await addToReferences(folder, paths, files);
+        const references = [...added.paths, ...added.files];
         drawAttachedPages(
           folder,
-          references.flatMap((reference, index) =>
+          added.paths.flatMap((reference, index) =>
             paths[index] === undefined ? [] : [{ source: paths[index], reference }],
           ),
         );
+        // A picture goes with the message too, where the agent sees it at once; so does anything
+        // that could not be added.
+        const sent = files.filter(
+          (file, index) => added.files[index] === undefined || file.type.startsWith("image/"),
+        );
         setPendingStart(folder, {
-          prompt: startMessage({ description, references, attached: files.length, newProject }),
-          files,
+          prompt: startMessage({ description, references, attached: sent.length, newProject }),
+          files: sent,
         });
       };
       const folder = start.project?.folder ?? null;
@@ -148,7 +154,7 @@ function useStartProject(environmentId: EnvironmentId) {
         units,
         material: "",
         // The description goes with the first message, where the agent reads it. It is no
-        // purpose: written to run a chat, it reads badly as "What it is", and the agent writes one.
+        // purpose: written to run a chat, it reads badly as "Description", and the agent writes one.
         purpose: "",
         folders: [],
         onFolder: async (folder) => {

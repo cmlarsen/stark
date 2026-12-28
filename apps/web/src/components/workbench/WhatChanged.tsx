@@ -144,32 +144,28 @@ export function WhatChanged(props: {
   }
 
   if (props.older === null) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        The first version: there is nothing before it to compare with.
-      </p>
-    );
+    return <p className="text-xs text-muted-foreground">This is the first version.</p>;
   }
   const note =
     state?.error !== null && state?.error !== undefined
       ? state.error
       : shape === null || shape.status === "working"
-        ? "Working out what changed."
+        ? "Comparing versions…"
         : shape.status === "failed"
-          ? "The solids couldn't be compared, so here are the two side by side."
+          ? "Cannot compare the solids. Both versions are shown side by side."
           : shape.status === "unsupported"
-            ? "This kind of file has no solids to compare: here are the two side by side."
+            ? "This file type cannot be compared. Both versions are shown side by side."
             : shape.same
-              ? "The shape is the same."
+              ? "No change in shape."
               : shape.moved
-                ? "The part only moved."
+                ? "Position changed. No change in shape."
                 : null;
   const sideBySide = view === "two" || diff === null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3" aria-label="What changed">
+    <div className="flex min-w-0 flex-col gap-3" aria-label="Changes">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-foreground">What changed</span>
+        <span className="text-sm font-medium text-foreground">Changes</span>
         <Select
           value={props.older.id}
           onValueChange={(value) => value !== null && props.onOlder(value)}
@@ -189,7 +185,7 @@ export function WhatChanged(props: {
         <span className="flex-1" />
         {diff === null ? null : (
           <ToggleGroup
-            aria-label="How to show the two versions"
+            aria-label="Comparison view"
             variant="underline"
             value={[view]}
             onValueChange={(next) => {
@@ -197,7 +193,7 @@ export function WhatChanged(props: {
               if (value === "one" || value === "two") setView(value);
             }}
           >
-            <Toggle value="one">One model</Toggle>
+            <Toggle value="one">Overlay</Toggle>
             <Toggle value="two">Side by side</Toggle>
           </ToggleGroup>
         )}
@@ -274,8 +270,8 @@ export function WhatChanged(props: {
         <div className={SECTION_STACK}>
           {sizes === null ? null : (
             <Facts
-              title="Dimensions that changed"
-              lines={sizes.length === 0 ? ["No named size changed."] : sizes}
+              title="Changed dimensions"
+              lines={sizes.length === 0 ? ["No changed dimensions."] : sizes}
             />
           )}
           {shapeLines.length === 0 ? null : <Facts title="Volume and size" lines={shapeLines} />}
@@ -285,7 +281,7 @@ export function WhatChanged(props: {
 
       {script && comparison?.script ? (
         <pre
-          aria-label="The part script's changed lines"
+          aria-label="Changed lines in the part script"
           className="max-h-72 overflow-auto rounded-lg border border-border bg-muted/30 py-2 font-mono text-xs leading-relaxed"
         >
           {scriptRows(comparison.script.older ?? "", comparison.script.newer ?? "").map((row) =>

@@ -108,7 +108,7 @@ export function useStudioTabFileMenu(
       const failure = squashAtomCommandFailure(result);
       toastManager.update(toastId, {
         type: "error",
-        title: `Could not export ${name}`,
+        title: `Cannot export ${name}`,
         description: failure instanceof Error ? failure.message : "The files are as they were.",
         timeout: 8_000,
       });

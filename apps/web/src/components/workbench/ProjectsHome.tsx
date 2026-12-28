@@ -69,7 +69,7 @@ function LooseFolderRow(props: {
         </span>
       </button>
       <Button variant="ghost-muted" size="sm" disabled={props.making} onClick={props.onMakeProject}>
-        Make a project
+        Create project
       </Button>
     </li>
   );
@@ -131,8 +131,8 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
               <Input
                 type="search"
                 size="sm"
-                placeholder="Find a project"
-                aria-label="Find a project"
+                placeholder="Search projects"
+                aria-label="Search projects"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -155,9 +155,9 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
                       Each project is a folder in{" "}
                       <span className="text-foreground select-all">{list.folder}</span>
                       {list.git
-                        ? ", which keeps every change as a version you can go back to."
+                        ? ". Every change is saved as a version."
                         : // oxlint-disable-next-line t3code/studio-engineering-words -- Names the program the person must install.
-                          ". Install git to give each one its own history. "}
+                          ". Install git to turn on versions. "}
                       {list.git ? null : <GitInstallSteps environmentId={environmentId} />}
                     </>
                   )
@@ -191,9 +191,9 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   {cards.length === 0
                     ? engineering
-                      ? "No projects yet. Start one with New, or Import what you have."
-                      : "No projects yet. Start one with New, or make one of a folder below."
-                    : "No project matches that."}
+                      ? "No projects."
+                      : "No projects."
+                    : "No matching projects."}
                 </p>
               ) : (
                 <div className={SECTION_STACK}>
@@ -209,12 +209,12 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
               )}
               {importActions === null ? null : (
                 <p className="text-center text-xs text-muted-foreground">
-                  Drop files or a folder anywhere here to import them.
+                  Drop files or folders here to import.
                 </p>
               )}
               {loose.length === 0 ? null : (
-                <section aria-label="Folders in no project" className={SECTION_STACK}>
-                  <h2 className={MODULE_HEADING}>Folders in no project</h2>
+                <section aria-label="Folders not in a project" className={SECTION_STACK}>
+                  <h2 className={MODULE_HEADING}>Folders not in a project</h2>
                   <ul className="flex flex-col border-t border-border">
                     {loose.map(({ folder, threads: own }) => (
                       <LooseFolderRow

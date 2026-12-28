@@ -84,7 +84,7 @@ function CheckReport(props: { readonly result: CheckResult; readonly onOpenModel
       )}
       <div>
         <Button size="sm" variant="outline" onClick={props.onOpenModel}>
-          Show the result
+          Show result
         </Button>
       </div>
     </section>
@@ -147,9 +147,7 @@ export function StudioFilePage(props: {
             <ChevronLeftIcon />
             {partLabel(name)}
           </Button>
-          <span className="truncate text-xs text-muted-foreground">
-            Read only. Ask in the chat to change it.
-          </span>
+          <span className="truncate text-xs text-muted-foreground">Read-only.</span>
         </div>
         <ReadOnlySourcePreview name={relativePath} text={text} />
       </div>
@@ -169,10 +167,10 @@ export function StudioFilePage(props: {
             </h1>
             <span className="text-sm text-muted-foreground">
               {drawingCheck !== null
-                ? "Every dimension on the drawing, beside what the model measures."
+                ? "Dimensions on the drawing compared with the model."
                 : result === null
                   ? aboutFile(relativePath)
-                  : "A check's result."}
+                  : "Check result."}
             </span>
             <span className="text-xs text-muted-foreground">
               {name}
@@ -210,7 +208,7 @@ export function StudioFilePage(props: {
                 void open.run().catch((error: unknown) =>
                   toastManager.add({
                     type: "error",
-                    title: "Couldn't open it",
+                    title: "Cannot open the file",
                     description: error instanceof Error ? error.message : `Try ${showInFolder}.`,
                   }),
                 )
@@ -238,7 +236,7 @@ export function StudioFilePage(props: {
           {text !== null && !isPlainText(relativePath) ? (
             <Button variant="ghost" size="sm" onClick={() => setShowText(true)}>
               <ScrollTextIcon />
-              Show the text
+              Show text
             </Button>
           ) : null}
         </div>

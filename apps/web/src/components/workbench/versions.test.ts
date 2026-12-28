@@ -11,7 +11,6 @@ import {
   plainRestoreError,
   plainVersionsError,
   readCheckpointRef,
-  restoreNote,
   scriptRows,
   sizeChanges,
   sizeLine,
@@ -194,7 +193,7 @@ describe("restoring a version", () => {
     expect(choices.map((choice) => [choice.label, choice.detail])).toEqual([
       ["Version 1", "2 min ago"],
       ["Version 2", "2 min ago, Strength check"],
-      ["Version 3", "2 min ago, what you had before restoring"],
+      ["Version 3", "2 min ago, saved before restoring"],
       ["Now", "restored from Version 1, 2 min ago"],
     ]);
     // A hand edit that matches no version says so.
@@ -212,7 +211,7 @@ describe("restoring a version", () => {
         () => null,
         () => "just now",
       )[0],
-    ).toMatchObject({ label: "Now", detail: "just now, no chat has changed it yet" });
+    ).toMatchObject({ label: "Now", detail: "just now" });
     // A chat's first checkpoint is what it started from, not its work: the chat is not credited.
     expect(
       versionChoices(
@@ -223,26 +222,13 @@ describe("restoring a version", () => {
     ).toMatchObject({ label: "Version 1", detail: "30m ago, before Strength check" });
   });
 
-  it("tells the agent which part went back, to which version, and its files", () => {
-    expect(
-      restoreNote({
-        part: "Daisy cover",
-        version: "Version 3",
-        when: "2 hours ago",
-        files: ["parts/daisy_cover.step", "parts/daisy_cover.py"],
-      }),
-    ).toBe(
-      "In Versions I restored the daisy cover to Version 3, from 2 hours ago (parts/daisy_cover.step, parts/daisy_cover.py).",
-    );
-  });
-
   it("says why it could not, in plain words", () => {
     expect(plainRestoreError("Not found")).toBe(
       "Stark needs a restart before it can restore a version.",
     );
     expect(plainRestoreError("There is no such version.")).toBe("There is no such version.");
     expect(plainRestoreError("fatal: unable to write new index file")).toBe(
-      "Stark couldn't restore that version.",
+      "Cannot restore the version.",
     );
   });
 });
@@ -266,12 +252,12 @@ describe("a folder that keeps no versions", () => {
 
   it("says so in plain words, without the folder's path or git's words", () => {
     expect(plainVersionsError(noHistory)).toBe(
-      "No versions are kept in this project's folder yet, so a change the agent makes can't be restored.",
+      "Versions are off. Changes made by the agent cannot be restored.",
     );
     expect(plainVersionsError("[Errno 2] No such file or directory: 'git'")).toBe(
-      "Stark couldn't read the versions.",
+      "Cannot read the versions.",
     );
-    expect(plainVersionsError(null)).toBe("Stark couldn't read the versions.");
+    expect(plainVersionsError(null)).toBe("Cannot read the versions.");
   });
 });
 

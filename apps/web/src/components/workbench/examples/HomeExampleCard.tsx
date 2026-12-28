@@ -30,9 +30,9 @@ export function HomeExampleCard(props: {
         stage === "copying"
           ? "Copying…"
           : stage === "building"
-            ? "Building the part…"
+            ? "Building part…"
             : example?.canCopy
-              ? "Open a copy in your projects"
+              ? "Copy to projects"
               : NEEDS_DESKTOP_APP
       }
       onOpen={open}

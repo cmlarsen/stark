@@ -4,7 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "../../../test/render";
 import { PinnedProjectTab } from "./PinnedProjectTab";
 
-const TIP = "Overview, everything in the project";
+const TIP = "Project overview";
 
 describe("the pinned Overview tab", () => {
   it("says what it is on hover, not when Stark moves focus to it", async () => {

@@ -31,7 +31,7 @@ export function SeeTheExample(props: {
         }
         onClick={props.onOpened}
       >
-        See the example
+        Show example
       </Button>
     </div>
   );

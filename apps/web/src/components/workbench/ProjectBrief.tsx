@@ -5,10 +5,12 @@ import {
   usualGeneralTolerance,
 } from "@t3tools/contracts";
 import { studioFolderName } from "@t3tools/shared/studioProjects";
+import { useNavigate } from "@tanstack/react-router";
 import { ChevronDownIcon, FileTextIcon, PaperclipIcon } from "lucide-react";
 import { type ReactNode, useId, useRef, useState } from "react";
 
 import type { ComposerHandleRef } from "~/composerHandleContext";
+import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
 import { useEnvironmentScope } from "~/state/session";
 import { Button } from "../ui/button";
@@ -38,6 +40,8 @@ import {
 } from "./briefFolder";
 import { MaterialPicker } from "./MaterialPicker";
 import { handToChat } from "./handToChat";
+import { printsAtHome } from "./printerFields";
+import { ReferenceMenu } from "./ReferenceMenu";
 import {
   useSaveStudioProject,
   useStudioProjectAt,
@@ -135,6 +139,8 @@ export function ProjectSetup(props: {
       : (stored ?? EMPTY_BRIEF);
   const saveBrief = useSaveBrief(props.environmentId, props.cwd);
   const canWrite = useEnvironmentScope(props.environmentId, AuthOrchestrationOperateScope);
+  const navigate = useNavigate();
+  const printer = useEnvironmentSettings(props.environmentId, (settings) => settings.printerName);
   const [open, setOpen] = useState(false);
   // Each opening starts the sheet from the brief as it stands.
   const [opened, setOpened] = useState(0);
@@ -228,6 +234,18 @@ export function ProjectSetup(props: {
             </SelectPopup>
           </Select>
         </Property>
+        {printsAtHome(brief.process) ? (
+          <Property label="Printer">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label="Printer settings"
+              onClick={() => void navigate({ to: "/settings/engineering" })}
+            >
+              {printer === "" ? <span className="text-muted-foreground">Set up</span> : printer}
+            </Button>
+          </Property>
+        ) : null}
         <Property label="Standard">
           <Select
             value={brief.standard ?? "ISO"}
@@ -291,7 +309,7 @@ export function ProjectSetup(props: {
             }}
           >
             <FileTextIcon />
-            {described ? "Brief" : "Write the brief"}
+            {described ? "Brief" : "Write brief"}
           </Button>
         </div>
       </div>
@@ -323,7 +341,6 @@ function BriefSheet(props: {
   const [draft, setDraft] = useState<Brief>(props.initial);
   const [saving, setSaving] = useState(false);
   const [attached, setAttached] = useState(0);
-  const fileInput = useRef<HTMLInputElement>(null);
   const canWrite = useEnvironmentScope(props.environmentId, AuthOrchestrationOperateScope);
   const set = <K extends keyof Brief>(key: K, value: Brief[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
@@ -338,7 +355,7 @@ function BriefSheet(props: {
     toastManager.add({
       type: "success",
       title: "Brief saved",
-      description: "Every agent in the project reads it before it starts.",
+      description: "The agent reads the brief before each task.",
     });
   };
 
@@ -355,19 +372,19 @@ function BriefSheet(props: {
         <DialogHeader>
           <DialogTitle>Brief</DialogTitle>
           <DialogDescription>
-            What the project is for and what it must meet. Every agent working in the project reads
-            it first, with the units, material and process above.
+            The purpose and requirements of the project. The agent reads the brief, units, material
+            and process before each task.
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <div className="border-t border-border">
-            <SpecRow label="What it is" htmlFor={`${id}-purpose`}>
+            <SpecRow label="Description" htmlFor={`${id}-purpose`}>
               <Textarea
                 id={`${id}-purpose`}
                 size="sm"
                 value={draft.purpose}
                 onChange={(event) => set("purpose", event.target.value)}
-                placeholder="What is it, and what must it do?"
+                placeholder="Purpose and function"
               />
             </SpecRow>
             <SpecRow label="Requirements" htmlFor={`${id}-requirements`}>
@@ -376,7 +393,7 @@ function BriefSheet(props: {
                 size="sm"
                 value={draft.requirements}
                 onChange={(event) => set("requirements", event.target.value)}
-                placeholder="Loads, environment, fits, standards it must meet"
+                placeholder="Loads, environment, fits, standards"
               />
             </SpecRow>
             <SpecRow label="Links" htmlFor={`${id}-links`}>
@@ -385,7 +402,7 @@ function BriefSheet(props: {
                 size="sm"
                 value={draft.links}
                 onChange={(event) => set("links", event.target.value)}
-                placeholder="Datasheets, suppliers, inspiration: one per line"
+                placeholder="Datasheets and suppliers, one per line"
               />
             </SpecRow>
             <SpecRow label="Notes" htmlFor={`${id}-notes`}>
@@ -394,7 +411,7 @@ function BriefSheet(props: {
                 size="sm"
                 value={draft.notes}
                 onChange={(event) => set("notes", event.target.value)}
-                placeholder="Anything else the agent should know"
+                placeholder="Other notes"
               />
             </SpecRow>
             <SpecRow label="References">
@@ -406,31 +423,23 @@ function BriefSheet(props: {
                   attach([...event.dataTransfer.files]);
                 }}
               >
-                <span>
-                  Drop sketches, photos, datasheets or mating parts. They go in the project's
-                  References.
-                </span>
+                <span>Drop drawings, sketches, photos or 3D models here.</span>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
-                    <PaperclipIcon />
-                    Choose files
-                  </Button>
+                  <ReferenceMenu
+                    onFiles={attach}
+                    trigger={
+                      <Button variant="outline" size="sm">
+                        <PaperclipIcon />
+                        Add reference
+                      </Button>
+                    }
+                  />
                   {attached === 0 ? null : (
                     <span role="status" className="text-foreground">
                       {attached === 1 ? "1 file" : `${attached} files`} added
                     </span>
                   )}
                 </div>
-                <input
-                  ref={fileInput}
-                  type="file"
-                  multiple
-                  hidden
-                  onChange={(event) => {
-                    attach([...(event.target.files ?? [])]);
-                    event.target.value = "";
-                  }}
-                />
               </div>
             </SpecRow>
           </div>

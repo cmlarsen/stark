@@ -29,7 +29,7 @@ const OUTCOMES: Record<
   HistoryOutcome,
   { readonly Icon: LucideIcon; readonly word: string | null; readonly tone: string }
 > = {
-  "needs-you": { Icon: CircleAlertIcon, word: "Needs you", tone: "text-info-foreground" },
+  "needs-you": { Icon: CircleAlertIcon, word: "Waiting for reply", tone: "text-info-foreground" },
   working: { Icon: CircleDashedIcon, word: "Working", tone: "text-foreground" },
   failed: { Icon: CircleXIcon, word: "Failed", tone: "text-destructive" },
   limited: { Icon: GaugeIcon, word: "Usage limit", tone: "text-warning-foreground" },
@@ -74,11 +74,7 @@ export function ProjectThreads(props: {
   if (days.length === 0) {
     return (
       <p className="py-6 text-center text-xs text-muted-foreground">
-        {needle !== ""
-          ? "Nothing matches that."
-          : plainWords
-            ? "No chats yet. The work you start in this project shows up here."
-            : "No threads in this project yet."}
+        {needle !== "" ? "No matching items." : plainWords ? "No chats." : "No threads."}
       </p>
     );
   }
@@ -118,7 +114,7 @@ export function ProjectThreads(props: {
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-                      {thread.title || (plainWords ? "New work" : "New thread")}
+                      {thread.title || (plainWords ? "New chat" : "New thread")}
                     </span>
                     {props.folderNames === null ? null : (
                       <span className="max-w-32 shrink-0 truncate text-xs text-muted-foreground">

@@ -50,7 +50,7 @@ export function importIntoProject(
     } catch (error) {
       toastManager.add({
         type: "error",
-        title: `Could not import into ${projectName}`,
+        title: `Cannot import into ${projectName}`,
         description: plainError(error),
       });
     }

@@ -79,7 +79,7 @@ export function readSizes(reply: unknown): ProjectSizes | { readonly error: stri
       error:
         isRecord(reply) && typeof reply.error === "string"
           ? reply.error
-          : "Stark's CAD service did not answer.",
+          : "The CAD service is not responding.",
     };
   }
   return {
@@ -92,7 +92,7 @@ export function readSizes(reply: unknown): ProjectSizes | { readonly error: stri
 /** Why Sizes cannot show or change a size, in plain words: the CAD service's own when it says one. */
 export function plainSizesError(error: string): string {
   // A CAD service started before Sizes came in has no such route.
-  if (/not found/i.test(error)) return "Stark needs a restart before it can show sizes.";
+  if (/not found/i.test(error)) return "Restart Stark to show sizes.";
   return error;
 }
 

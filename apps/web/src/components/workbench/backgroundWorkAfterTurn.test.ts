@@ -13,11 +13,11 @@ const hung: OrchestrationV2PendingBackgroundTask = {
 describe("backgroundWorkAfterTurn", () => {
   it("says a command left running after the reply is still running, and that Stop ends it", () => {
     expect(backgroundWorkAfterTurn([hung], false)).toEqual({
-      title: "Still running after the reply · Write shared spec and sketch helper modules",
-      description: "The agent left it running in the background. Stop ends it.",
+      title: "Running in background: Write shared spec and sketch helper modules",
+      description: "The agent is running it in the background. Stop ends it.",
     });
     expect(backgroundWorkAfterTurn([hung, { ...hung, taskId: "b2" }], false)?.title).toBe(
-      "2 still running after the reply",
+      "2 running in background",
     );
   });
 

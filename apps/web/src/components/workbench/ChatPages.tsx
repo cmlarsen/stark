@@ -136,17 +136,17 @@ function ChatsPageContent(props: {
         }}
       >
         <Toggle value="all">All</Toggle>
-        <Toggle value="needs-you">Needs you</Toggle>
+        <Toggle value="needs-you">Waiting for reply</Toggle>
       </ToggleGroup>
       <ChatList
         chats={shown}
         projectOf={everyChat.projectOf}
         empty={
           filter === "needs-you" && waiting.length === 0
-            ? "Nothing is waiting on you. When a chat asks a question or needs an approval, it shows here."
+            ? "No chats are waiting for a reply or approval."
             : everyChat.chats.length === 0
-              ? "No chats yet. A project's first chat starts with it."
-              : "No chat matches that."
+              ? "No chats."
+              : "No matching chats."
         }
       />
     </ChatPage>

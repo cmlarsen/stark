@@ -54,7 +54,7 @@ export function AddFolderMenu(props: {
         {pick === null ? (
           <MenuItem onClick={() => openCommandPalette({ open: "add-project" })}>
             <CommandIcon />
-            Add a folder to Stark first
+            Add folder to Stark
           </MenuItem>
         ) : (
           <MenuItem
@@ -65,7 +65,7 @@ export function AddFolderMenu(props: {
             }
           >
             <FolderOpenIcon />
-            Choose a folder...
+            Choose folder…
           </MenuItem>
         )}
       </MenuPopup>

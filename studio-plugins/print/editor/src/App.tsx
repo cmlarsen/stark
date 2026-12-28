@@ -14,8 +14,15 @@ interface Job {
   readonly time: string | null;
   readonly grams: number | null;
   readonly layers: number;
+  /** Whether the print has any, whatever the setting asked for. */
+  readonly supported: boolean;
   readonly size: ReadonlyArray<number> | null;
   readonly warnings: ReadonlyArray<string>;
+  readonly setup: {
+    readonly by: "agent" | "automatic";
+    readonly reason: string | null;
+    readonly waiting: boolean;
+  };
 }
 interface Changes {
   readonly supports?: string;
@@ -60,6 +67,12 @@ interface Photo {
   readonly flipY: boolean;
   readonly rotation: number;
 }
+
+const SUPPORTS: Readonly<Record<string, string>> = {
+  auto: "Automatic",
+  none: "None",
+  preset: "From quality preset",
+};
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -154,8 +167,14 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
   );
 
   useEffect(() => {
-    view.current = new PrintView(holder.current!);
-    return () => view.current?.dispose();
+    const drawing = new PrintView(holder.current!);
+    view.current = drawing;
+    const redraw = () => drawing.redraw();
+    window.addEventListener("themechange", redraw);
+    return () => {
+      window.removeEventListener("themechange", redraw);
+      drawing.dispose();
+    };
   }, []);
   const [width, depth] = machine?.reach?.max ?? [];
   useEffect(() => {
@@ -206,7 +225,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
 
   const change = (next: Record<string, unknown>) => {
     if (!job) return void slice(next);
-    const { printer, quality, material, changes } = job;
+    const { printer, quality, material } = job;
     // A choice that no longer fits goes back to a preset that does.
     const base =
       next.printer || next.slicer
@@ -214,7 +233,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
         : next.quality
           ? { printer, quality }
           : { printer, quality, material };
-    void slice({ ...base, ...changes, ...next });
+    void slice({ ...base, ...next }); // The part's other choices are kept with its setup.
   };
   const start = async () => {
     if (!job) return;
@@ -248,21 +267,17 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
     <main className="page">
       <section className="stage">
         <div className="canvas" ref={holder} />
-        {!state?.model && (
-          <p className="empty">
-            Ask for a part in the chat, then say “print it”. It shows up here.
-          </p>
-        )}
+        {!state?.model && <p className="empty">No part selected.</p>}
         {state?.slicing && (
           <p className="working" role="status">
-            Working out the layers…
+            Slicing...
           </p>
         )}
         {preview && (
           <label className="layers">
             <span>
               Layer {layer + 1} of {preview.layers.length}
-              {top === undefined ? "" : `, ${top.toFixed(2)} mm`}
+              {top === undefined ? "" : ` (${top.toFixed(2)} mm)`}
             </span>
             <input
               type="range"
@@ -272,7 +287,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
               onChange={(event) => setLayer(Number(event.target.value))}
             />
             {preview.simplified && (
-              <small>Large print: only outlines and supports are drawn.</small>
+              <small>Large print. Only outlines and supports are shown.</small>
             )}
           </label>
         )}
@@ -296,14 +311,17 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                 `, layer ${machine.layer} of ${machine.layers}`}
             </p>
             {stopping ? (
-              <div className="row">
-                <button type="button" className="danger" onClick={() => void control("cancel")}>
-                  Yes, stop it for good
-                </button>
-                <button type="button" onClick={() => setStopping(false)}>
-                  Keep printing
-                </button>
-              </div>
+              <>
+                <p>Cancel the print? It cannot be resumed.</p>
+                <div className="row">
+                  <button type="button" className="danger" onClick={() => void control("cancel")}>
+                    Cancel print
+                  </button>
+                  <button type="button" onClick={() => setStopping(false)}>
+                    Continue printing
+                  </button>
+                </div>
+              </>
             ) : (
               <div className="row">
                 <button
@@ -313,7 +331,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                   {machine.state === "paused" ? "Resume" : "Pause"}
                 </button>
                 <button type="button" onClick={() => setStopping(true)}>
-                  Stop
+                  Cancel print
                 </button>
               </div>
             )}
@@ -325,27 +343,34 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
               <dl className="facts">
                 <div>
                   <dt>Time</dt>
-                  <dd>{job.time ?? "not given"}</dd>
+                  <dd>{job.time ?? "Not available"}</dd>
                 </div>
                 <div>
                   <dt>Filament</dt>
-                  <dd>{job.grams === null ? "not given" : `${job.grams} g`}</dd>
+                  <dd>{job.grams === null ? "Not available" : `${job.grams} g`}</dd>
+                </div>
+                <div className="wide">
+                  <dt>Orientation</dt>
+                  <dd role="status">
+                    {job.setup.waiting
+                      ? "Waiting for the agent. Showing the automatic orientation."
+                      : (job.setup.reason ??
+                        (job.setup.by === "agent" ? "Set by the agent" : "Automatic"))}
+                  </dd>
+                </div>
+                <div className="wide">
+                  <dt>Supports</dt>
+                  <dd>{job.supported ? "Yes" : "None"}</dd>
                 </div>
               </dl>
               {job.warnings.length > 0 && (
                 <div className="warning">
-                  <strong>The slicer warns</strong>
+                  <strong>Warnings</strong>
                   <ul>
                     {job.warnings.map((warning) => (
                       <li key={warning}>{warning}</li>
                     ))}
                   </ul>
-                  {job.changes.supports !== "auto" &&
-                    job.warnings.some((each) => /support|overhang|floating|bridg/i.test(each)) && (
-                      <button type="button" onClick={() => change({ supports: "auto" })}>
-                        Add supports
-                      </button>
-                    )}
                 </div>
               )}
               <Pick
@@ -361,7 +386,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                 onPick={(quality) => change({ quality })}
               />
               <details>
-                <summary>More options</summary>
+                <summary>Options</summary>
                 {choices.slicers.length > 1 && (
                   <label className="field">
                     <span>Slicer</span>
@@ -389,32 +414,34 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                     value={job.changes.supports ?? "preset"}
                     onChange={(event) => change({ supports: event.target.value })}
                   >
-                    <option value="preset">As the preset has it</option>
-                    <option value="auto">Add where needed</option>
-                    <option value="none">None</option>
+                    {Object.entries(SUPPORTS).map(([value, name]) => (
+                      <option key={value} value={value}>
+                        {name}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <Amount
-                  label="Infill, %"
+                  label="Infill (%)"
                   value={job.changes.infill}
                   max={100}
                   onSet={(infill) => change({ infill })}
                 />
                 <Amount
-                  label="Brim, mm"
+                  label="Brim (mm)"
                   value={job.changes.brim}
                   max={20}
                   onSet={(brim) => change({ brim })}
                 />
                 <Amount
-                  label="Size, %"
+                  label="Scale (%)"
                   value={job.changes.scale}
                   min={1}
                   max={1000}
                   onSet={(scale) => change({ scale })}
                 />
                 <p className="muted">
-                  Empty means as the preset has it. Sliced with{" "}
+                  Blank fields use the quality preset. Slicer:{" "}
                   {choices.slicers.find(({ id }) => id === choices.slicer)?.name}.
                 </p>
               </details>
@@ -430,21 +457,21 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
               <img
                 className="photo"
                 src={photo.image}
-                alt="The printer now, from its webcam"
+                alt="Printer webcam"
                 style={{
                   transform: `rotate(${photo.rotation}deg) scale(${photo.flipX ? -1 : 1}, ${photo.flipY ? -1 : 1})`,
                 }}
               />
             )}
             {photoProblem && connected && (
-              <p className="muted">No webcam picture: {photoProblem}</p>
+              <p className="muted">Webcam not available. {photoProblem}</p>
             )}
             <p className="muted">
               {!machine
-                ? "Looking for it…"
+                ? "Connecting..."
                 : connected
-                  ? `Nozzle ${Math.round(machine.nozzle?.now ?? 0)}°, bed ${Math.round(machine.bed?.now ?? 0)}°`
-                  : (machine.message ?? "Not reachable")}
+                  ? `Nozzle ${Math.round(machine.nozzle?.now ?? 0)} °C, bed ${Math.round(machine.bed?.now ?? 0)} °C`
+                  : (machine.message ?? "Cannot connect to the printer.")}
             </p>
           </section>
         )}
@@ -454,7 +481,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
             {state.problem}
             {state.model && !state.job && !state.slicing && (
               <button type="button" onClick={() => void slice({})}>
-                Try again with my usual settings
+                Use previous settings
               </button>
             )}
           </p>
@@ -477,7 +504,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                     checked={plateClear}
                     onChange={(event) => setPlateFor(event.target.checked ? jobId : null)}
                   />
-                  The plate is empty and clean
+                  Plate is empty
                 </label>
                 <label className="check">
                   <input
@@ -493,7 +520,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                   disabled={!plateClear || !loaded || sending || state?.slicing}
                   onClick={() => void start()}
                 >
-                  {sending ? "Sending…" : "Start printing"}
+                  {sending ? "Sending..." : "Print"}
                 </button>
               </>
             )}
@@ -527,11 +554,11 @@ function Amount(props: {
   readonly value: number | undefined;
   readonly min?: number;
   readonly max: number;
-  readonly onSet: (value: number | undefined) => void;
+  readonly onSet: (value: number | null) => void;
 }) {
   const set = (text: string) => {
     const value = text.trim() === "" ? undefined : Number(text);
-    if (value !== props.value && !Number.isNaN(value)) props.onSet(value);
+    if (value !== props.value && !Number.isNaN(value)) props.onSet(value ?? null);
   };
   return (
     <label className="field">
@@ -572,8 +599,8 @@ function Connect({
   };
   return (
     <section>
-      <h2>Connect your printer</h2>
-      <p className="muted">For Klipper printers. Use the address you open Mainsail or Fluidd at.</p>
+      <h2>Printer</h2>
+      <p className="muted">Klipper printers only. Enter the address used for Mainsail or Fluidd.</p>
       <div className="row">
         <input
           aria-label="Printer address"
@@ -583,7 +610,7 @@ function Connect({
           onKeyDown={(event) => event.key === "Enter" && address && void connect()}
         />
         <button type="button" disabled={!address || trying} onClick={() => void connect()}>
-          {trying ? "Trying…" : "Connect"}
+          {trying ? "Connecting..." : "Connect"}
         </button>
       </div>
       {problem && (

@@ -401,7 +401,7 @@ export function worstStatus(results: ReadonlyArray<CheckResult>): CheckStatus | 
 }
 
 /**
- * What "Propose a fix" writes into the composer: the issue, the fix the check
+ * What "Suggest fix" writes into the composer: the issue, the fix the check
  * suggests, and the ask to propose and wait. A failed check never changes the
  * part on its own; the engineer says go. `part` is how the ask names the part,
  * a link to its file where the overview knows it; else its file name.

@@ -36,8 +36,8 @@ export function NewTabButton() {
           <Button
             variant="ghost-muted"
             size="icon-sm"
-            aria-label="New or import"
-            title="New or import"
+            aria-label="New or Import"
+            title="New or Import"
             className="shrink-0"
             data-studio-new-tab=""
           />
@@ -83,12 +83,12 @@ function ImportItems(props: { readonly threadRef: ScopedThreadRef; readonly fold
       <MenuGroup>
         <MenuGroupLabel>Import</MenuGroupLabel>
         <MenuItem onClick={() => void importer.pick()}>
-          Files or a folder
+          Files or folder…
           <MenuItemDetail>Copied into {studio?.project.name ?? "the project"}</MenuItemDetail>
         </MenuItem>
         <MenuItem onClick={scanner.scan}>
-          Scan this computer
-          <MenuItemDetail>Makes new projects</MenuItemDetail>
+          Scan computer…
+          <MenuItemDetail>Creates new projects</MenuItemDetail>
         </MenuItem>
       </MenuGroup>
     </>

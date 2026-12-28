@@ -96,7 +96,7 @@ export function useExample(environmentId: EnvironmentId, sampleId: string) {
       const failed = (description: string) => {
         toastManager.add({
           type: "error",
-          title: `Could not copy ${sample.name}`,
+          title: `Cannot copy ${sample.name}`,
           description,
         });
         return false;
@@ -104,7 +104,7 @@ export function useExample(environmentId: EnvironmentId, sampleId: string) {
       try {
         // Read now, not from the last render: a copy may have been made a moment ago.
         const known = await listStudioProjects({ environmentId, input: {} });
-        if (known._tag !== "Success") return failed("Stark's projects could not be read.");
+        if (known._tag !== "Success") return failed("Cannot read the projects.");
         // Trash's names are taken too, so a restore never makes two of one name.
         const name = copyName(sample.name, [
           ...Object.values(known.value.projects).map((project) => project.name),
@@ -114,7 +114,7 @@ export function useExample(environmentId: EnvironmentId, sampleId: string) {
           environmentId,
           input: { cwd: sample.path, directoryPath: "" },
         });
-        if (listed._tag !== "Success") return failed("Its files could not be read.");
+        if (listed._tag !== "Success") return failed("Cannot read the files.");
         const entries = listed.value.entries.map((entry) => entry.path);
         const copyInto = async (folder: string) => {
           // The new folder keeps what it starts with (its repository, its icon); its README
@@ -137,7 +137,7 @@ export function useExample(environmentId: EnvironmentId, sampleId: string) {
                     input: { cwd: sample.path, relativePath: "README.md" },
                   });
                   if (readme._tag !== "Success" || readme.value.truncated) {
-                    throw new Error("Its README could not be read.");
+                    throw new Error("Cannot read the README.");
                   }
                   const written = await write({
                     environmentId,
@@ -148,7 +148,7 @@ export function useExample(environmentId: EnvironmentId, sampleId: string) {
                     },
                   });
                   if (written._tag !== "Success") {
-                    throw new Error("Its README could not be written.");
+                    throw new Error("Cannot write the README.");
                   }
                 }
               : null,

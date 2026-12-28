@@ -30,13 +30,13 @@ describe("copying an example", () => {
     const copying = copySample({
       entries: ["docs"],
       copy: async () => {
-        throw new Error("Its files could not be copied.");
+        throw new Error("Cannot copy the project files.");
       },
       writeReadme: async () => {
         done.push("write README.md");
       },
     });
-    await expect(copying).rejects.toThrow("Its files could not be copied.");
+    await expect(copying).rejects.toThrow("Cannot copy the project files.");
     expect(done).toEqual([]);
   });
 
@@ -116,7 +116,7 @@ describe("copying an example", () => {
       "chat: overview",
       "building",
       "chat: build /projects/motor/parts/plate.py",
-      "failed: Made Motor mount plate, but its part did not build: NameError: WIDTH (Build again)",
+      "failed: Motor mount plate was created, but its part cannot be built: NameError: WIDTH (Build again)",
     ]);
     // Any other file opens as it is, with nothing built.
     done.length = 0;

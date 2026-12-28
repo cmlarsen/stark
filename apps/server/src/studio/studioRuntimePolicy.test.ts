@@ -66,7 +66,13 @@ function makeThread(input: {
 }
 
 const layerRuntimePolicy = RuntimePolicy.layerFromProjectStore.pipe(
-  Layer.provide(ServerSettings.layerTest({ titleBlockCompany: "Rig Co", titleBlockDrawnBy: "" })),
+  Layer.provide(
+    ServerSettings.layerTest({
+      titleBlockCompany: "Rig Co",
+      titleBlockDrawnBy: "",
+      printerName: "Garage printer",
+    }),
+  ),
   Layer.provide(
     Layer.succeed(ProviderInstanceRegistry.ProviderInstanceRegistry, {
       getInstance: () =>
@@ -111,7 +117,7 @@ const studioProject: StudioProject = {
     requirements: "",
     units: "mm",
     material: "6061 aluminum",
-    process: "CNC machining",
+    process: "3D printing (FDM)",
     quantity: "2",
     links: "",
     notes: "",
@@ -153,6 +159,7 @@ it.layer(layerWithStudioProject)("RuntimePolicyV2 Stark projects", (it) => {
       assert.include(resolved.projectContext ?? "", "kept in `/studio/rig/project.json`");
       // The person's title block, from Settings, read on the turn.
       assert.include(resolved.projectContext ?? "", '`company="Rig Co"`');
+      assert.include(resolved.projectContext ?? "", "- Printer: Garage printer");
       assert.include(resolved.projectContext ?? "", "Drawn by: not set");
     }),
   );

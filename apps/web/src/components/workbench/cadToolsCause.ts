@@ -3,8 +3,8 @@
  * held (one per computer, `PortHeld` in `daemon.py`), or the tools missed the start limit
  * (`startup_timeout_sec`) and keep starting, so a later try finds them. Null for any other failure.
  */
-export const CAD_TOOLS_IN_USE = "Another copy of Stark on this computer is using the CAD tools.";
-export const CAD_TOOLS_STARTING = "The CAD tools are still starting. Try again in a moment.";
+export const CAD_TOOLS_IN_USE = "The CAD tools are in use by another copy of Stark.";
+export const CAD_TOOLS_STARTING = "The CAD tools are starting. Try again shortly.";
 
 /** The engine's refusal of a port another process holds, as text-to-cad words it. */
 const PORT_HELD = /\bport \d+ is held by\b/;
@@ -27,17 +27,17 @@ export function viewFailure(
   message: string,
   name: string,
 ): { readonly headline: string; readonly why: string; readonly action: "retry" | "ask" } {
-  const headline = `Not opened: ${name}`;
+  const headline = `Cannot open ${name}`;
   if (/outside the thread's workspace/i.test(message)) {
     return {
       headline,
-      why: "The model view only opens files in this chat's folder.",
+      why: "Only files in this chat's folder can be opened.",
       action: "retry",
     };
   }
   const cause = cadToolsCause(message);
   if (cause !== null) return { headline, why: cause, action: "retry" };
-  return { headline, why: "The CAD tools couldn't read it.", action: "ask" };
+  return { headline, why: "The CAD tools cannot read the file.", action: "ask" };
 }
 
 /** What the agent is asked when a view did not open: the file, and the reason as it came. */

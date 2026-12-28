@@ -156,9 +156,7 @@ export function BackupDialog(props: {
           onClick: () =>
             void readLocalApi()
               ?.shell.openExternal(`https://github.com/${place.repository}`)
-              .catch(() =>
-                toastManager.add({ type: "error", title: "GitHub could not be opened" }),
-              ),
+              .catch(() => toastManager.add({ type: "error", title: "Cannot open GitHub" })),
         }
       : canReveal
         ? {
@@ -176,7 +174,7 @@ export function BackupDialog(props: {
     const action = see(place);
     toastManager.add({
       type: "success",
-      title: `Backed up ${project.name}`,
+      title: `Backup of ${project.name} complete`,
       description,
       ...(action === undefined ? {} : { actionProps: action }),
     });
@@ -204,7 +202,7 @@ export function BackupDialog(props: {
       { kind: "github", repository },
       result.value.sent
         ? `Saved as a version in ${repository}, private.`
-        : "Nothing changed since the last backup.",
+        : "No changes since the last backup.",
     );
   };
 
@@ -213,7 +211,7 @@ export function BackupDialog(props: {
     const remembered = last?.place.kind === "folder" && !another ? last.place.folder : null;
     let target = remembered;
     if (target === null) {
-      const picked = await pickFolder(`Back up ${project.name}`, "Back up here");
+      const picked = await pickFolder(`Back up ${project.name}`, "Choose");
       if (picked === null) return;
       target = backupFolder(picked, project.name);
     }
@@ -223,7 +221,7 @@ export function BackupDialog(props: {
     finish(
       place,
       result.copied === 0
-        ? `Nothing changed since the last backup, in ${backupPlaceLabel(place)}.`
+        ? `No changes since the last backup in ${backupPlaceLabel(place)}.`
         : `${result.copied} ${result.copied === 1 ? "file" : "files"} copied to ${backupPlaceLabel(place)}.`,
     );
   };
@@ -242,12 +240,12 @@ export function BackupDialog(props: {
         <DialogHeader>
           <DialogTitle>Back up {project.name}</DialogTitle>
           <DialogDescription>
-            {project.name} is a folder on this computer, and its versions are kept in it. A backup
-            puts a copy somewhere else, so the project is safe if this computer is not.
+            {project.name} and its versions are stored on this computer. A backup copies them to
+            another location.
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          <div role="radiogroup" aria-label="Where to back up" className="flex flex-col gap-2">
+          <div role="radiogroup" aria-label="Backup location" className="flex flex-col gap-2">
             <Choice
               selected={choice === "github"}
               disabled={!toGitHub.available || !canSend}
@@ -266,13 +264,13 @@ export function BackupDialog(props: {
               disabled={!toFolder}
               onSelect={() => setChosen("folder")}
               icon={HardDriveUploadIcon}
-              title="A folder that syncs"
+              title="Folder"
               description={
                 last?.place.kind === "folder"
-                  ? `Into ${backupPlaceLabel(last.place)}. Only what changed is copied.`
-                  : "Your Google Drive, Dropbox or iCloud Drive folder, which uploads what is put in it, or a drive. Only what changed is copied each time."
+                  ? `${backupPlaceLabel(last.place)}. Only changed files are copied.`
+                  : "A Google Drive, Dropbox or iCloud Drive folder, or an external drive. Only changed files are copied."
               }
-              note={toFolder ? null : "Needs Stark's desktop app."}
+              note={toFolder ? null : "Requires the Stark desktop app."}
             />
           </div>
           {toGitHub.signIn ? (
@@ -285,14 +283,14 @@ export function BackupDialog(props: {
         <DialogFooter>
           {choice === "folder" && last?.place.kind === "folder" ? (
             <Button variant="ghost" disabled={busy} onClick={() => run(true)}>
-              Another folder
+              Choose another folder…
             </Button>
           ) : null}
           <Button
             disabled={busy || (choice === "github" ? !toGitHub.available || !canSend : !toFolder)}
             onClick={() => run()}
           >
-            {busy ? "Backing up" : "Back up"}
+            {busy ? "Backing up…" : "Back up"}
           </Button>
         </DialogFooter>
       </DialogPopup>

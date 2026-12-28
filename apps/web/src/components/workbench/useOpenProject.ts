@@ -40,10 +40,10 @@ export function missingFolderNotice(
   const name = project?.name.trim() || "this project";
   const where = project?.folders[0];
   return {
-    title: `Stark can't find ${name}'s folder`,
+    title: `Cannot find the folder for ${name}`,
     description: where
-      ? `It should be at ${where}. Move the folder back there, then open the project again.`
-      : "Its folder was moved or deleted. Move it back, then open the project again.",
+      ? `Move the folder back to ${where}, then open the project again.`
+      : "The folder was moved or deleted. Move it back, then open the project again.",
   };
 }
 

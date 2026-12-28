@@ -97,7 +97,10 @@ const brandNode = (node: ReactNode): ReactNode => {
 };
 
 export function T(props: ComponentProps<typeof RealT>): ReactElement {
-  const { children, ...rest } = props;
+  const { children: t3Children, ...rest } = props;
+  const children = typeof t3Children === "string" ? engineeringWords(t3Children) : t3Children;
+  if (children !== t3Children)
+    return createElement(RealT, rest as typeof props, brandNode(children));
   if (!hasT3Text(children)) return createElement(RealT, props);
   const branded = brandNode(children);
   // `rest` lacks only `children`, which follow as arguments.

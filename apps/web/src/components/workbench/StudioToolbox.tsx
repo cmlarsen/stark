@@ -171,10 +171,10 @@ export function StudioToolbox(props: {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="flex flex-col gap-3 p-2">
             {jobs.status === "loading" ? (
-              <p className="text-xs text-muted-foreground">Loading jobs…</p>
+              <p className="text-xs text-muted-foreground">Loading tools…</p>
             ) : jobs.status === "failed" ? (
               <div className="flex flex-col items-start gap-2">
-                <p className="text-xs text-muted-foreground">Couldn't load the jobs.</p>
+                <p className="text-xs text-muted-foreground">Cannot load the tools.</p>
                 <Button variant="outline" size="sm" onClick={jobs.retry}>
                   Try again
                 </Button>
@@ -183,17 +183,14 @@ export function StudioToolbox(props: {
               <>
                 {part === null ? (
                   <p className="text-xs text-muted-foreground">
-                    The Toolbox works on a part you already have. Press a tile to start what it
-                    works on, or import a part.
+                    No part is open. Open or import a part to use these tools.
                   </p>
                 ) : composerRef === null ? (
-                  <p className="text-xs text-muted-foreground">
-                    Jobs start in a chat. Open one to use them.
-                  </p>
+                  <p className="text-xs text-muted-foreground">Open a chat to use these tools.</p>
                 ) : null}
                 {searching ? (
                   found.length === 0 ? (
-                    <p className="px-1 text-xs text-muted-foreground">No tools match that.</p>
+                    <p className="px-1 text-xs text-muted-foreground">No matching tools.</p>
                   ) : (
                     <div className={SECTION_GRID}>
                       <SectionJobs
@@ -252,7 +249,7 @@ function GroupJobs(
         // Its padding pulled back so its words start under the sections' titles.
         <div className="-ms-1.5">
           <Button variant="ghost-muted" size="sm" onClick={props.onBrowse}>
-            See what each makes
+            Show examples
           </Button>
         </div>
       )}

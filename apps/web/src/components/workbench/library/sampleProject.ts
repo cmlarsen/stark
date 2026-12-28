@@ -87,7 +87,7 @@ export async function copyThenOpen<Ref>(steps: {
   await buildThenSwap({
     ref: made.chat.ref,
     script: `${folder.replace(/[\\/]+$/, "")}/${steps.file}`,
-    failedTitle: `Made ${steps.name}, but its part did not build`,
+    failedTitle: `${steps.name} was created, but its part cannot be built`,
     build: steps.build,
     openPart: (ref, id) => {
       steps.openPart(ref, id);

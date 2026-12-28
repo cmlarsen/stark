@@ -6,19 +6,24 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import * as Effect from "effect/Effect";
 
 import {
+  STUDIO_ADD_REFERENCES_CHANNEL,
   STUDIO_BACKUP_CHANNEL,
   STUDIO_IMPORT_COPY_CHANNEL,
   STUDIO_IMPORT_PICK_CHANNEL,
   STUDIO_IMPORT_ROOTS_CHANNEL,
   STUDIO_IMPORT_SCAN_CHANNEL,
+  STUDIO_MARK_UP_CHANNEL,
   STUDIO_OPEN_FILE_CHANNEL,
   STUDIO_PICK_FOLDER_CHANNEL,
   STUDIO_READ_PDF_CHANNEL,
+  STUDIO_REMOVE_REFERENCE_CHANNEL,
   STUDIO_SAVE_PDF_CHANNEL,
   STUDIO_WRITE_DRAWING_PAGES_CHANNEL,
 } from "./studioImportChannels.ts";
 import { writeDrawingPages } from "./studioDrawingPages.ts";
 import { backUp, copyInto, defaultRoots, isOpenable, scanFolder } from "./studioImportFiles.ts";
+import { markUp } from "./studioMarkUp.ts";
+import { addReferences, referenceParts } from "./studioReferences.ts";
 
 export type { StudioImportFile, StudioImportScan } from "./studioImportFiles.ts";
 
@@ -40,10 +45,11 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
       if (!isAbsolutePath(root)) throw new Error("A scan needs a folder's full path.");
       return scanFolder(root);
     });
-    ipcMain.handle(STUDIO_IMPORT_PICK_CHANNEL, async (event) => {
+    ipcMain.handle(STUDIO_IMPORT_PICK_CHANNEL, async (event, label: unknown) => {
+      const words = typeof label === "string" ? label : "Import";
       const options: Electron.OpenDialogOptions = {
-        title: "Import",
-        buttonLabel: "Import",
+        title: words,
+        buttonLabel: words,
         properties: ["openFile", "openDirectory", "multiSelections"],
       };
       const window = BrowserWindow.fromWebContents(event.sender);
@@ -102,6 +108,28 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
         throw new Error("Only a PDF is read, by its full path.");
       }
       return new Uint8Array(await NodeFSP.readFile(path));
+    });
+    ipcMain.handle(
+      STUDIO_ADD_REFERENCES_CHANNEL,
+      (_event, folder: unknown, paths: unknown, files: unknown) => {
+        if (
+          !isAbsolutePath(folder) ||
+          !Array.isArray(paths) ||
+          !paths.every(isAbsolutePath) ||
+          !Array.isArray(files)
+        ) {
+          throw new Error("Adding references needs full paths.");
+        }
+        return addReferences(folder, paths, files);
+      },
+    );
+    ipcMain.handle(STUDIO_MARK_UP_CHANNEL, (event, view: unknown) =>
+      markUp(event.sender.mainFrame.framesInSubtree, view),
+    );
+    ipcMain.handle(STUDIO_REMOVE_REFERENCE_CHANNEL, async (_event, path: unknown) => {
+      if (!isAbsolutePath(path)) throw new Error("Removing a reference needs its full path.");
+      // To the Trash, where the person can take it back.
+      for (const part of await referenceParts(path)) await shell.trashItem(part);
     });
     ipcMain.handle(STUDIO_SAVE_PDF_CHANNEL, async (_event, html: unknown, path: unknown) => {
       if (typeof html !== "string" || !isAbsolutePath(path) || !/\.pdf$/i.test(path)) {

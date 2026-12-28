@@ -126,7 +126,7 @@ function ListRows(props: {
     const details =
       status === undefined || status === null
         ? file.file.folder === ""
-          ? "In the project's folder"
+          ? "Added to project's folder"
           : `In ${file.file.folder}`
         : capitalize(CHECK_STATUS[status].caption);
     const picture = pictures.get(file.file.picture ?? file.file.path);
@@ -293,13 +293,11 @@ export function ProjectEverything(props: {
       )}
 
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No files yet. Use New, or describe what to make in the chat, and what the agent makes
-          shows up here.
-        </p>
+        <p className="text-xs text-muted-foreground">No files.</p>
       ) : matching.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          {shownType === "All" ? "No files match" : `No ${shownType} files match`} “{query.trim()}”.
+          {shownType === "All" ? "No matching files" : `No matching ${shownType} files`} “
+          {query.trim()}”.
         </p>
       ) : view === "list" ? (
         <div role="table" aria-label="Files" className="flex flex-col">

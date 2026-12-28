@@ -2,7 +2,7 @@ import type { DesignChange } from "./designChanges";
 import type { PartVersion } from "./versions";
 
 /**
- * A turn's change in an engineer's words, for its "What changed" card: "Head: model and drawing
+ * A turn's change in an engineer's words, for its "Changes" card: "Head: model and drawing
  * updated", a document "updated". The sizes come from the version comparison, never from here.
  */
 export function changeSentence(change: Pick<DesignChange, "aspects">): string {

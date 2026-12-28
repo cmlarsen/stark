@@ -30,11 +30,11 @@ const groupClass = "px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground";
 /** When a project was last opened on this device, or worked on if that came later. */
 export function whenTouched(card: ListedProject): string {
   const opened = card.opened !== null && card.opened >= card.latest;
-  return `${opened ? "Opened" : "Worked on"} ${formatRelativeTimeLabel(lastTouched(card))}`;
+  return `${opened ? "Opened" : "Modified"} ${formatRelativeTimeLabel(lastTouched(card))}`;
 }
 
 /**
- * How a project stands under its name in a list: "Needs you" while one of its chats waits on the
+ * How a project stands under its name in a list: "Waiting for reply" while one of its chats waits on the
  * person (a question, an approval), as Home's tiles and the sidebar's chats say it; else when.
  */
 export function projectStanding(card: ListedProject): {
@@ -42,7 +42,7 @@ export function projectStanding(card: ListedProject): {
   readonly waiting: boolean;
 } {
   return waitingChat(card.threads) !== null
-    ? { text: "Needs you", waiting: true }
+    ? { text: "Waiting for reply", waiting: true }
     : { text: whenTouched(card), waiting: false };
 }
 
@@ -151,13 +151,13 @@ export function ProjectChoices(props: {
           event.preventDefault();
           onChoose(first);
         }}
-        placeholder="Find a project"
-        aria-label="Find a project"
+        placeholder="Search projects"
+        aria-label="Search projects"
       />
       <div className="mt-1 flex max-h-80 flex-col overflow-y-auto">
         {shown.length === 0 ? (
           <p className="px-2 py-3 text-sm text-muted-foreground">
-            {query.trim() === "" ? none : "No project matches that."}
+            {query.trim() === "" ? none : "No matching projects."}
           </p>
         ) : (
           <>

@@ -1,5 +1,4 @@
 import type { CheckResult } from "./checkResults";
-import { inSentence } from "./partNames";
 import type { ProjectFile } from "./projectFiles";
 
 /**
@@ -58,14 +57,14 @@ export function versionChoices(
         label,
         detail:
           index === 0
-            ? `${when}, no chat has changed it yet`
+            ? when
             : same === -1
               ? `changed by hand ${when}`
               : `restored from ${labelAt(same)}, ${when}`,
       };
     }
     if (isKeptVersion(version)) {
-      return { id: version.id, label, detail: `${when}, what you had before restoring` };
+      return { id: version.id, label, detail: `${when}, saved before restoring` };
     }
     const chat = chatOf(version);
     if (chat === null) return { id: version.id, label, detail: when };
@@ -79,23 +78,12 @@ export function versionChoices(
   });
 }
 
-/** What restoring tells the agent with the person's next message, as a hand edit's note does. */
-export function restoreNote(input: {
-  readonly part: string;
-  readonly version: string;
-  readonly when: string;
-  readonly files: ReadonlyArray<string>;
-}): string {
-  const files = input.files.length === 0 ? "" : ` (${input.files.join(", ")})`;
-  return `In Versions I restored ${inSentence(input.part)} to ${input.version}, from ${input.when}${files}.`;
-}
-
 /** Why a restore did not happen, in plain words: the CAD service's own when it says one. */
 export function plainRestoreError(error: string): string {
   // A CAD service started before Restore came in has no such route.
   if (/not found/i.test(error)) return "Stark needs a restart before it can restore a version.";
   if (/^(?:That is|There is no)\b/.test(error)) return error;
-  return "Stark couldn't restore that version.";
+  return "Cannot restore the version.";
 }
 
 /**
@@ -110,8 +98,8 @@ export function keepsNoVersions(error: string | null | undefined): boolean {
 /** Why there are no versions, in plain words. */
 export function plainVersionsError(error: string | null | undefined): string {
   return keepsNoVersions(error)
-    ? "No versions are kept in this project's folder yet, so a change the agent makes can't be restored."
-    : "Stark couldn't read the versions.";
+    ? "Versions are off. Changes made by the agent cannot be restored."
+    : "Cannot read the versions.";
 }
 
 /** A size in a part's script, as the CAD service reads it: `HOOK_DEPTH = 40`. */

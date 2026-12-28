@@ -75,7 +75,7 @@ export function useCreateStudioProject(environmentId: EnvironmentId) {
         const error = squashAtomCommandFailure(created);
         toastManager.add({
           type: "error",
-          title: "Could not create the project",
+          title: "Cannot create the project",
           description: error instanceof Error ? error.message : "Creating its folder failed.",
         });
         return false;

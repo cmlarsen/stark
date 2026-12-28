@@ -146,8 +146,7 @@ export function ChatRows(props: {
               Delete {deleting === null ? "this chat" : chatLabel(deleting.title)}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Its messages go for good. The project's files, and what the chat made, stay as they
-              are.
+              The messages are permanently deleted. The project's files are not deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

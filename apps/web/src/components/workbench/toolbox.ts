@@ -24,10 +24,10 @@ export interface ToolboxGroup {
 
 /** What each tab is for, in a line under its name. */
 export const TOOLBOX_PURPOSES: Readonly<Record<ToolboxTab, string>> = {
-  Design: "Ideas to start from, and parts to buy rather than make.",
-  Check: "Will it hold, fit, move and be made as it should?",
-  Make: "The files to print, machine, cut or order it.",
-  Document: "Drawings, instructions and pictures for whoever builds it.",
+  Design: "Concepts and standard parts.",
+  Check: "Strength, fit, motion and manufacturing checks.",
+  Make: "Files for printing, machining, cutting and ordering.",
+  Document: "Drawings, instructions and pictures.",
 };
 
 /** Each tab's picture and hue: Check, Make and Document as their files are, Design as CAD's. */
@@ -166,10 +166,10 @@ export function toolboxWorksOn(
   start: NewTemplate | null = null,
 ): string | null {
   if (kind !== null && jobFits(action, kind)) return null;
-  if (action.kinds === null) return "Works on any file. Open one to use it.";
+  if (action.kinds === null) return "Works on any file. No file is open.";
   const listed = kindsListed(action.kinds);
-  if (start !== null) return `Works on ${listed}. This project has none yet: press to start one.`;
-  return `Works on ${listed}. Open one to use it.`;
+  if (start !== null) return `Works on ${listed}. This project has none. Click to create one.`;
+  return `Works on ${listed}. None is open.`;
 }
 
 /** Kinds as a sentence says them: "a part or an assembly", "an FEA study". */
@@ -218,5 +218,5 @@ export function toolboxLeftOut(group: ToolboxGroup, kind: string): string | null
     section.actions.some((action) => jobFits(action, kind)),
   );
   if (fits) return null;
-  return `None of these work on this ${lowerName(kind)}. Pause on one to see what it works on.`;
+  return `These tools do not work on this ${lowerName(kind)}.`;
 }

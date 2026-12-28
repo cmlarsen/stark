@@ -172,7 +172,7 @@ function LibraryContent(props: {
   const pins = useToolboxPins((state) => state.pins);
   const shownEntries = shelvesEntries(workShelves, pluginShelves);
   const yours = shelfOf(
-    { key: "yours", title: "Your tools", icon: StarIcon, tint: "text-primary" },
+    { key: "yours", title: "Starred tools", icon: StarIcon, tint: "text-primary" },
     pins.flatMap((id) => shownEntries.filter((entry) => entryJob(entry)?.id === id)),
   );
   // My skills holds Add a skill, so it stays with nothing in it: last until the person has one.
@@ -270,7 +270,7 @@ function LibraryContent(props: {
     <ChatPage
       title="Toolbox"
       count={shelves.reduce((tiles, shelf) => tiles + (shelf === yours ? 0 : shelf.count), 0)}
-      lede="The skills the agent works from: text-to-cad's and your own. Open one to read it and see what it makes."
+      lede="Skills available to the agent."
       search={
         <InputGroup>
           <InputGroupAddon>
@@ -279,8 +279,8 @@ function LibraryContent(props: {
           <InputGroupInput
             type="search"
             size="sm"
-            placeholder="Search the Toolbox"
-            aria-label="Search the Toolbox"
+            placeholder="Search Toolbox"
+            aria-label="Search Toolbox"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -288,7 +288,7 @@ function LibraryContent(props: {
       }
     >
       {nothingFound ? (
-        <p className="py-6 text-sm text-muted-foreground">Nothing in the Toolbox matches that.</p>
+        <p className="py-6 text-sm text-muted-foreground">No matching tools.</p>
       ) : null}
       <div className="@container min-w-0">
         <div className="flex min-w-0 items-start gap-8">
@@ -302,7 +302,7 @@ function LibraryContent(props: {
                   tiles={group === yours ? 0 : tilesOn(group)}
                   rowEnd={group === rowEnd?.shelf ? rowEnd.spans : undefined}
                   {...(group === yours && group.entries.length === 0
-                    ? { note: "Star a tool to keep it here and at the top of its Toolbox tab." }
+                    ? { note: "No starred tools." }
                     : {})}
                 >
                   {group === mySkills ? (
@@ -380,14 +380,16 @@ function EntryDetail(props: {
   const rows: ReadonlyArray<readonly [string, ReactNode]> =
     entry.kind === "document"
       ? [
-          ["You give", entry.give],
-          ...(entry.asks === null ? [] : [["It asks you first", entry.asks] as const]),
-          ["You get", entry.gets],
-          ["Made by", madeBy(entry, skillLabel).join(", ")],
-          ["Find it in", findItIn(entry).join(", ")],
+          ["Required information", entry.give],
+          ...(entry.asks === null ? [] : [["Questions asked", entry.asks] as const]),
+          ["Output", entry.gets],
+          ["Skills", madeBy(entry, skillLabel).join(", ")],
+          ["Location", findItIn(entry).join(", ")],
         ]
       : [
-          ...(entry.tryAsking === null ? [] : [["Try asking", `“${entry.tryAsking}”`] as const]),
+          ...(entry.tryAsking === null
+            ? []
+            : [["Example request", `“${entry.tryAsking}”`] as const]),
           ...(props.makes.length === 0
             ? []
             : [
@@ -457,7 +459,7 @@ function EntryDetail(props: {
           )}
           {template === null || onMakeOne === null ? null : (
             <Button size="sm" onClick={() => onMakeOne(template)}>
-              Make one
+              Create
             </Button>
           )}
         </DialogFooter>

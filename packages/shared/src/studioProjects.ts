@@ -4,6 +4,8 @@ import {
   usualGeneralTolerance,
 } from "@t3tools/contracts";
 
+import { makingThePart, type StudioPrinter } from "./studioPrinting.ts";
+
 /**
  * Studio projects (`StudioProject` in contracts): a named grouping of folders
  * with one brief. The server finds a thread's project by its folder and gives
@@ -210,10 +212,10 @@ const SOURCES = [
 ].join("\n");
 
 const THE_README = [
-  "Keep `README.md` at the root of this thread's folder: Stark shows it as the project's Overview. Write it for an engineer, in plain words:",
+  "Keep `README.md` at the root of this thread's folder: Stark shows it as the project's Overview. Write it for an engineer. Everything you write that Stark shows (names, the README, questions and their answers) is plain interface text: short, literal and factual, with no scene setting, selling or figures of speech:",
   "",
   "- `#` and the project's name.",
-  "- `## What it is`: a short paragraph on what the part or product is for, what it must do, and how it is made.",
+  "- `## What it is`: one to three short sentences on what the part or product is, what it must do, and how it is made, for example `Wall hook for keys. Mounts with two 4 mm screws. 3D printed.`",
   "- `## Decisions`: one line per decision, newest last, exactly as `- <what was decided> (<YYYY-MM-DD>, asked)`, for example `- Support the bike by its front wheel (2026-10-19, asked)`, with `by hand` in place of `asked` for a change the person made by hand (a Hand edit note). Add a line whenever a change settles something. Leave earlier lines as they are; when a decision is reversed, say so on the new line.",
   "- `## Open questions`: one line per question you could not settle, as `- <question> [<what you assumed> | <another answer>]`, for example `- Wall thickness? [2 mm | 3 mm]`, the answer you built with first. Stark asks each as taps on the Overview and sends the person's answer to the chat; take the question out once it is answered and add its decision line.",
   "- Anything else worth keeping in view, such as requirements, under its own `##` heading with a short name. Stark shows every section, folded to its heading, so add to the section a point belongs in rather than starting a dated one.",
@@ -235,7 +237,7 @@ function startingAProject(record: string | null): string {
           readme,
         ]),
     "",
-    "Then make the first draft in the same turn, without asking first. Where the description leaves something open, pick the common, sensible choice (a 3 mm inside bend radius for 3 mm sheet, clearance holes for the screws it names, a way of making it that suits the part) and build it. Show the draft and list what you assumed in a few short lines. When the description gives a load, run the strength check on the draft in the same turn.",
+    "Then make the first draft in the same turn, without asking first. Where the description leaves something open, pick the common, sensible choice (clearance holes for the screws it names, walls thick enough to make and to carry the load). Decide how it is made as Making the part says, shape it for that and build it. Show the draft and list what you assumed in a few short lines. When the description gives a load, run the strength check on the draft in the same turn.",
     "",
     "- After the draft, ask at most one question, about the assumption that matters most, with your tool for asking the person a question: two to four answers, the one you recommend first and marked (Recommended), as Questions and recommendations says. The person changes the rest by asking, or by hand.",
     "- When an answer settles something, add its decision line to the README in the same turn, and change the setup when the answer is part of it.",
@@ -250,7 +252,22 @@ const REFERENCES = [
   "- A PDF there has its sheets drawn beside it in `<name>-pages/` once Stark has read it: `page-01.png` and on, and `pages.json`, written last, with each sheet's size in inches and every callout's words and where it sits (`box`: left, top, width and height as fractions of the sheet). Read the pictures for the drawing and the words for its exact numbers; a sheet with `words: false` is a scan, read from its picture. Until `pages.json` is there, read the PDF itself.",
   "- A PDF, a sketch or a photo the person attaches: first read what it is. A dimensioned drawing shows a part in views with its dimensions, callouts and a title block, or is a sketch with sizes on it. Anything else is a reference: a datasheet, a spec sheet, a moodboard, notes, a photo with no sizes.",
   "- A dimensioned drawing of a part the project has, or one their note asks you to check: compare the part with it, with the `drawing-check` skill, as part of your answer. To model a part from one, open `drawing-check` before you start and follow it: it writes every dimension you read, in the drawing's units, into the check file Stark grades and shows, with what the model measures and every number that does not add up. Do not write your own pass or fail.",
-  "- A reference: use what it says for the work. Run no drawing check on it and report no dimensions it lacks; it was never meant to have them.",
+  "- A sketch drawn in Stark is `sketch.png` with `sketch.txt` beside it, which lists its shapes and typed dimensions. The sketch is not to scale: use only the typed dimensions.",
+  "- A photo has no scale of its own. Take a size from it only against something in it whose size is known (a ruler, a coin, a named screw), and say so. For a fit that matters, ask for one measured dimension and give your estimate as the recommended answer. Convert a photo you cannot open (HEIC) with `sips -s format jpeg <photo> --out <name>.jpg`.",
+  "- A 3D model (STEP, STL, 3MF, OBJ, GLB): measure it before you design from it, and give its overall size. A mesh carries no units: read it as millimetres, and when that size is not believable (a bracket 2 mm or 2000 mm long) say which unit you used. `step.read` and `stl.read` read one in a part's script; `cad threemf export` and `cad glb export` turn a 3MF or a GLB into an STL, and an OBJ is text whose `v` and `f` lines are read directly.",
+  "- What a model is for comes from the message. To change it or copy it: a STEP is read into the part's script and changed there; a mesh is measured and drawn again as a sketched part, and the new part compared with it. To fit it: keep it as it is, build around its measured faces with a stated clearance, and check the two do not overlap. When the message does not say, ask that one question first (fit it, change it, or use it as a guide), with the likeliest answer recommended.",
+  "- Never change a file in `brief/references/`, and never offer one as the finished part.",
+  "- Any other reference: use what it says for the work. Run no drawing check on it and report no dimensions it lacks; it was never meant to have them.",
+].join("\n");
+
+/** The person undoes and restores parts themselves (`usePartHistory`), and the chat is not told. */
+const UNDO = [
+  "The person can undo, redo or restore any part at any time, with the buttons over the 3D view, and you are not told. A part's script and its STEP file go back together.",
+  "",
+  "- Before you change a part, read its script again. What is on disk is what the person wants: when it is not as you left it, start from it, and never put back what they undid unless they ask.",
+  "- Checks, drawings and notes made from the version they undid no longer fit the part: run them again, or say which are out of date, when they bear on the work.",
+  "- When the person asks you to undo a change, change the script back and build the part. Never use git to put files back.",
+  "- A message with a marked-up view shows where and what: the marks are the person's instruction, drawn on the part. Say in one line what you took them to mean when it could be read two ways.",
 ].join("\n");
 
 const section = (title: string, body: string) =>
@@ -313,6 +330,8 @@ export function studioProjectContext(
   titleBlock: StudioTitleBlock | null = null,
   /** This chat's concepts folder (`studioConceptsFolder`). */
   concepts: string | null = null,
+  /** The person's own 3D printer (Settings, Engineering). */
+  printer: StudioPrinter | null = null,
 ): string {
   const { brief } = project;
   const key = studioFolderKey(folder);
@@ -371,7 +390,9 @@ export function studioProjectContext(
     ...section("Links", links),
     ...section("Notes", brief.notes),
     ...section("References", REFERENCES),
+    ...section("Making the part", makingThePart(brief.process, printer, record)),
     ...section("Building a part", BUILDING_A_PART),
+    ...section("Undo and mark-up", UNDO),
     ...section("Sketches the person can edit", EDITABLE_SKETCHES),
     ...section("Talking to the person", TALKING_TO_THE_PERSON),
     ...section("Questions and recommendations", RECOMMEND),

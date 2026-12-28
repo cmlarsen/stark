@@ -45,8 +45,8 @@ describe("SectionJobs tool rows", () => {
     const name = screen.getByRole("button", { name: strength.label, exact: true });
     await name.click();
     await expect.element(name).toHaveAttribute("aria-expanded", "true");
-    await expect.element(screen.getByText("Works on")).toBeVisible();
-    await expect.element(screen.getByText("You give")).toBeVisible();
+    await expect.element(screen.getByText("Input")).toBeVisible();
+    await expect.element(screen.getByText("Required information")).toBeVisible();
   });
 
   it("runs the job from its Run, not from its name", async () => {
@@ -76,7 +76,7 @@ describe("SectionJobs tool rows", () => {
     const fitAndMass = HARDWARE_ACTIONS.filter((action) => action.section === "fit-mass");
     const fit = fitAndMass.find((job) => job.id === "fit")!;
     const mass = fitAndMass.find((job) => job.id === "mass")!;
-    const line = "Works on an assembly. Open one to use it.";
+    const line = "Works on an assembly. None is open.";
     await using screen = await renderSection(
       false,
       onRun,

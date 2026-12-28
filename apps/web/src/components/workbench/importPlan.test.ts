@@ -116,7 +116,7 @@ describe("naming and counting", () => {
         file("/x.jpg", "photo"),
       ]),
     ).toBe("2 models, 1 parts list, 1 photo");
-    expect(describeCounts([])).toBe("Nothing yet");
+    expect(describeCounts([])).toBe("None");
   });
 });
 

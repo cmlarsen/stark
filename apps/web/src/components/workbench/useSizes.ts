@@ -9,7 +9,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const failure = (reply: unknown) =>
   isRecord(reply) && typeof reply.error === "string"
     ? reply.error
-    : "Stark's CAD service did not answer.";
+    : "The CAD service is not responding.";
 
 /** One project folder's named sizes, or why they could not be read. */
 export type FolderSizes = {

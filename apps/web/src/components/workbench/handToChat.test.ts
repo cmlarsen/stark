@@ -54,7 +54,7 @@ describe("handing a job to the chat", () => {
     handToChat(ref, "Run FEA on bracket.step");
     expect(state.sent).toBe(false);
     expect(add).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "The chat is waiting on you" }),
+      expect.objectContaining({ title: "The chat is waiting for a reply" }),
     );
   });
 
@@ -70,7 +70,7 @@ describe("handing a job to the chat", () => {
   it("refuses a view's Send the chat cannot take now, so the view says so", () => {
     const { state, ref } = composer("", false);
     expect(() => sendViewMessage(ref, "Fillet this edge 2 mm")).toThrow(
-      "The chat is waiting on you",
+      "The chat is waiting for a reply",
     );
     expect(state.sent).toBe(false);
   });

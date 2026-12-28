@@ -37,16 +37,14 @@ describe("engineering step labels", () => {
     });
     expect(
       engineeringStepLabel(`${venv.replace(" -m cadgen.cli", "")} "src/gusset plate.py"`).done,
-    ).toBe("Worked on the design");
+    ).toBe("Modified the design");
   });
 
   it("files everyday shell work under plain words", () => {
-    expect(engineeringStepLabel("ls -la parts/STEP").done).toBe("Looked through the project");
-    expect(engineeringStepLabel("mkdir -p plans").done).toBe("Organized the project's files");
-    expect(engineeringStepLabel("git add -A && git commit -m wip").done).toBe(
-      "Recorded the project's history",
-    );
-    expect(engineeringStepLabel("make -j8").done).toBe("Worked on the design");
+    expect(engineeringStepLabel("ls -la parts/STEP").done).toBe("Searched the project");
+    expect(engineeringStepLabel("mkdir -p plans").done).toBe("Organized files");
+    expect(engineeringStepLabel("git add -A && git commit -m wip").done).toBe("Updated versions");
+    expect(engineeringStepLabel("make -j8").done).toBe("Modified the design");
   });
 });
 
@@ -96,13 +94,13 @@ describe("engineering group labels", () => {
 describe("engineering tool labels", () => {
   it("names the CAD viewer's tools by what they did, however the provider spelled them", () => {
     expect(engineeringToolLabel("mcp__t3-code__text-to-cad__cad_view")).toEqual({
-      done: "Looked at the model",
-      doing: "Looking at the model",
+      done: "Viewed the model",
+      doing: "Viewing the model",
     });
     expect(engineeringToolLabel("t3-code.text-to-cad__cad_show")?.done).toBe("Showed the model");
     expect(engineeringToolLabel("cad.cad_open")?.done).toBe("Opened the model in the viewer");
     expect(engineeringToolLabel("Text to cad cad screenshot")?.doing).toBe(
-      "Taking a picture of the model",
+      "Capturing an image of the model",
     );
   });
 
@@ -135,8 +133,8 @@ describe("the skills' tools and exports in an engineer's words", () => {
     expect(engineeringStepLabel("cad kicad_sch erc board.kicad_sch").done).toBe(
       "Checked the schematic",
     );
-    expect(engineeringStepLabel("python scripts/helpers/fit.py").done).toBe("Worked on the design");
-    expect(engineeringStepLabel("cadgen tidy").done).toBe("Worked on the design");
+    expect(engineeringStepLabel("python scripts/helpers/fit.py").done).toBe("Modified the design");
+    expect(engineeringStepLabel("cadgen tidy").done).toBe("Modified the design");
   });
 
   it("reads the cad command line as the engine's verbs, in any spelling", () => {
@@ -152,14 +150,12 @@ describe("the skills' tools and exports in an engineer's words", () => {
       "Read the L bracket",
     );
     expect(engineeringStepLabel("cad snapshot parts/l_bracket.py --view iso").done).toBe(
-      "Took a picture of the model",
+      "Captured an image of the model",
     );
     expect(
       engineeringStepLabel(".venv/bin/python -m cad_server.cli fea solve l_bracket.step").done,
     ).toBe("FEA study on the L bracket");
-    expect(engineeringStepLabel("/Users/amy/.local/bin/cad tidy").done).toBe(
-      "Worked on the design",
-    );
+    expect(engineeringStepLabel("/Users/amy/.local/bin/cad tidy").done).toBe("Modified the design");
   });
 
   it("reads text-to-cad 0.11's commands, the document's type first", () => {
@@ -189,7 +185,15 @@ describe("the skills' tools and exports in an engineer's words", () => {
         .done,
     ).toBe("Exported the model as GLB");
     expect(engineeringStepLabel("cad step snapshot parts/clip.step out/clip.png").done).toBe(
-      "Took a picture of the model",
+      "Captured an image of the model",
     );
+  });
+});
+
+describe("the Print page's tools", () => {
+  it("read as what they do, however the name is spelled", () => {
+    for (const name of ["mcp__t3-code__print__print_prepare", "print print prepare"])
+      expect(engineeringToolLabel(name)?.doing).toBe("Slicing the part");
+    expect(engineeringToolLabel("print")).toBeNull();
   });
 });

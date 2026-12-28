@@ -49,13 +49,25 @@ export const makeStudioProjectPolicy = Effect.fn("RuntimePolicyV2.makeStudioProj
         if (match === null) return {};
         // The project's own folder under Studio's projects folder (an absolute path the server made).
         const record = `${folder.replace(/[\\/]+$/, "")}/${match.id}`;
-        // The person's name on every drawing, read each turn so a change in Settings reaches every project.
-        const titleBlock = Option.isNone(settings)
+        // The person's name on every drawing and their printer, read each turn so a change in Settings
+        // reaches every project.
+        const person = Option.isNone(settings)
           ? null
           : yield* settings.value.getSettings.pipe(
               Effect.map((current) => ({
-                company: current.titleBlockCompany,
-                drawnBy: current.titleBlockDrawnBy,
+                titleBlock: {
+                  company: current.titleBlockCompany,
+                  drawnBy: current.titleBlockDrawnBy,
+                },
+                printer: {
+                  kind: current.printerKind,
+                  name: current.printerName,
+                  buildSize: current.printerBuildSize,
+                  nozzle: current.printerNozzle,
+                  materials: current.printerMaterials,
+                  clearance: current.printerClearance,
+                  limits: current.printerLimits,
+                },
               })),
               Effect.orElseSucceed(() => null),
             );
@@ -65,8 +77,9 @@ export const makeStudioProjectPolicy = Effect.fn("RuntimePolicyV2.makeStudioProj
             match.project,
             root,
             `${record}/project.json`,
-            titleBlock,
+            person?.titleBlock ?? null,
             studioConceptsFolder(folder, match.id, input.thread.id),
+            person?.printer ?? null,
           ),
         };
       }).pipe(

@@ -9,7 +9,8 @@ import * as NodeReadline from "node:readline";
 import * as NodeTest from "node:test";
 
 import { readPath, readStats } from "./gcode.mjs";
-import { qualityFits, readWarnings } from "./slicers.mjs";
+import { meshOf, orientations, turn, turnsFor, writeStl } from "./orient.mjs";
+import { buildSize, qualityFits, readWarnings } from "./slicers.mjs";
 
 const GCODE = `G90\nM83\n;TYPE:Skirt/Brim\nG1 X10 Y10 Z0.2\nG1 X60 Y10 E1\n;TYPE:External perimeter\nG1 X20 Y20\nG1 X40 Y20 E1\nG3 X20 Y20 I-10 J0 E1\nG1 Z0.4\nG1 X40 Y20 E1\n; filament used [g] = 1.23\n; estimated printing time (normal mode) = 4m 5s\n; gcode_flavor = FLAVOR\n; nozzle_diameter = 0.4\n`;
 
@@ -43,6 +44,62 @@ test("keeps the whole warning block", () => {
     "Low bed adhesion",
     "Consider enabling supports.",
   ]);
+});
+
+/** A box from the origin, as the triangles of an STL. */
+function box(x, y, z, at = [0, 0, 0]) {
+  const corner = (i) => [i & 1 ? x : 0, i & 2 ? y : 0, i & 4 ? z : 0].map((n, k) => n + at[k]);
+  const quads = [
+    [0, 2, 3, 1],
+    [4, 5, 7, 6],
+    [0, 1, 5, 4],
+    [2, 6, 7, 3],
+    [0, 4, 6, 2],
+    [1, 3, 7, 5],
+  ];
+  return quads.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap(corner));
+}
+const span = (mesh) =>
+  [0, 1, 2].map((axis) => {
+    const along = [...mesh].filter((_, i) => i % 3 === axis);
+    return Math.max(...along) - Math.min(...along);
+  });
+
+test("turns any side of a part down onto the plate", () => {
+  for (const side of [
+    [0, 0, -1],
+    [0, 0, 1],
+    [1, 0, 0],
+    [0, -1, 0],
+    [0.6, 0, 0.8],
+    [0.48, -0.6, 0.64],
+  ]) {
+    const { rotateX, rotateY } = turnsFor(side);
+    // The far end of a line along that side must land below where it starts.
+    const line = turn(Float64Array.from([0, 0, 0, ...side.map((n) => n * 10)]), rotateX, rotateY);
+    [0, 0, 10, 0, 0, 0].forEach((n, i) => assert.ok(Math.abs(line[i] - n) < 0.01, `${side}`));
+  }
+});
+test("a hook lies on its side: flat, stable and with nothing to support", () => {
+  // Back plate, arm and lip, all 14 mm wide along Y.
+  const hook = Float64Array.from([
+    ...box(4, 14, 60),
+    ...box(20, 14, 4, [4, 0, 0]),
+    ...box(4, 14, 14, [24, 0, 0]),
+  ]);
+  const ways = orientations(hook);
+  assert.deepEqual(ways[0].sideDown.map(Math.abs), [0, 1, 0]);
+  assert.equal(ways[0].height, 14);
+  assert.equal(ways[0].overhang, 0);
+  assert.equal(ways[0].stable, true);
+  const { rotateX, rotateY } = ways[0];
+  assert.deepEqual(span(turn(hook, rotateX, rotateY)).map(Math.round), [28, 60, 14]);
+  const onItsBack = ways.find((way) => way.sideDown[0] === -1);
+  assert.ok(onItsBack.overhang >= 140, "the lip hangs over the arm");
+});
+test("a part whose middle is past its foot is not stable", () => {
+  const tee = Float64Array.from([...box(4, 4, 20), ...box(60, 4, 4, [4, 0, 16])]);
+  assert.equal(orientations(tee, 9).find((way) => way.sideDown[2] === -1).stable, false);
 });
 
 const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "print-test-"));
@@ -98,13 +155,23 @@ before(async () => {
 if [ "$1" = "--query-print-filament-profiles" ]; then echo '{"print_profiles":[{"name":"Fine","filament_profiles":["PLA","PETG"]}]}'; exit 0; fi
 case "$*" in *--info*) printf "size_x = 30.0\\nsize_y = 35.04\\nsize_z = 1.0\\n"; exit 0;; esac
 echo "$@" >> "${dir}/args"
-while [ $# -gt 0 ]; do [ "$1" = "--output" ] && out="$2"; shift; done
+while [ $# -gt 0 ]; do [ "$1" = "--output" ] && out="$2"; last="$1"; shift; done
+cp "$last" "${dir}/sent.stl"
 echo "print warning: Low bed adhesion"
 cp "${dir}/out.gcode" "$out"\n`,
     { mode: 0o755 },
   );
   NodeFS.mkdirSync(NodePath.join(dir, "presets/printer"), { recursive: true });
-  NodeFS.writeFileSync(NodePath.join(dir, "presets/printer/Mine.ini"), "");
+  NodeFS.writeFileSync(
+    NodePath.join(dir, "presets/printer/Mine.ini"),
+    "bed_shape = 0x0,250x0,250x210,0x210\nmax_print_height = 210\nnozzle_diameter = 0.6\nprinter_technology = FFF\n",
+  );
+  NodeFS.mkdirSync(NodePath.join(dir, "presets/filament"));
+  for (const [name, type] of Object.entries({ Soft: "FLEX", Blue: "PETG", Red: "PETG" }))
+    NodeFS.writeFileSync(
+      NodePath.join(dir, `presets/filament/${name}.ini`),
+      `filament_type = ${type}\n`,
+    );
   NodeFS.writeFileSync(
     NodePath.join(dir, "presets/PrusaSlicer.ini"),
     "[presets]\nprinter = Mine\nprint = Fine\nfilament = PETG\n",
@@ -145,6 +212,13 @@ cp "${dir}/out.gcode" "$out/plate_1.gcode"\n`,
       filament: { a: filament("PLA @Prusa"), b: filament("PETG @Prusa") },
     },
   });
+  // Built-in machines hold their figures up the presets they are based on.
+  put("system/Prusa/machine/Prusa MK3S 0.4 nozzle.json", {
+    inherits: "fdm_common",
+    printable_area: ["0x0", "250x0", "250x210", "0x210"],
+    nozzle_diameter: ["0.4"],
+  });
+  put("system/Prusa/machine/fdm_common.json", { printable_height: "210", nozzle_diameter: ["9"] });
   put("user/default/process/Strong.json", {
     name: "Strong",
     inherits: "0.20mm @MK3S",
@@ -204,7 +278,13 @@ const go = async (more = {}) => {
 test("only the page can start, stop or connect", async () => {
   const { tools } = await call("tools/list");
   const agent = tools.filter((t) => !t._meta?.ui?.visibility).map((t) => t.name);
-  assert.deepEqual(agent.sort(), ["print_open", "print_options", "print_prepare", "print_status"]);
+  assert.deepEqual(agent.sort(), [
+    "print_open",
+    "print_options",
+    "print_orientations",
+    "print_prepare",
+    "print_status",
+  ]);
 });
 test("slices with the last used presets and keeps the slicer's warning", async () => {
   const j = await prepare({ infill: 20, supports: "auto" });
@@ -225,25 +305,25 @@ test("starts only when every check passes", async () => {
   await call("panel_connect", { address: `127.0.0.1:${web.address().port}` });
   await assert.rejects(go({ plateClear: false }), /plate is empty/);
   await assert.rejects(go({ material: "PLA" }), /filament/);
-  await assert.rejects(go({ job: "old" }), /changed/);
+  await assert.rejects(go({ job: "old" }), /has changed/);
   state = "printing";
-  await assert.rejects(go(), /already printing/);
+  await assert.rejects(go(), /printer is busy/);
   state = "standby";
   reach = [50, 50, 50];
-  await assert.rejects(go(), /reaches past/);
+  await assert.rejects(go(), /does not fit the printer/);
   reach = [250, 210, 210];
   sizeOff = 1;
-  await assert.rejects(go(), /doesn't match/);
+  await assert.rejects(go(), /does not match/);
   sizeOff = 0;
   afterUpload = "printing";
-  await assert.rejects(go(), /already printing/);
+  await assert.rejects(go(), /printer is busy/);
   afterUpload = null;
   state = "standby";
   const j = await prepare();
   NodeFS.utimesSync(model, 2_000_000_000, 2_000_000_000);
   await assert.rejects(
     call("panel_start", { job: j.id, material: j.material, plateClear: true }),
-    /changed after/,
+    /changed since/,
   );
   assert.equal(started(), 0);
   assert.equal((await go()).started, true);
@@ -263,6 +343,49 @@ test("a built-in Orca quality is matched to the printer by its name", () => {
   assert.equal(qualityFits("0.20mm Standard @MK3.5", mk3, "0.4"), false);
   assert.equal(qualityFits("0.20mm Standard @MK3S", "Prusa MK3S 0.6 nozzle", "0.6"), false);
 });
+test("a slicer with no printer set up is passed over for one that has", async () => {
+  const [orca, away] = [NodePath.join(dir, "orca"), NodePath.join(dir, "orca-away")];
+  NodeFS.renameSync(orca, away);
+  await prepare();
+  const file = NodePath.join(dir, "data/print-settings.json");
+  const settings = JSON.parse(NodeFS.readFileSync(file, "utf8"));
+  NodeFS.writeFileSync(file, JSON.stringify({ ...settings, slicer: "orcaslicer" }));
+  assert.equal((await prepare()).slicer, "PrusaSlicer");
+  // Asked for by name, it says what is missing, and the page still has the other to go back to.
+  await assert.rejects(
+    call("print_prepare", { slicer: "orcaslicer" }),
+    /No printer is set up in Orca/,
+  );
+  const { choices, job } = await call("panel_state", { revision: -1 });
+  assert.equal(choices.slicer, "prusaslicer");
+  assert.equal(job, null);
+  NodeFS.renameSync(away, orca);
+});
+
+test("tells Settings what each slicer says of its printers", async () => {
+  assert.deepEqual(buildSize(["-90x-90", "90x90"], "180.5"), [180, 180, 180]);
+  assert.equal(buildSize([""], undefined), null);
+  const { machines } = await call("panel_machine");
+  assert.deepEqual(machines, [
+    {
+      slicer: "PrusaSlicer",
+      name: "Mine",
+      kind: "fdm",
+      size: [250, 210, 210],
+      nozzle: 0.6,
+      materials: ["PETG", "TPU"],
+    },
+    {
+      slicer: "OrcaSlicer",
+      name: "Prusa MK3S 0.4 nozzle",
+      kind: "fdm",
+      size: [250, 210, 210],
+      nozzle: 0.4,
+      materials: [],
+    },
+  ]);
+});
+
 test("OrcaSlicer: the person's presets, on a copy of their settings", async () => {
   await call("print_open", { part: model });
   const list = await call("print_options", { slicer: "orcaslicer" });
@@ -290,4 +413,46 @@ test("OrcaSlicer: the person's presets, on a copy of their settings", async () =
   assert.equal((await call("print_prepare")).quality, "Strong");
   assert.equal((await call("print_prepare", { slicer: "prusaslicer" })).material, "PETG");
   await assert.rejects(call("print_prepare", { slicer: "other" }), /no slicer/);
+});
+
+test("the agent sets a part up once, and its choice is used until the shape changes", async () => {
+  NodeFS.writeFileSync(NodePath.join(dir, "out.gcode"), GCODE.replace("FLAVOR", "klipper"));
+  model = NodePath.join(dir, "bar.stl");
+  writeStl(model, Float64Array.from(box(10, 20, 60)));
+  const printArgs = () =>
+    NodeFS.readFileSync(NodePath.join(dir, "args"), "utf8").trim().split("\n").at(-1);
+  const page = () => call("panel_state", { revision: -1 });
+
+  // Print pressed: the agent is asked once, and meanwhile the bar lies flat with a brim it was warned to need.
+  assert.deepEqual(await call("panel_ask", { part: model }), { ask: true });
+  assert.deepEqual(await call("panel_ask", { part: model }), { ask: false });
+  await call("panel_slice", {});
+  assert.deepEqual(
+    span(meshOf(NodePath.join(dir, "sent.stl")))
+      .map(Math.round)
+      .toSorted(),
+    [10, 20, 60].toSorted(),
+  );
+  assert.equal(Math.round(span(meshOf(NodePath.join(dir, "sent.stl")))[2]), 10);
+  assert.match(printArgs(), /--brim-width=5/);
+  assert.ok(!printArgs().includes("--rotate"), "Stark turns the part, not the slicer");
+  assert.deepEqual((await page()).job.setup, { by: "automatic", reason: null, waiting: true });
+
+  const { orientations: ways } = await call("print_orientations");
+  assert.ok(ways.length > 1);
+  const reason = "Upright, so the holes print round.";
+  await call("print_prepare", { rotateX: 0, rotateY: 0, supports: "none", brim: 3, reason });
+  assert.equal(Math.round(span(meshOf(model))[2]), 60);
+  assert.deepEqual((await page()).job.setup, { by: "agent", reason, waiting: false });
+  assert.deepEqual(await call("panel_ask", { part: model }), { ask: false });
+
+  // The person changes one thing: the rest of the setup stays, and null puts one back.
+  await call("panel_slice", { infill: 30 });
+  assert.match(printArgs(), /--support-material=0 --fill-density=30% --brim-width=3/);
+  await call("panel_slice", { infill: null });
+  assert.ok(!printArgs().includes("--fill-density"));
+  assert.equal((await page()).job.setup.reason, reason);
+
+  writeStl(model, Float64Array.from(box(10, 20, 50)));
+  assert.deepEqual(await call("panel_ask", { part: model }), { ask: true });
 });

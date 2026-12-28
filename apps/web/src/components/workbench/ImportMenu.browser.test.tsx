@@ -14,8 +14,8 @@ describe("Stark's one Import menu", () => {
     await using screen = await render(<ImportMenu actions={actions} />);
     await screen.getByRole("button").click();
     await expect.element(page.getByRole("menuitem").first()).toBeVisible();
-    expect(menuItems()).toEqual(["Files or a folder", "Scan this computer"]);
-    await page.getByRole("menuitem", { name: "Scan this computer" }).click();
+    expect(menuItems()).toEqual(["Files or folder…", "Scan computer…"]);
+    await page.getByRole("menuitem", { name: "Scan computer…" }).click();
     expect(actions.scan).toHaveBeenCalledOnce();
     expect(actions.pick).not.toHaveBeenCalled();
   });
@@ -24,9 +24,9 @@ describe("Stark's one Import menu", () => {
     const actions = { scan: vi.fn(), pick: vi.fn(async () => undefined), restore: vi.fn() };
     await using screen = await render(<ImportMenu actions={actions} />);
     await screen.getByRole("button").click();
-    await expect.element(page.getByRole("menuitem", { name: "Restore a backup" })).toBeVisible();
-    expect(menuItems()).toEqual(["Files or a folder", "Scan this computer", "Restore a backup"]);
-    await page.getByRole("menuitem", { name: "Restore a backup" }).click();
+    await expect.element(page.getByRole("menuitem", { name: "Restore backup…" })).toBeVisible();
+    expect(menuItems()).toEqual(["Files or folder…", "Scan computer…", "Restore backup…"]);
+    await page.getByRole("menuitem", { name: "Restore backup…" }).click();
     expect(actions.restore).toHaveBeenCalledOnce();
     await expect.element(page.getByRole("menuitem").first()).not.toBeInTheDocument();
     await screen.rerender(
@@ -43,9 +43,9 @@ describe("Stark's one Import menu", () => {
       <StartChoices onNewPart={vi.fn()} newPartBusy={false} importActions={actions} />,
     );
     expect(screen.container.textContent).not.toContain("Describe it to the AI");
-    await screen.getByRole("button", { name: /^Import a STEP/ }).click();
+    await screen.getByRole("button", { name: /^Import STEP file/ }).click();
     await expect.element(page.getByRole("menuitem").first()).toBeVisible();
-    expect(menuItems()).toEqual(["Files or a folder", "Scan this computer"]);
+    expect(menuItems()).toEqual(["Files or folder…", "Scan computer…"]);
   });
 
   it("says where each item lands when given hints, and the trigger says into this project", async () => {
@@ -53,7 +53,7 @@ describe("Stark's one Import menu", () => {
     await using screen = await render(
       <ImportMenu
         actions={actions}
-        hints={{ pick: "Copied into Phone stand", scan: "Makes new projects" }}
+        hints={{ pick: "Copied into Phone stand", scan: "Creates new projects" }}
       />,
     );
     const trigger = screen.getByRole("button");
@@ -61,8 +61,8 @@ describe("Stark's one Import menu", () => {
     await trigger.click();
     await expect.element(page.getByRole("menuitem").first()).toBeVisible();
     expect(menuItems()).toEqual([
-      "Files or a folderCopied into Phone stand",
-      "Scan this computerMakes new projects",
+      "Files or folder…Copied into Phone stand",
+      "Scan computer…Creates new projects",
     ]);
   });
 
@@ -70,6 +70,6 @@ describe("Stark's one Import menu", () => {
     await using screen = await render(
       <StartChoices onNewPart={vi.fn()} newPartBusy={false} importActions={null} />,
     );
-    await expect.element(screen.getByRole("button", { name: /^Import a STEP/ })).toBeDisabled();
+    await expect.element(screen.getByRole("button", { name: /^Import STEP file/ })).toBeDisabled();
   });
 });

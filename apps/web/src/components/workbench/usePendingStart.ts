@@ -128,15 +128,15 @@ function pressSendWhileHeld(composerRef: ComposerHandleRef, message: string): vo
         toastManager.add({
           type: "warning",
           title: NO_AGENT,
-          description: `Your message is in the chat box. Sign in from ${OPEN_AGENTS} there, then send it.`,
+          description: `The message is in the chat box. Sign in from ${OPEN_AGENTS}, then send it.`,
         });
         return;
       }
       if (last) {
         toastManager.add({
           type: "warning",
-          title: "Your message is not sent yet",
-          description: "It is in the chat box. Send it when the chat is ready.",
+          title: "Message not sent",
+          description: "The message is in the chat box. Send it when the chat is ready.",
         });
         return;
       }

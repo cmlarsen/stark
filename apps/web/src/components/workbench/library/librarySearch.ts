@@ -89,7 +89,7 @@ export function skillGroup(skill: string): LibraryGroup {
 }
 
 /**
- * The footer link "See what each makes" under a Toolbox tab: the Toolbox page on that tab's
+ * The footer link "Show examples" under a Toolbox tab: the Toolbox page on that tab's
  * shelf. Its Make one comes back to `from` only while the workspace has a New to take the request
  * (`workspaceOpen`, as ⌘K's Library does); from elsewhere it goes to Home's.
  */

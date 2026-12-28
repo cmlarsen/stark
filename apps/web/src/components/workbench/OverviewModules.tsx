@@ -161,6 +161,8 @@ function Photo(props: {
   readonly threadRef: ScopedThreadRef;
   readonly root: string;
   readonly path: string;
+  /** Shown whole, not cropped to the card: a sketch or a drawing's edges matter. */
+  readonly whole: boolean;
 }) {
   const resource = workspaceAssetResource({
     kind: "workspace-file",
@@ -173,7 +175,12 @@ function Photo(props: {
   const [failed, setFailed] = useState(false);
   if (url._tag !== "Success" || failed) return null;
   return (
-    <img src={url.url} alt="" className="size-full object-cover" onError={() => setFailed(true)} />
+    <img
+      src={url.url}
+      alt=""
+      className={cn("size-full", props.whole ? "object-contain" : "object-cover")}
+      onError={() => setFailed(true)}
+    />
   );
 }
 
@@ -273,6 +280,7 @@ export function FileCard(props: {
             threadRef={props.threadRef}
             root={props.root}
             path={props.file.path}
+            whole={props.file.group === "References"}
           />
         ) : (
           <Icon className={cn("size-8", fileTint(props.file.group))} aria-hidden="true" />
@@ -381,8 +389,8 @@ export function StartModule(props: {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="text-xs text-muted-foreground">
           {props.byHand
-            ? "No part yet. Start a part by hand, or describe it in the chat."
-            : "No parts yet. Describe the part in the chat and the agent drafts it, or start one by hand."}
+            ? "No parts. Create a part or describe one in the chat."
+            : "No parts. Describe a part in the chat or create one."}
         </p>
         {props.onStartPart === null ? null : (
           <Button
@@ -390,7 +398,7 @@ export function StartModule(props: {
             variant={props.byHand ? "default" : "outline"}
             onClick={props.onStartPart}
           >
-            Start a part by hand
+            Create part
           </Button>
         )}
       </div>

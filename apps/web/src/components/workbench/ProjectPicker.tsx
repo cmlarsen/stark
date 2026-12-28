@@ -45,7 +45,7 @@ export function ProjectPicker(props: {
           <Button
             variant="ghost"
             size="sm"
-            aria-label={`Project: ${chosen === null ? "a new project" : workspaceTitle(chosen.project.name, null)}. Choose another`}
+            aria-label={`Project: ${chosen === null ? "new project" : workspaceTitle(chosen.project.name, null)}. Change project`}
           />
         }
       >
@@ -77,7 +77,7 @@ export function ProjectPicker(props: {
           query={query}
           onQueryChange={setQuery}
           inputRef={input}
-          none="No projects yet."
+          none="No projects."
         />
       </PopoverPopup>
     </Popover>

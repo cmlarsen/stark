@@ -128,7 +128,7 @@ export function ProjectAbout(props: {
   const meta = props.built !== null || props.exported !== null || props.waiting > 0;
   if (props.purpose === "" && !meta) return null;
   return (
-    <section aria-label="About the project" className="flex min-w-0 flex-col gap-1">
+    <section aria-label="Project information" className="flex min-w-0 flex-col gap-1">
       {props.purpose === "" ? null : (
         <p className="text-sm text-muted-foreground">{props.purpose}</p>
       )}
@@ -148,7 +148,7 @@ export function ProjectAbout(props: {
               disabled={props.onShowChats === null}
             >
               <MessageCircleIcon />
-              Needs you: {props.waiting}
+              Waiting for reply: {props.waiting}
             </Button>
           )}
         </div>

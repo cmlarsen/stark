@@ -37,26 +37,41 @@ export function printPlan(
   return plan === null ? null : { file: inFull(plan.destination("stl")), source: plan.source };
 }
 
-/** Print it: the Print page (`studio-plugins/print`) in a tab of its own, on the part on screen. */
+/** Whether the Print page's server says the agent still has to set this part up (`panel_ask`). */
+export function needsSetup(result: unknown): boolean {
+  const reply = result as { readonly structuredContent?: { readonly ask?: unknown } } | null;
+  return reply?.structuredContent?.ask === true;
+}
+
+export const setupPrompt = (file: string) =>
+  `Set up ${file.split(/[\\/]/).at(-1)} for printing. Choose the orientation and supports.`;
+
+/**
+ * Print: the Print page (`studio-plugins/print`) in a tab of its own, on the part on screen. A part
+ * not set up yet is the agent's job too: it chooses the orientation and supports. The page shows an
+ * automatic choice until it has.
+ */
 export function PrintButton(props: {
   readonly threadRef: ScopedThreadRef;
   readonly folder: string | null;
   readonly part: string | null;
+  readonly sendMessage: (text: string) => Promise<void>;
 }) {
-  const { threadRef, folder, part } = props;
+  const { threadRef, folder, part, sendMessage } = props;
   const { environmentId } = threadRef;
   const [busy, setBusy] = useState(false);
   const exportModel = useAtomCommand(pluginEnvironment.exportModel, { reportFailure: false });
+  const request = useAtomCommand(pluginEnvironment.request, { reportFailure: false });
   const list = useEnvironmentQuery(pluginEnvironment.list({ environmentId, input: {} }));
   const choice = pluginViewsWithEntrypoint(list.data?.plugins ?? [], "thread").find(
     ({ pluginId, view }) => pluginId === "print" && view.tool === "print_open",
   );
   if (choice === undefined || folder === null || part === null) return null;
   const failed = (description: string) =>
-    toastManager.add({ type: "error", title: "Could not get this part ready", description });
+    toastManager.add({ type: "error", title: "Cannot print this part", description });
   const open = async () => {
     const plan = printPlan(folder, part, knownModelScript);
-    if (plan === null) return void failed("It has no 3D model to print yet.");
+    if (plan === null) return void failed("The part has no 3D model.");
     if (plan.source !== null) {
       setBusy(true);
       const result = await exportModel({
@@ -66,17 +81,35 @@ export function PrintButton(props: {
       setBusy(false);
       if (result._tag === "Failure") {
         const failure = squashAtomCommandFailure(result);
-        return void failed(failure instanceof Error ? failure.message : "Try again in a moment.");
+        return void failed(
+          failure instanceof Error ? failure.message : "The part could not be exported.",
+        );
       }
     }
     useRightPanelStore
       .getState()
       .openPluginApp(threadRef, agentViewSurface(choice, { part: plan.file }, null));
+    const answer = await request({
+      environmentId,
+      input: {
+        threadId: threadRef.threadId,
+        pluginId: choice.pluginId,
+        server: choice.view.server,
+        method: "tools/call",
+        params: { name: "panel_ask", arguments: { part: plan.file } },
+      },
+    });
+    if (answer._tag !== "Success" || !needsSetup(answer.value.result)) return;
+    try {
+      await sendMessage(setupPrompt(plan.file));
+    } catch (error) {
+      failed(error instanceof Error ? error.message : "The agent is not available.");
+    }
   };
   return (
     <Button size="sm" disabled={busy} onClick={() => void open()}>
       <PrinterIcon aria-hidden="true" />
-      {busy ? "Getting ready…" : "Print it"}
+      {busy ? "Exporting..." : "Print"}
     </Button>
   );
 }

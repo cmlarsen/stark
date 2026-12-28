@@ -62,7 +62,7 @@ export function useTrash(environmentId: EnvironmentId) {
         const toastId = toastManager.add({
           type: "success",
           title,
-          description: "Its chats that are running keep going.",
+          description: "Chats that are running will continue.",
           actionProps: {
             children: "Undo",
             onClick: () => {

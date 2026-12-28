@@ -11,7 +11,8 @@ export interface StudioImportBridge {
     readonly files: ReadonlyArray<ImportFile>;
     readonly truncated: boolean;
   }>;
-  pick(): Promise<ReadonlyArray<string>>;
+  /** The file dialog, its title and button `label` (Import when not given). */
+  pick(label?: string): Promise<ReadonlyArray<string>>;
   copy(sources: ReadonlyArray<string>, folder: string): Promise<ReadonlyArray<string>>;
   pickFolder?(title: string, buttonLabel: string): Promise<string | null>;
   backUp?(
@@ -29,6 +30,16 @@ export interface StudioImportBridge {
   savePdf?(html: string, path: string): Promise<void>;
   /** A PDF on this computer, to draw its pages (`drawingPages.ts`). */
   readPdf?(path: string): Promise<Uint8Array>;
+  /** Copies and writes files into a project's References (`attachToReferences.ts`). */
+  addReferences?(
+    folder: string,
+    paths: ReadonlyArray<string>,
+    files: ReadonlyArray<{ readonly name: string; readonly bytes: Uint8Array }>,
+  ): Promise<{ readonly paths: ReadonlyArray<string>; readonly files: ReadonlyArray<string> }>;
+  /** Moves a reference to the Trash, by its full path. */
+  removeReference?(path: string): Promise<void>;
+  /** Takes up the drawing tool of the CAD view at this frame URL; false when it has none ready. */
+  markUp?(view: string): Promise<boolean>;
 }
 
 /** Null outside the desktop app (the hosted or a remote web app), where Import is not offered. */

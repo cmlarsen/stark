@@ -20,3 +20,7 @@ export function usualGeneralTolerance(standard: DraftingStandard, units: Project
   if (standard === "ISO") return "ISO 2768-m";
   return units === "in" ? "±.005" : "±0.1";
 }
+
+/** The person's own 3D printer: by filament (FDM) or resin. */
+export const PrinterKind = Schema.Literals(["fdm", "resin"]);
+export type PrinterKind = typeof PrinterKind.Type;

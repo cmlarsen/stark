@@ -157,20 +157,20 @@ export async function buildPart(input: {
       : otherwise;
   const asked = await input.post("/api/v1/local/edit/change", { file: input.script, build: true });
   if (!isRecord(asked) || asked.ok !== true) {
-    return { error: said(asked, "Stark's CAD service did not answer.") };
+    return { error: said(asked, "The CAD service is not responding.") };
   }
   const deadline = now() + PART_BUILD_MS;
   for (;;) {
     const probe = await input.post("/api/v1/local/edit/state", { file: input.script, probe: true });
     if (!isRecord(probe) || probe.ok !== true) {
-      return { error: said(probe, "Stark's CAD service did not answer.") };
+      return { error: said(probe, "The CAD service is not responding.") };
     }
     if (typeof probe.partError === "string") return { error: probe.partError };
     if (probe.partBuilt === true && typeof probe.document === "string") {
       return { id: probe.document };
     }
-    if (probe.partBuilding !== true) return { error: "The build ended without a part." };
-    if (now() >= deadline) return { error: "The part took too long to build." };
+    if (probe.partBuilding !== true) return { error: "The build did not create a part." };
+    if (now() >= deadline) return { error: "The build timed out." };
     await wait(PART_BUILD_POLL_MS);
   }
 }
@@ -200,7 +200,7 @@ export async function makeNewPart<Ref>(steps: {
   try {
     name = untitledName(await steps.names());
   } catch (error) {
-    steps.failed("Could not make the part", error);
+    steps.failed("Cannot create the part", error);
     return;
   }
   // Set by the folder's step and the chat's, read once the project is made.
@@ -225,14 +225,14 @@ export async function makeNewPart<Ref>(steps: {
       },
     });
   } catch (error) {
-    steps.failed("Could not make the part", error);
+    steps.failed("Cannot create the part", error);
     return;
   }
   const opened = starter.chat;
   const script = starter.script;
   if (script === null) {
     if (starter.error !== null) {
-      steps.failed(`Made ${name}, but its starter part could not be written`, starter.error);
+      steps.failed(`${name} was created, but its part cannot be written`, starter.error);
     }
     return;
   }
@@ -240,7 +240,7 @@ export async function makeNewPart<Ref>(steps: {
   await buildThenSwap({
     ref: opened.ref,
     script,
-    failedTitle: `Made ${name}, but its part did not build`,
+    failedTitle: `${name} was created, but its part cannot be built`,
     build: steps.build,
     openPart: steps.openPart,
     failed: steps.failed,

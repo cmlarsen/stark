@@ -68,8 +68,8 @@ export function StartChoices(props: {
   const importCard = (
     <StartChoice
       icon={FileInputIcon}
-      label="Import a STEP"
-      note={props.importActions === null ? NEEDS_DESKTOP_APP : "Or drop files here."}
+      label="Import STEP file…"
+      note={props.importActions === null ? NEEDS_DESKTOP_APP : "You can also drop files here."}
       disabled={props.importActions === null}
     />
   );
@@ -79,11 +79,7 @@ export function StartChoices(props: {
         icon={KIND_ICONS.CAD}
         tint={fileTint("CAD")}
         label="New part"
-        note={
-          props.newPartBusy
-            ? "Making the part…"
-            : "Opens with the CAD tools, on a block to shape by its sizes."
-        }
+        note={props.newPartBusy ? "Creating part…" : "Creates a block and opens the CAD tools."}
         busy={props.newPartBusy}
         onChoose={props.onNewPart}
       />
@@ -125,8 +121,8 @@ function ExampleTiles(props: { readonly examples: ReadonlyArray<StudioSample> })
 export function StartExamples(props: { readonly examples: ReadonlyArray<StudioSample> }) {
   if (props.examples.length === 0) return null;
   return (
-    <section aria-label="Get started" className={SECTION_STACK}>
-      <h2 className={MODULE_HEADING}>Get started</h2>
+    <section aria-label="Examples" className={SECTION_STACK}>
+      <h2 className={MODULE_HEADING}>Examples</h2>
       <ExampleTiles examples={props.examples} />
     </section>
   );
@@ -143,7 +139,7 @@ export function GetStarted(props: { readonly examples: ReadonlyArray<StudioSampl
   if (props.examples.length === 0) return null;
   return (
     <OverviewModule
-      title="Get started"
+      title="Examples"
       folded={folded}
       onFold={() => {
         setFolded(!folded);
@@ -152,7 +148,7 @@ export function GetStarted(props: { readonly examples: ReadonlyArray<StudioSampl
       action={
         props.examples.length <= STRIP_EXAMPLES ? undefined : (
           <HeadingLink
-            label={allShown ? "Fewer examples" : "All examples"}
+            label={allShown ? "Show fewer" : "Show all"}
             onClick={() => setAllShown(!allShown)}
           />
         )

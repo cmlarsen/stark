@@ -74,13 +74,13 @@ describe("backup", () => {
     ).toEqual({ available: true, note: null, signIn: false });
     expect(githubChoice({ ...ready, folder: { isRepo: true, hasRemote: true } })).toEqual({
       available: false,
-      note: "This folder already has a repository of its own, so Stark leaves it alone.",
+      note: "This folder already has a GitHub repository.",
       signIn: false,
     });
     // Not signed in says so in plain words, and offers Sign in with GitHub.
     expect(githubChoice({ ...ready, signedIn: false, account: null })).toEqual({
       available: false,
-      note: "Not signed in to GitHub on this computer yet.",
+      note: "Not signed in to GitHub.",
       signIn: true,
     });
     expect(githubChoice({ ...ready, folders: 2 }).available).toBe(false);

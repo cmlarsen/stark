@@ -10,3 +10,6 @@ export const STUDIO_OPEN_FILE_CHANNEL = "studio:open-file";
 export const STUDIO_WRITE_DRAWING_PAGES_CHANNEL = "studio:write-drawing-pages";
 export const STUDIO_SAVE_PDF_CHANNEL = "studio:save-pdf";
 export const STUDIO_READ_PDF_CHANNEL = "studio:read-pdf";
+export const STUDIO_ADD_REFERENCES_CHANNEL = "studio:add-references";
+export const STUDIO_REMOVE_REFERENCE_CHANNEL = "studio:remove-reference";
+export const STUDIO_MARK_UP_CHANNEL = "studio:mark-up";

@@ -51,7 +51,7 @@ export function ViewContextChip(props: {
               <button
                 type="button"
                 data-view-context=""
-                aria-label={`${names === "" ? "" : `${names}, `}${context.count}: select them in the model`}
+                aria-label={`${names === "" ? "" : `${names}, `}${context.count}: select in model`}
                 className={CHAT_PILL_BUTTON}
                 onClick={() => {
                   frontSelectView(threadKey, context.file);
@@ -76,16 +76,14 @@ export function ViewContextChip(props: {
               </li>
             ))}
           </ul>
-          {canSelect ? (
-            <p className="pt-1 text-muted-foreground">Select them in the model</p>
-          ) : null}
+          {canSelect ? <p className="pt-1 text-muted-foreground">Select in model</p> : null}
         </TooltipPopup>
       </Tooltip>
       {answer === undefined || answer.missing === 0 ? null : (
         <span className="basis-full text-xs text-muted-foreground">
           {answer.missing === 1
-            ? "1 pick no longer in the model"
-            : `${answer.missing} picks no longer in the model`}
+            ? "1 selected item is no longer in the model"
+            : `${answer.missing} selected items are no longer in the model`}
         </span>
       )}
     </span>

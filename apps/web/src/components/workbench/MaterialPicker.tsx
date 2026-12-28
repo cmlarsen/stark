@@ -54,7 +54,7 @@ export function MaterialPicker(props: {
             event.preventDefault();
             choose(known ?? typed);
           }}
-          placeholder="Search, or type any material"
+          placeholder="Search or enter a material"
           aria-label="Material"
         />
         <div className="mt-2 flex max-h-72 flex-col gap-2 overflow-y-auto">
@@ -91,7 +91,7 @@ export function MaterialPicker(props: {
               className={cn(rowClass, "text-muted-foreground")}
               onClick={() => choose("")}
             >
-              Clear the material
+              Clear material
             </button>
           )}
         </div>

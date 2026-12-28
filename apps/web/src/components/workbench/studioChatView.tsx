@@ -290,9 +290,9 @@ export function useStudioChatView(input: {
           id: "studio-hand-edit-note",
           variant: "info",
           icon: <PencilRulerIcon />,
-          title: gt("Your hand edits go to the AI with your next message"),
+          title: gt("Manual edits will be sent with the next message"),
           description: gt(
-            "Stark wrote what you changed into the message box, so the AI knows. There is no need to send it now; delete a line to leave it out.",
+            "The changes are listed in the message box. Delete a line to leave it out.",
           ),
         },
       ]
@@ -390,6 +390,7 @@ export function useStudioChatView(input: {
                 threadRef={activeThreadRef}
                 mutationId={input.workspaceMutationId}
                 chatBusy={chatBusy}
+                sendMessage={input.sendAppMessage}
               />
             ),
           }

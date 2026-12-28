@@ -68,7 +68,7 @@ export function OpenQuestions(props: {
                   variant={index === 0 ? "outline" : "ghost-muted"}
                   onClick={() => answer(questionAnswer(question, choice))}
                 >
-                  {index === 0 ? `Keep ${choice}` : choice}
+                  {choice}
                 </Button>
               ))}
               <Button size="sm" variant="ghost-muted" onClick={() => other(question)}>

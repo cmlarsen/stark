@@ -70,18 +70,18 @@ export function useDuplicateProject(environmentId: EnvironmentId) {
     const failed = (description: string) => {
       toastManager.update(toastId, {
         type: "error",
-        title: `Could not duplicate ${project.name}`,
+        title: `Cannot duplicate ${project.name}`,
         description,
         timeout: 8_000,
       });
       return false;
     };
     const listed = await list({ environmentId, input: { cwd: source } });
-    if (listed._tag !== "Success") return failed("Its folder could not be read.");
+    if (listed._tag !== "Success") return failed("Cannot read the project folder.");
     const created = await createNew({ environmentId, input: { name } });
     if (created._tag !== "Success") {
       const error = squashAtomCommandFailure(created);
-      return failed(error instanceof Error ? error.message : "Its folder could not be made.");
+      return failed(error instanceof Error ? error.message : "Cannot create the project folder.");
     }
     const target = created.value.workspaceRoot;
     // What the new folder starts with (its repository, Studio's own files) stays as made.
@@ -94,7 +94,7 @@ export function useDuplicateProject(environmentId: EnvironmentId) {
     try {
       await bridge.copy(sources, target);
     } catch (error) {
-      return failed(error instanceof Error ? error.message : "Its files could not be copied.");
+      return failed(error instanceof Error ? error.message : "Cannot copy the project files.");
     }
     // The new folder starts with Studio's own README, which a copy keeps aside rather than
     // overwrite: the project's README (what it is, its decisions) takes its place here.

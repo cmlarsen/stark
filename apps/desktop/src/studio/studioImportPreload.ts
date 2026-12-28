@@ -1,14 +1,17 @@
 import { ipcRenderer } from "electron";
 
 import {
+  STUDIO_ADD_REFERENCES_CHANNEL,
   STUDIO_BACKUP_CHANNEL,
   STUDIO_IMPORT_COPY_CHANNEL,
   STUDIO_IMPORT_PICK_CHANNEL,
   STUDIO_IMPORT_ROOTS_CHANNEL,
   STUDIO_IMPORT_SCAN_CHANNEL,
+  STUDIO_MARK_UP_CHANNEL,
   STUDIO_OPEN_FILE_CHANNEL,
   STUDIO_PICK_FOLDER_CHANNEL,
   STUDIO_READ_PDF_CHANNEL,
+  STUDIO_REMOVE_REFERENCE_CHANNEL,
   STUDIO_SAVE_PDF_CHANNEL,
   STUDIO_WRITE_DRAWING_PAGES_CHANNEL,
 } from "./studioImportChannels.ts";
@@ -17,7 +20,7 @@ import {
 export const studioImportBridge = {
   roots: () => ipcRenderer.invoke(STUDIO_IMPORT_ROOTS_CHANNEL),
   scan: (root: string) => ipcRenderer.invoke(STUDIO_IMPORT_SCAN_CHANNEL, root),
-  pick: () => ipcRenderer.invoke(STUDIO_IMPORT_PICK_CHANNEL),
+  pick: (label?: string) => ipcRenderer.invoke(STUDIO_IMPORT_PICK_CHANNEL, label),
   copy: (sources: ReadonlyArray<string>, folder: string) =>
     ipcRenderer.invoke(STUDIO_IMPORT_COPY_CHANNEL, sources, folder),
   pickFolder: (title: string, buttonLabel: string) =>
@@ -31,4 +34,11 @@ export const studioImportBridge = {
   ) => ipcRenderer.invoke(STUDIO_WRITE_DRAWING_PAGES_CHANNEL, folder, files),
   savePdf: (html: string, path: string) => ipcRenderer.invoke(STUDIO_SAVE_PDF_CHANNEL, html, path),
   readPdf: (path: string) => ipcRenderer.invoke(STUDIO_READ_PDF_CHANNEL, path),
+  addReferences: (
+    folder: string,
+    paths: ReadonlyArray<string>,
+    files: ReadonlyArray<{ readonly name: string; readonly bytes: Uint8Array }>,
+  ) => ipcRenderer.invoke(STUDIO_ADD_REFERENCES_CHANNEL, folder, paths, files),
+  removeReference: (path: string) => ipcRenderer.invoke(STUDIO_REMOVE_REFERENCE_CHANNEL, path),
+  markUp: (view: string) => ipcRenderer.invoke(STUDIO_MARK_UP_CHANNEL, view),
 };

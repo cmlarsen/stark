@@ -28,7 +28,7 @@ export function fileTemplate(path: string): NewTemplate {
     id: `file:${path}`,
     discipline: "Documents",
     label,
-    description: `Your template, ${name}`,
+    description: `Custom template, ${name}`,
     skill: null,
     source: "new",
     folder: "docs",

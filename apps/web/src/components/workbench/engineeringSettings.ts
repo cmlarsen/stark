@@ -87,19 +87,19 @@ const ENGINEERING_SETTINGS_COPY: ReadonlyMap<string, SettingCopy> = new Map<
     "continue-threads-after-server-update",
     {
       title: "Continue chats after restarts",
-      description: `Pick up chats that were working when ${APP_BASE_NAME} updated, crashed or restarted.`,
+      description: `Continues chats that were running when ${APP_BASE_NAME} updated, crashed or restarted.`,
     },
   ],
   [
     "text-generation-model",
-    { title: "Model for short text", description: "Names chats and writes other short text." },
+    { title: "Model for short text", description: "Used for chat names and other short text." },
   ],
   ["thread-notifications", { title: "Chat notifications" }],
   [
     "provider-update-checks",
     {
       title: "Agent update checks",
-      description: "Check whether a newer version of your AI agents is available.",
+      description: "Checks for newer versions of installed agents.",
     },
   ],
   [
@@ -107,21 +107,21 @@ const ENGINEERING_SETTINGS_COPY: ReadonlyMap<string, SettingCopy> = new Map<
     {
       title: "Resume chats after a usage limit",
       description:
-        "Carry on at the reported reset time when a chat hits a usage limit. Each chat can cancel it.",
+        "Continues a chat at the reported reset time after a usage limit. Can be cancelled in each chat.",
     },
   ],
   [
     "in-app-notifications",
     {
       description:
-        "Show a toast when another chat finishes, fails, or needs input or approval while this app has focus.",
+        "Shows a notification when another chat finishes, fails, or needs input or approval while this app has focus.",
     },
   ],
   [
     "skills-in-slash-menu",
     {
       title: "Show skills when you type /",
-      description: "Also list skills when you type / in the chat box. Typing $ always lists them.",
+      description: "Lists skills when you type / in the chat box. Typing $ always lists them.",
     },
   ],
   // The composer has no model picker here, so the model new chats start on is set under AI agents.
@@ -130,7 +130,7 @@ const ENGINEERING_SETTINGS_COPY: ReadonlyMap<string, SettingCopy> = new Map<
     {
       title: "Model",
       description:
-        "The AI model new chats start on, with its Thinking and Speed. Applies to new chats and to the open chat's next turn, except a reset.",
+        "Model, Thinking and Speed for new chats. Also applies to the next turn of the open chat, except a reset.",
     },
   ],
 ]);

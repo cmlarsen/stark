@@ -170,6 +170,11 @@ export class PrintView {
     this.draw();
   }
 
+  /** The plate and background take the page's colours, so they are drawn again when it changes. */
+  redraw() {
+    this.draw();
+  }
+
   private draw() {
     if (this.queued) return;
     this.queued = true;

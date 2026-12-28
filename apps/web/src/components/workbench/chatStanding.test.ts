@@ -49,7 +49,7 @@ describe("chatStanding", () => {
 
   it("a question waiting comes first, and only answers and approvals count as Needs you", () => {
     const asking = { ...limited, hasPendingUserInput: true };
-    expect(chatStanding(asking).text).toBe("Needs you");
+    expect(chatStanding(asking).text).toBe("Waiting for reply");
     expect(waitingChats([failed, limited, asking])).toEqual([asking]);
   });
 
@@ -57,6 +57,6 @@ describe("chatStanding", () => {
     expect(foldedStanding([chat({}), limited, failed])?.text).toBe("Failed");
     expect(foldedStanding([chat({}), limited])?.text).toBe("Usage limit");
     const asking = chat({ hasPendingApprovals: true });
-    expect(foldedStanding([failed, asking])?.text).toBe("Needs you");
+    expect(foldedStanding([failed, asking])?.text).toBe("Waiting for reply");
   });
 });

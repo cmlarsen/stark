@@ -180,9 +180,9 @@ function ToolDetails(props: {
   const { action } = props;
   const entry = entryOfAction(action.id);
   const rows: ReadonlyArray<readonly [string, string]> = [
-    ["Works on", worksOnWords(action)],
-    ...(entry === null ? [] : [["You give", entry.give] as const]),
-    ["You get", action.gets],
+    ["Input", worksOnWords(action)],
+    ...(entry === null ? [] : [["Required information", entry.give] as const]),
+    ["Output", action.gets],
     ...(action.needs === undefined ? [] : [["Needs", action.needs] as const]),
   ];
   return (
@@ -207,7 +207,7 @@ function ToolDetails(props: {
       </dl>
       {props.worksOn === null && props.partName !== null ? (
         <p className="text-xs text-muted-foreground">
-          Run asks the AI agent:{" "}
+          Request sent to the agent:{" "}
           <span className="text-foreground">“{plainPrompt(action.prompt(props.partName))}”</span>
         </p>
       ) : null}

@@ -44,8 +44,8 @@ describe("buildErrorLine", () => {
   it("leaves a reason with no Python error in it as it is", () => {
     for (const reason of [
       "part.py: the build failed",
-      "The part took too long to build.",
-      "Stark's CAD service did not answer.",
+      "The build timed out.",
+      "The CAD service is not responding.",
       "",
     ]) {
       expect(buildErrorLine(reason)).toBe(reason);

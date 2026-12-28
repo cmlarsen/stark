@@ -7,6 +7,7 @@ const { engineeringWords } = await import("./engineeringWords");
 describe("T3's words in the engineering interface", () => {
   it("names a project's chats Chats, as the Overview does", () => {
     expect(engineeringWords("Threads")).toBe("Chats");
+    expect(engineeringWords("Edit from here")).toBe("Edit message");
     expect(engineeringWords("Settings")).toBe("Settings");
   });
 });

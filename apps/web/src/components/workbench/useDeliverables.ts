@@ -40,7 +40,7 @@ export function useDeliverables(environmentId: EnvironmentId) {
       const failure = squashAtomCommandFailure(result);
       toastManager.update(toastId, {
         type: "error",
-        title: "Could not export the project",
+        title: "Cannot export the project",
         description:
           failure instanceof Error ? failure.message : "The project's files are as they were.",
         timeout: 8_000,

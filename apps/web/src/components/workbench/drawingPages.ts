@@ -67,7 +67,7 @@ async function drawPages(
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       const context = canvas.getContext("2d");
-      if (context === null) throw new Error("This computer could not draw the drawing's pages.");
+      if (context === null) throw new Error("Cannot display the drawing's pages.");
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvas, canvasContext: context, viewport }).promise;
@@ -152,7 +152,7 @@ export function drawAttachedPages(
   const readPdf = readStudioImport()?.readPdf;
   const bytesOf = async (source: File | string): Promise<ArrayBuffer> => {
     if (typeof source !== "string") return source.arrayBuffer();
-    if (readPdf === undefined) throw new Error("This Stark cannot read the PDF's pages.");
+    if (readPdf === undefined) throw new Error("Cannot read the PDF's pages.");
     const bytes = await readPdf(source);
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   };
@@ -178,21 +178,20 @@ export function drawAttachedPages(
         const scanned = index?.pages.filter((page) => !page.words).length ?? 0;
         toastManager.update(toastId, {
           type: "success",
-          title: `${name}: ${sheets} ${sheets === 1 ? "sheet" : "sheets"} ready to read`,
+          title: `${name}: ${sheets} ${sheets === 1 ? "sheet" : "sheets"} added`,
           description:
             scanned === 0
-              ? "Every callout's words came with it."
+              ? "The PDF contains text."
               : scanned === sheets
-                ? "Scanned: the agent reads the pictures."
-                : `${scanned} scanned, read from their pictures.`,
+                ? "Scanned. The agent reads the page images."
+                : `${scanned} scanned. The agent reads the page images.`,
           timeout: 6_000,
         });
       } catch (error) {
         toastManager.update(toastId, {
           type: "error",
-          title: `Could not read the sheets of ${name}`,
-          description:
-            error instanceof Error ? error.message : "The PDF is in References as it was.",
+          title: `Cannot read the sheets of ${name}`,
+          description: error instanceof Error ? error.message : "The PDF was added to References.",
           timeout: 8_000,
         });
       }

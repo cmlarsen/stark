@@ -19,12 +19,12 @@ class Moonraker {
       response = await fetch(this.base + path, { ...init, signal: AbortSignal.timeout(timeout) });
     } catch {
       throw new Error(
-        `Can't reach the printer at ${this.base}. Check that it is on and on this network.`,
+        `Cannot connect to the printer at ${this.base}. Check that it is on and on this network.`,
       );
     }
     if (response.status === 401)
       throw new Error(
-        "The printer asks for a sign-in. Add this computer to Moonraker's trusted clients.",
+        "The printer requires sign-in. Add this computer to Moonraker's trusted clients.",
       );
     if (!response.ok)
       throw new Error(
@@ -103,7 +103,7 @@ class Moonraker {
       60_000,
     );
     if (there.size !== bytes.length)
-      throw new Error("The file on the printer doesn't match. Nothing was started.");
+      throw new Error("The file on the printer does not match. The print was not started.");
   }
   begin(name) {
     return this.json(

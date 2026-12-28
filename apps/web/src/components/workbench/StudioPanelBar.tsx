@@ -11,6 +11,8 @@ import { usePanelTabShortcuts } from "./panelTabShortcuts";
 import { handToChat } from "./handToChat";
 import { surfaceFile } from "./sameFile";
 import { setSimpleView, simpleViewToggle, useSimpleView } from "./simpleView";
+import { HistoryButtons } from "./HistoryButtons";
+import { MarkUpButton } from "./MarkUpButton";
 import { PrintButton } from "./PrintButton";
 import { useSimpleLevel } from "./studioInterface";
 import { StudioNew } from "./StudioNew";
@@ -91,10 +93,9 @@ export function usePartForJobs(
 }
 
 /**
- * The workspace panel's toolbar, at the right end of its tab row: Hide or Show CAD tools where the
- * viewer in front has them (`CadToolsButton`, the one way between them), then Find (⌘K). New and
- * Import are the + after the tabs (`NewTabButton`); New's dialog and Import's stay here. ⌘K's and the Toolbox's jobs are
- * for the same part (`usePartForJobs`).
+ * The workspace panel's toolbar, at the right end of its tab row: Hide or Show CAD tools, Find (⌘K),
+ * then for the part itself Undo, Redo, Versions, Mark up and Print. New and Import are the + after
+ * the tabs (`NewTabButton`); their dialogs stay here. ⌘K's jobs are for the same part.
  */
 export function StudioPanelBar(props: {
   readonly folder: string | null;
@@ -104,6 +105,8 @@ export function StudioPanelBar(props: {
   readonly mutationId: string | null;
   /** The agent is working, or a question waits: the tour holds off (`StudioTour`). */
   readonly chatBusy: boolean;
+  /** Starts a turn in this chat, or queues it behind the one running. */
+  readonly sendMessage: (text: string) => Promise<void>;
 }) {
   const { folder, threadRef } = props;
   usePanelTabShortcuts(threadRef);
@@ -167,7 +170,21 @@ export function StudioPanelBar(props: {
       )}
       {importHost}
       {simpleLevel ? null : <FindButton />}
-      <PrintButton threadRef={threadRef} folder={folder} part={subject?.path ?? null} />
+      {folder === null ? null : (
+        <HistoryButtons
+          threadRef={threadRef}
+          folder={folder}
+          part={subject?.path ?? null}
+          mutationId={props.mutationId}
+        />
+      )}
+      <MarkUpButton view={frontView} />
+      <PrintButton
+        threadRef={threadRef}
+        folder={folder}
+        part={subject?.path ?? null}
+        sendMessage={props.sendMessage}
+      />
       {props.composerRef === null || folder === null || addPart === null ? null : (
         <StudioNew
           hideButton

@@ -49,9 +49,7 @@ function thinkingChoices(options: ReadonlyArray<Choice>, current: string | null)
 }
 
 const plainSpeedNote = (note: string) =>
-  note
-    .replace(/\b2x speed\b/i, "Twice as fast")
-    .replace(/\bincreased usage\b/i, "uses more of your plan");
+  note.replace(/\b2x speed\b/i, "2x speed").replace(/\bincreased usage\b/i, "higher usage");
 
 /**
  * A composer option as the engineering interface shows it: "Reasoning" reads
@@ -90,18 +88,18 @@ export const ENGINEERING_RUNTIME_MODES: Readonly<
 > = {
   "approval-required": {
     label: "Ask before changing anything",
-    description: "You approve every file change and every tool it runs.",
+    description: "Requires approval for every file change and tool.",
   },
   "auto-accept-edits": {
     label: "Change files, ask before running tools",
-    description: "Edits files on its own and asks before running anything.",
+    description: "Changes files without approval. Requires approval to run tools.",
   },
   auto: {
-    label: "Decide for itself",
-    description: "Handles routine work without asking. Some agents still ask.",
+    label: "Automatic",
+    description: "Routine work does not require approval. Some agents still ask.",
   },
   "full-access": {
     label: "Work without asking",
-    description: "Changes files and runs tools without asking.",
+    description: "Changes files and runs tools without approval.",
   },
 };

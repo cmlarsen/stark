@@ -14,7 +14,7 @@ export function ChatStandingMark(props: {
 }) {
   const { standing } = props;
   const mark = cn("shrink-0 text-right text-xs font-normal tabular-nums", standing.tone);
-  if (standing.text !== "Needs you") {
+  if (standing.text !== "Waiting for reply") {
     return <span className={cn(mark, props.className)}>{standing.text}</span>;
   }
   return (

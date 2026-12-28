@@ -25,25 +25,25 @@ export function ImportMenu(props: {
       <MenuItem onClick={() => void props.actions.pick()}>
         {hints ? (
           <span className="flex flex-col items-start">
-            Files or a folder
+            Files or folder…
             <span className="text-xs text-muted-foreground">{hints.pick}</span>
           </span>
         ) : (
-          "Files or a folder"
+          "Files or folder…"
         )}
       </MenuItem>
       <MenuItem onClick={props.actions.scan}>
         {hints ? (
           <span className="flex flex-col items-start">
-            Scan this computer
+            Scan computer…
             <span className="text-xs text-muted-foreground">{hints.scan}</span>
           </span>
         ) : (
-          "Scan this computer"
+          "Scan computer…"
         )}
       </MenuItem>
       {hints === undefined && props.actions.restore !== undefined ? (
-        <MenuItem onClick={props.actions.restore}>Restore a backup</MenuItem>
+        <MenuItem onClick={props.actions.restore}>Restore backup…</MenuItem>
       ) : null}
     </MenuPopup>
   );

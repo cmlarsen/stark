@@ -263,13 +263,12 @@ function ImportDialog(props: {
           ? {
               type: "success",
               title: `Imported ${plural(made, "project", "projects")}`,
-              description:
-                "Your files stay where they are. Changes the agent makes are made to them there.",
+              description: "Files were not moved. The agent edits them in their current folders.",
             }
           : {
               type: "error",
-              title: "Nothing was imported",
-              description: "Stark could not add those folders.",
+              title: "No files imported",
+              description: "Cannot add the selected folders.",
             },
       );
       if (made > 0) onClose();
@@ -290,7 +289,7 @@ function ImportDialog(props: {
       toastManager.add({
         type: "error",
         title: "Import failed",
-        description: error instanceof Error ? error.message : "Stark could not finish the import.",
+        description: error instanceof Error ? error.message : "The import did not finish.",
       });
     }
     setBusy(false);
@@ -298,36 +297,37 @@ function ImportDialog(props: {
 
   const destinationLabel = (to: number | "new" | null) =>
     to === null
-      ? "Leave out"
+      ? "Do not import"
       : to === "new"
-        ? "A new project"
-        : (plan.projects[to]?.name ?? "Leave out");
+        ? "New project"
+        : (plan.projects[to]?.name ?? "Do not import");
 
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogPopup className="max-w-3xl">
         {bridge === null ? (
           <DialogHeader>
-            <DialogTitle>Import works in the Stark app</DialogTitle>
+            <DialogTitle>Import requires the Stark desktop app</DialogTitle>
             <DialogDescription>
-              Open Stark on your computer to scan its folders and import files.
+              Open Stark on this computer to scan folders and import files.
             </DialogDescription>
           </DialogHeader>
         ) : step === "scan" ? (
           <>
             <DialogHeader>
-              <DialogTitle>Import what you already have</DialogTitle>
+              <DialogTitle>Import projects</DialogTitle>
               <DialogDescription>
-                Stark scans the folders you pick for engineering files: CAD models, drawings, parts
-                lists, datasheets and photos of parts. It groups them into projects. Your files stay
-                where they are. Stark works in each project's own folder: changes the agent makes
-                are made to your files there.
+                Scans the selected folders for CAD models, drawings, parts lists, datasheets and
+                photos, and groups them into projects. Files are not moved. The agent edits them in
+                their current folders.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
               <div className="grid gap-6 md:grid-cols-2">
-                <section aria-label="Where to look" className="flex min-w-0 flex-col">
-                  <h3 className={`${MODULE_HEADING} border-b border-border pb-2`}>Where to look</h3>
+                <section aria-label="Folders to scan" className="flex min-w-0 flex-col">
+                  <h3 className={`${MODULE_HEADING} border-b border-border pb-2`}>
+                    Folders to scan
+                  </h3>
                   <ul className="flex flex-col">
                     {roots.map((root) => {
                       const found = scans.find((scan) => scan.root === root.path);
@@ -355,7 +355,7 @@ function ImportDialog(props: {
                           </span>
                           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                             {scanning === root.label
-                              ? "Scanning now"
+                              ? "Scanning…"
                               : found === undefined
                                 ? ""
                                 : `${found.files.length} found`}
@@ -372,12 +372,12 @@ function ImportDialog(props: {
                       onClick={() => void addFolder()}
                     >
                       <FolderPlusIcon />
-                      Add a folder or a drive
+                      Add folder or drive…
                     </Button>
                   </div>
                 </section>
                 <section
-                  aria-label="Found so far"
+                  aria-label="Files found"
                   className="flex min-w-0 flex-col gap-3 rounded-lg bg-muted/50 p-3"
                 >
                   <div className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -385,8 +385,8 @@ function ImportDialog(props: {
                     {scanning !== null
                       ? `Scanning ${scanning}`
                       : scanned
-                        ? "Scan done"
-                        : "Found so far"}
+                        ? "Scan complete"
+                        : "Files found"}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {KIND_LABELS.map(([kind, label]) => (
@@ -408,10 +408,10 @@ function ImportDialog(props: {
             </DialogPanel>
             <DialogFooter>
               <span className="me-auto self-center text-xs text-muted-foreground">
-                Scanning only reads your files. Nothing is moved, renamed or deleted.
+                Scanning does not move, rename or delete files.
               </span>
               <Button variant="ghost" size="sm" onClick={onClose}>
-                Skip for now
+                Cancel
               </Button>
               {scanned ? (
                 <Button size="sm" onClick={() => setStep("found")}>
@@ -437,9 +437,8 @@ function ImportDialog(props: {
                   : `${plural(total, "project", "projects")}, from ${plural(allFiles.length, "file", "files")}`}
               </DialogTitle>
               <DialogDescription>
-                Each brings its models, drawings, parts lists and photos together. Uncheck any you
-                don't want. Stark works in each project's own folder: changes the agent makes are
-                made to your files there.
+                Select the projects to import. Files are not moved. The agent edits them in their
+                current folders.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
@@ -494,14 +493,14 @@ function ImportDialog(props: {
                       onChange={(event) => setTypedName(event.target.value)}
                     />
                     <span className="text-xs text-muted-foreground">
-                      A new project, with {describeCounts(newFiles)}
+                      New project with {describeCounts(newFiles)}
                     </span>
                   </div>
                 ) : null}
               </div>
               {plan.projects.length === 0 && plan.loose.length === 0 && scanning === null ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  No CAD models or drawings found there that Stark doesn't have already.
+                  No new CAD models or drawings found.
                 </p>
               ) : null}
               <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -514,14 +513,14 @@ function ImportDialog(props: {
                 )}
                 {lookCount === 0 ? null : (
                   <Button variant="link" size="sm" onClick={() => setStep("sort")}>
-                    {lookCount === 1 ? "1 file needs a look" : `${lookCount} files need a look`}
+                    {lookCount === 1 ? "Review 1 file" : `Review ${lookCount} files`}
                   </Button>
                 )}
               </div>
             </DialogPanel>
             <DialogFooter>
               <span className="me-auto self-center text-xs text-muted-foreground">
-                You can import more any time from Home.
+                More files can be imported from Home.
               </span>
               {start.kind === "scan" ? (
                 <Button variant="ghost" size="sm" onClick={() => setStep("scan")}>
@@ -546,8 +545,8 @@ function ImportDialog(props: {
             <DialogHeader>
               <DialogTitle>Sort files</DialogTitle>
               <DialogDescription>
-                Stark proposes where each loose file goes; a file placed in a project is copied into
-                its folder. Copies and older versions stay where they are.
+                Choose a project for each file. Files are copied into the project's folder.
+                Duplicates and older versions are not copied.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
@@ -577,7 +576,7 @@ function ImportDialog(props: {
                               <TooltipPopup>{file.path}</TooltipPopup>
                             </Tooltip>
                           </span>
-                          <span className="text-xs text-muted-foreground">Goes to</span>
+                          <span className="text-xs text-muted-foreground">Destination</span>
                           <Select
                             value={String(to)}
                             onValueChange={(value) =>
@@ -589,7 +588,7 @@ function ImportDialog(props: {
                               )
                             }
                           >
-                            <SelectTrigger size="sm" className="w-48" aria-label="Goes to">
+                            <SelectTrigger size="sm" className="w-48" aria-label="Destination">
                               <SelectValue>{destinationLabel(to)}</SelectValue>
                             </SelectTrigger>
                             <SelectPopup alignItemWithTrigger={false}>
@@ -603,10 +602,10 @@ function ImportDialog(props: {
                                 </SelectItem>
                               ))}
                               <SelectItem hideIndicator value="new">
-                                A new project
+                                New project
                               </SelectItem>
                               <SelectItem hideIndicator value="null">
-                                Leave out
+                                Do not import
                               </SelectItem>
                             </SelectPopup>
                           </Select>
@@ -617,12 +616,17 @@ function ImportDialog(props: {
                 </section>
               )}
               {lookCount === 0 ? null : (
-                <section aria-label="Needs a look" className="mt-5 flex flex-col">
-                  <h3 className={`${MODULE_HEADING} border-b border-border pb-2`}>Needs a look</h3>
+                <section aria-label="Files to review" className="mt-5 flex flex-col">
+                  <h3 className={`${MODULE_HEADING} border-b border-border pb-2`}>
+                    Files to review
+                  </h3>
                   <ul className="flex flex-col">
                     {[
-                      ...look.duplicates.map((file) => ({ file, why: "A copy of a newer file" })),
-                      ...look.oldVersions.map((file) => ({ file, why: "An older version" })),
+                      ...look.duplicates.map((file) => ({
+                        file,
+                        why: "Duplicate of a newer file",
+                      })),
+                      ...look.oldVersions.map((file) => ({ file, why: "Older version" })),
                     ].map(({ file, why }) => (
                       <li
                         key={file.path}

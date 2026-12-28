@@ -17,12 +17,11 @@ const LABELS: Record<StudioInterface, string> = {
 };
 
 const DESCRIPTIONS: Record<StudioInterface, string> = {
-  simple:
-    "Describe a part, look at it, print it. The CAD tools stay out of the way until you want them.",
+  simple: "Shows the chat, the 3D model and printing. CAD tools are hidden.",
   engineering:
-    "Parts, checks and outputs first: the project's Overview, and Analysis, Manufacturing and Documents. The code tools and the terminal stay out of the way.",
-  both: "The engineering surfaces with every coding tool kept in view: the project's Overview, plus design options, what changed, the terminal, source files and the agent's commands.",
-  code: "Every coding tool in view: design options, what changed, the terminal and the agent's commands, for working on the code behind a model.",
+    "Shows the Overview, Analysis, Manufacturing and Documents. Code tools and the terminal are hidden.",
+  both: "Shows the engineering tools and the code tools: design options, changes, the terminal, source files and the agent's commands.",
+  code: "Shows the code tools: design options, changes, the terminal and the agent's commands.",
 };
 
 const ORDER: ReadonlyArray<StudioInterface> = ["simple", "engineering", "both", "code"];

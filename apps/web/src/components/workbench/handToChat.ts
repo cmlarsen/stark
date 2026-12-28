@@ -22,8 +22,8 @@ export function handToChat(composerRef: ComposerHandleRef, prompt: string): void
   if (!composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: true })) {
     toastManager.add({
       type: "info",
-      title: "The chat is waiting on you",
-      description: "Answer what it's asking, then start this job.",
+      title: "The chat is waiting for a reply",
+      description: "Answer the question, then try again.",
     });
     return;
   }
@@ -39,7 +39,7 @@ export function sendViewMessage(composerRef: ComposerHandleRef, text: string): v
   const composer = composerRef.current;
   if (composer === null) throw new Error("Messages from apps need a chat.");
   if (!composer.insertTextAtEnd(text, { ensureLeadingBoundary: true })) {
-    throw new Error("The chat is waiting on you: answer it, then send this again.");
+    throw new Error("The chat is waiting for a reply. Answer the question, then try again.");
   }
   composer.submit();
 }

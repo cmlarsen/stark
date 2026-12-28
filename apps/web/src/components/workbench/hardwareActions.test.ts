@@ -38,7 +38,7 @@ describe("hardware actions", () => {
       ],
       ["Sheet metal and cutting", ["Check as sheet metal", "Flat pattern DXF"]],
     ]);
-    expect(manufacture!.moreLabel).toBe("Other ways to make it");
+    expect(manufacture!.moreLabel).toBe("Other processes");
   });
 
   it("puts the files to export in Manufacture, after the ways to make it", () => {
@@ -62,7 +62,7 @@ describe("hardware actions", () => {
       "Machining and molding",
       "Sheet metal and cutting",
     ]);
-    expect(manufacture!.moreLabel).toBe("Ways to make it");
+    expect(manufacture!.moreLabel).toBe("Manufacturing processes");
   });
 
   it("puts the strength study in Evaluate, with nothing apart", () => {
@@ -95,7 +95,7 @@ describe("hardware actions", () => {
     ]);
     expect(titled(document!.sections)).toEqual([
       ["Drawings", ["Engineering drawing", "3D PMI"]],
-      ["Building it", ["Parts list", "Assembly instructions", "Exploded view"]],
+      ["Assembly", ["Parts list", "Assembly instructions", "Exploded view"]],
       ["Pictures and motion", ["Pictures from every side", "Motion to play"]],
       ["Reports", ["Test plan", "Write up the results"]],
     ]);

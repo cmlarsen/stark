@@ -27,7 +27,7 @@ function fileAfter(command: string, marker: RegExp, endings: RegExp): string | n
   if (at < 0) return null;
   for (const token of command.slice(at).split(/\s+/)) {
     const file = base(token);
-    if (endings.test(file)) return inSentence(partLabel(file));
+    if (endings.test(file) && !/[*?]/.test(file)) return inSentence(partLabel(file));
   }
   return null;
 }
@@ -38,7 +38,8 @@ function partNamedAfter(command: string, marker: RegExp, endings: RegExp): strin
   if (at < 0) return null;
   for (const token of command.slice(at).split(/\s+/)) {
     const file = base(token);
-    if (endings.test(file)) return inSentence(humanName(file.replace(/\.[^.]+$/, "")));
+    if (endings.test(file) && !/[*?]/.test(file))
+      return inSentence(humanName(file.replace(/\.[^.]+$/, "")));
   }
   return null;
 }
@@ -137,7 +138,7 @@ const RULES: ReadonlyArray<(command: string) => StepLabel | null> = [
   },
   (command) => {
     if (!CLI_SNAPSHOT.test(command)) return null;
-    return { done: "Took a picture of the model", doing: "Taking a picture of the model" };
+    return { done: "Captured an image of the model", doing: "Capturing an image of the model" };
   },
   // `cad <type> dfm ... --process printing|molding`: the cad skill's manufacturing check.
   (command) => {
@@ -195,29 +196,27 @@ const RULES: ReadonlyArray<(command: string) => StepLabel | null> = [
     if (script === undefined) return null;
     // A tool or helper script works on the design; only a part's own script builds it.
     if (TOOL_SCRIPT.test(script)) {
-      return { done: "Worked on the design", doing: "Working on the design" };
+      return { done: "Modified the design", doing: "Modifying the design" };
     }
     const name = inSentence(humanName(base(script).replace(/\.py$/, "")));
     return { done: `Built ${name}`, doing: `Building ${name}` };
   },
   (command) =>
-    CLI_ANY.test(command) ? { done: "Worked on the design", doing: "Working on the design" } : null,
+    CLI_ANY.test(command) ? { done: "Modified the design", doing: "Modifying the design" } : null,
   (command) =>
     /^(?:ls|find|cat|head|tail|grep|rg|fd|tree|wc|sed\s+-n|file|stat|du)\b/.test(command)
-      ? { done: "Looked through the project", doing: "Looking through the project" }
+      ? { done: "Searched the project", doing: "Searching the project" }
       : null,
   (command) =>
     /^(?:mkdir|cp|mv|rm|touch|ln)\b/.test(command)
-      ? { done: "Organized the project's files", doing: "Organizing the project's files" }
+      ? { done: "Organized files", doing: "Organizing files" }
       : null,
   (command) =>
     /^(?:pip3?|uv|uvx|npm|npx|pnpm|brew)\b/.test(command)
-      ? { done: "Set up tools", doing: "Setting up tools" }
+      ? { done: "Installed tools", doing: "Installing tools" }
       : null,
   (command) =>
-    /^git\b/.test(command)
-      ? { done: "Recorded the project's history", doing: "Recording the project's history" }
-      : null,
+    /^git\b/.test(command) ? { done: "Updated versions", doing: "Updating versions" } : null,
 ];
 
 /** The last command of a chain is what it was for: `cd parts && python bracket.py` builds. */
@@ -240,21 +239,26 @@ export function engineeringStepLabel(command: string): StepLabel {
     const label = rule(main);
     if (label !== null) return label;
   }
-  return { done: "Worked on the design", doing: "Working on the design" };
+  return { done: "Modified the design", doing: "Modifying the design" };
 }
 
-/** The text-to-cad plugin's viewer tools, by their name after any server or plugin prefix. */
-const CAD_VIEWER_TOOLS: Readonly<Record<string, StepLabel>> = {
-  cad_view: { done: "Looked at the model", doing: "Looking at the model" },
+/** The CAD viewer's and the Print page's tools, by their name after any server or plugin prefix. */
+const PLUGIN_TOOLS: Readonly<Record<string, StepLabel>> = {
+  cad_view: { done: "Viewed the model", doing: "Viewing the model" },
   cad_show: { done: "Showed the model", doing: "Showing the model" },
   cad_open: {
     done: "Opened the model in the viewer",
     doing: "Opening the model in the viewer",
   },
   cad_screenshot: {
-    done: "Took a picture of the model",
-    doing: "Taking a picture of the model",
+    done: "Captured an image of the model",
+    doing: "Capturing an image of the model",
   },
+  print_open: { done: "Opened the Print page", doing: "Opening the Print page" },
+  print_options: { done: "Read the print presets", doing: "Reading the print presets" },
+  print_orientations: { done: "Compared orientations", doing: "Comparing orientations" },
+  print_prepare: { done: "Sliced the part", doing: "Slicing the part" },
+  print_status: { done: "Checked the printer", doing: "Checking the printer" },
 };
 
 /**
@@ -264,11 +268,11 @@ const CAD_VIEWER_TOOLS: Readonly<Record<string, StepLabel>> = {
  * `cad.cad_show`) or the title made from it ("text to cad cad show").
  */
 export function engineeringToolLabel(tool: string | null | undefined): StepLabel | null {
-  const name = /(?:^|[.:\s]|__)(cad[_\s][a-z]+)$/i
+  const name = /(?:^|[.:\s]|__)((?:cad|print)[_\s][a-z]+)$/i
     .exec(tool?.trim() ?? "")?.[1]
     ?.toLowerCase()
     .replace(/\s/, "_");
-  return (name !== undefined && CAD_VIEWER_TOOLS[name]) || null;
+  return (name !== undefined && PLUGIN_TOOLS[name]) || null;
 }
 
 /**

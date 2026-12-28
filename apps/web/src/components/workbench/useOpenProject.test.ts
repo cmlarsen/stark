@@ -19,10 +19,10 @@ describe("opening a project whose folder is gone", () => {
     expect(
       missingFolderNotice({ name: "Untitled part", folders: ["~/Documents/Stark/untitled-part"] }),
     ).toEqual({
-      title: "Stark can't find Untitled part's folder",
+      title: "Cannot find the folder for Untitled part",
       description:
-        "It should be at ~/Documents/Stark/untitled-part. Move the folder back there, then open the project again.",
+        "Move the folder back to ~/Documents/Stark/untitled-part, then open the project again.",
     });
-    expect(missingFolderNotice(null).title).toBe("Stark can't find this project's folder");
+    expect(missingFolderNotice(null).title).toBe("Cannot find the folder for this project");
   });
 });

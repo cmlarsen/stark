@@ -39,26 +39,49 @@ export function splitForReferences<File extends { readonly type: string }>(
   return { copied, filedByAgent, chat };
 }
 
+/** What was added, by its path in the project's folder, in the order given; empty where it failed. */
+export interface AddedReferences {
+  readonly paths: ReadonlyArray<string>;
+  readonly files: ReadonlyArray<string>;
+}
+
+const NONE: AddedReferences = { paths: [], files: [] };
+
 /**
- * Copies files and folders into a project folder's References (`brief/references`), as Import
- * into a project copies, never over a file there, and resolves to the copies' paths in the
- * folder. Outside the desktop app nothing is copied; a failed copy says so, and the work goes on.
+ * Adds files and folders to a project folder's References (`brief/references`), never over a file
+ * there: `paths` are copied, and `files`, which have no path on this computer (a sketch drawn here),
+ * are written. An iPhone's photo becomes a JPEG. Outside the desktop app nothing is added; a failure
+ * says so, and the work goes on.
  */
-export async function copyIntoReferences(
+export async function addToReferences(
   folder: string,
   paths: ReadonlyArray<string>,
-): Promise<ReadonlyArray<string>> {
+  files: ReadonlyArray<File> = [],
+): Promise<AddedReferences> {
   const bridge = readStudioImport();
-  if (bridge === null || paths.length === 0) return [];
+  if (bridge === null || paths.length + files.length === 0) return NONE;
+  const into = `${folder.replace(/[\\/]+$/, "")}/${BRIEF_REFERENCES}`;
   try {
-    const into = `${folder.replace(/[\\/]+$/, "")}/${BRIEF_REFERENCES}`;
-    return referencePaths(await bridge.copy(paths, into));
+    if (bridge.addReferences === undefined) {
+      return { paths: referencePaths(await bridge.copy(paths, into)), files: [] };
+    }
+    const added = await bridge.addReferences(
+      into,
+      paths,
+      await Promise.all(
+        files.map(async (file) => ({
+          name: file.name,
+          bytes: new Uint8Array(await file.arrayBuffer()),
+        })),
+      ),
+    );
+    return { paths: referencePaths(added.paths), files: referencePaths(added.files) };
   } catch (error) {
     toastManager.add({
       type: "error",
-      title: "Could not copy your files into the project",
+      title: "Cannot add the files to References",
       description: plainError(error),
     });
-    return [];
+    return NONE;
   }
 }

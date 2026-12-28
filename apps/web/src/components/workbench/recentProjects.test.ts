@@ -26,7 +26,7 @@ describe("projectActivity", () => {
     const threads = [{ title: "  ", updatedAt: "2026-10-19T12:00:00Z" }];
     expect(
       projectActivity({ createdAt: "2026-10-01T00:00:00Z", threads, now, relative }).line,
-    ).toBe("Worked on at 12:00");
+    ).toBe("Modified at 12:00");
   });
 });
 

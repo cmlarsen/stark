@@ -78,7 +78,7 @@ describe("engineering composer options", () => {
     expect(shown.label).toBe("Speed");
     expect(shown.type === "select" ? shown.options : []).toEqual([
       { id: "default", label: "Normal", isDefault: true },
-      { id: "fast", label: "Fast", description: "Twice as fast, uses more of your plan" },
+      { id: "fast", label: "Fast", description: "2x speed, higher usage" },
     ]);
   });
 

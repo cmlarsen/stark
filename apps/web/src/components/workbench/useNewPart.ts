@@ -135,7 +135,7 @@ function useStarterSteps(environmentId: EnvironmentId | null) {
     readonly script?: (stem: string) => string;
   }) => {
     const path = `${input.folder}/${input.stem}.py`;
-    if (environmentId === null) throw new Error(`${path} could not be written.`);
+    if (environmentId === null) throw new Error(`Cannot write ${path}.`);
     const written = await write({
       environmentId,
       input: {
@@ -144,7 +144,7 @@ function useStarterSteps(environmentId: EnvironmentId | null) {
         contents: (input.script ?? starterScript)(input.stem),
       },
     });
-    if (written._tag !== "Success") throw new Error(`${path} could not be written.`);
+    if (written._tag !== "Success") throw new Error(`Cannot write ${path}.`);
     return inside(input.cwd, path);
   };
   const open = (threadRef: ScopedThreadRef, id: string) =>
@@ -175,7 +175,7 @@ export function useNewPart(environmentId: EnvironmentId): {
         // Read now, not from the last render: a part may have been made a moment ago.
         names: async () => {
           const known = await listStudioProjects({ environmentId, input: {} });
-          if (known._tag !== "Success") throw new Error("Stark's projects could not be read.");
+          if (known._tag !== "Success") throw new Error("Cannot read the projects.");
           return [
             ...Object.values(known.value.projects),
             ...Object.values(known.value.trashed ?? {}),
@@ -259,7 +259,7 @@ export function useAddPart(
           failed: failedToast,
         });
       } catch (error) {
-        failedToast("Could not make the part", error);
+        failedToast("Cannot create the part", error);
       }
     });
   };

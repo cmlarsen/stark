@@ -293,9 +293,9 @@ function FolderFiles(props: {
           )}
         >
           {listing.data === null
-            ? "Reading the folder"
+            ? "Loading folder…"
             : props.query.trim() !== ""
-              ? "Nothing matches that."
+              ? "No matching items."
               : props.emptyText}
         </p>
       ) : null}
@@ -335,7 +335,7 @@ function FoldersRow(props: {
               <Button
                 variant="ghost-muted"
                 size="icon-xs"
-                aria-label={`Take ${folderName} out of the project`}
+                aria-label={`Remove ${folderName} from the project`}
                 onClick={() => onRemove(folder)}
               >
                 <XIcon />
@@ -611,14 +611,14 @@ export function ProjectPage(props: {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={
               tab === "files"
-                ? "Find a part, board or document"
+                ? "Search parts, boards and documents"
                 : tab === "threads"
                   ? plainWords
-                    ? "Find a chat"
-                    : "Find a thread"
-                  : "Find a reference"
+                    ? "Search chats"
+                    : "Search threads"
+                  : "Search references"
             }
-            aria-label="Find in the project"
+            aria-label="Search project"
             size="sm"
           />
           <div
@@ -732,11 +732,11 @@ export function ProjectPage(props: {
               emptyText={
                 shownTab === "files"
                   ? folders.length > 1
-                    ? "Nothing filed here yet."
-                    : "Nothing here yet. The models, boards and documents the agent makes show up here."
+                    ? "No items."
+                    : "No items."
                   : folders.length > 1
-                    ? "No references here."
-                    : "No references yet. Add sketches, photos, datasheets or links in the brief."
+                    ? "No references."
+                    : "No references. Add them in the project brief."
               }
               onOpen={openIn(folder)}
             />

@@ -27,16 +27,14 @@ export function FindButton() {
             variant="ghost"
             size="icon-sm"
             onClick={openFind}
-            aria-label="Find anything"
+            aria-label="Search"
             aria-keyshortcuts={shortcut ?? undefined}
           />
         }
       >
         <SearchIcon aria-hidden="true" />
       </TooltipTrigger>
-      <TooltipPopup side="bottom">
-        {shortcut ? `Find anything (${shortcut})` : "Find anything"}
-      </TooltipPopup>
+      <TooltipPopup side="bottom">{shortcut ? `Search (${shortcut})` : "Search"}</TooltipPopup>
     </Tooltip>
   );
 }

@@ -56,7 +56,7 @@ export function ProjectTile(props: {
       ? (props.when ?? activity.line)
       : waiting.length === 1
         ? chatLabel(first.title)
-        : `${waiting.length} chats are waiting on you`;
+        : `${waiting.length} chats waiting for reply`;
   const kind = project.template === "board" ? "Electronics" : "CAD";
   const KindIcon = KIND_ICONS[kind];
   const name = workspaceTitle(project.name, null);
@@ -89,7 +89,7 @@ export function ProjectTile(props: {
           )}
           {first !== undefined ? (
             <span className="absolute top-2 left-2">
-              <Badge>Needs you</Badge>
+              <Badge>Waiting for reply</Badge>
             </span>
           ) : null}
         </span>

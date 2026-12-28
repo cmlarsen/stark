@@ -74,7 +74,7 @@ async function sketchPicture(shapes: ReadonlyArray<SketchShape>) {
     canvas.height = SKETCH_HEIGHT * 2;
     canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("The sketch could not be turned into a picture.");
+    if (!blob) throw new Error("Cannot create a picture of the sketch.");
     return new File([blob], "sketch.png", { type: "image/png" });
   } finally {
     URL.revokeObjectURL(url);
@@ -233,7 +233,7 @@ export function SketchDialog({
     } catch (error) {
       toastManager.add({
         type: "error",
-        title: "Couldn't attach the sketch",
+        title: "Cannot add the sketch",
         description: error instanceof Error ? error.message : undefined,
       });
     }
@@ -270,9 +270,9 @@ export function SketchDialog({
     >
       <DialogPopup className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Draw a sketch</DialogTitle>
+          <DialogTitle>Sketch</DialogTitle>
           <DialogDescription>
-            Rough shapes are fine: only the numbers you type are sizes.
+            Sketches are not to scale. Only typed dimensions are used.
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -356,7 +356,7 @@ export function SketchDialog({
                   <Input
                     autoFocus
                     size="sm"
-                    aria-label={typing.value ? "Change the number" : "Type a number or note"}
+                    aria-label={typing.value ? "Edit value" : "Enter a number or note"}
                     placeholder="80 mm"
                     value={typing.value}
                     onChange={(event) => setTyping({ ...typing, value: event.target.value })}
@@ -374,7 +374,7 @@ export function SketchDialog({
         </DialogPanel>
         <DialogFooter>
           <Button disabled={busy || shapes.length === 0} onClick={() => void attach()}>
-            {busy ? "Attaching" : "Attach"}
+            {busy ? "Adding…" : "Add"}
           </Button>
         </DialogFooter>
       </DialogPopup>

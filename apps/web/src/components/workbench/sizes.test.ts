@@ -67,13 +67,13 @@ describe("readSizes", () => {
     expect(readSizes({ ok: false, error: "Sizes needs the project's folder." })).toEqual({
       error: "Sizes needs the project's folder.",
     });
-    expect(readSizes(null)).toEqual({ error: "Stark's CAD service did not answer." });
+    expect(readSizes(null)).toEqual({ error: "The CAD service is not responding." });
   });
 });
 
 describe("Sizes in words", () => {
   it("asks for a restart when the CAD service predates Sizes", () => {
-    expect(plainSizesError("Not found")).toBe("Stark needs a restart before it can show sizes.");
+    expect(plainSizesError("Not found")).toBe("Restart Stark to show sizes.");
     expect(plainSizesError("WIDTH is a number here, like 12.5.")).toBe(
       "WIDTH is a number here, like 12.5.",
     );

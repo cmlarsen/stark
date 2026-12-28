@@ -135,14 +135,14 @@ describe("a new part's first build", () => {
 
   it("says so when the service can't be asked, or the build ended without a part", async () => {
     expect(await run(service([null]).post)).toEqual({
-      error: "Stark's CAD service did not answer.",
+      error: "The CAD service is not responding.",
     });
     expect(
       await run(service([{ ok: false, error: "This model has no part script to change." }]).post),
     ).toEqual({ error: "This model has no part script to change." });
     expect(
       await run(service([{ ok: true }, { ok: true, partBuilt: false, partBuilding: false }]).post),
-    ).toEqual({ error: "The build ended without a part." });
+    ).toEqual({ error: "The build did not create a part." });
   });
 
   it("waits as long as the CAD service lets one build run, and a little more", () => {
@@ -171,7 +171,7 @@ describe("a new part's first build", () => {
       },
       now: () => clock,
     });
-    expect(built).toEqual({ error: "The part took too long to build." });
+    expect(built).toEqual({ error: "The build timed out." });
     // Asked every 100 seconds while the limit had not passed (0 to 900), then once past its 930.
     expect(cad.asked.filter((ask) => ask.path === "/api/v1/local/edit/state")).toHaveLength(
       Math.ceil(PART_BUILD_MS / 100_000) + 1,
@@ -231,7 +231,7 @@ describe("New part, step by step", () => {
         "made Untitled project",
         "overview beside chat",
         "built /projects/untitled-part/parts/part.py for chat",
-        "Made Untitled project, but its part did not build: part.py: the build failed",
+        "Untitled project was created, but its part cannot be built: part.py: the build failed",
         "built /projects/untitled-part/parts/part.py for chat",
         `${id} beside chat`,
       ]),
@@ -246,7 +246,7 @@ describe("New part, step by step", () => {
     ).toEqual([
       "made Untitled project",
       "overview beside chat",
-      "Made Untitled project, but its starter part could not be written: parts/part.py could not be written.",
+      "Untitled project was created, but its part cannot be written: parts/part.py could not be written.",
     ]);
   });
 
@@ -254,7 +254,7 @@ describe("New part, step by step", () => {
     const seen: string[] = [];
     await makeNewPart<string>({
       names: async () => {
-        throw new Error("Stark's projects could not be read.");
+        throw new Error("Cannot read the projects.");
       },
       create: async () => {
         seen.push("made");
@@ -266,6 +266,6 @@ describe("New part, step by step", () => {
       openProject: () => {},
       failed: (title, error) => seen.push(`${title}: ${(error as Error).message}`),
     });
-    expect(seen).toEqual(["Could not make the part: Stark's projects could not be read."]);
+    expect(seen).toEqual(["Cannot create the part: Cannot read the projects."]);
   });
 });

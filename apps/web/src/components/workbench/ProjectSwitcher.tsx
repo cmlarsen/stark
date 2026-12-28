@@ -295,7 +295,7 @@ export function ProjectSwitcher(props: {
             )}
             <p className="px-2 pt-1.5 text-xs text-muted-foreground">
               {backup.last === null
-                ? "Only on this computer. Back up keeps a copy on GitHub or in a folder that syncs."
+                ? "Not backed up."
                 : `Backed up ${formatRelativeTimeLabel(new Date(backup.last.at).toISOString())} to ${backupPlaceLabel(backup.last.place)}.`}
             </p>
           </section>
@@ -307,7 +307,7 @@ export function ProjectSwitcher(props: {
             query={query}
             onQueryChange={setQuery}
             inputRef={input}
-            none="No other projects yet."
+            none="No other projects."
           />
           <div className="mt-1.5 flex flex-col border-t border-border pt-1.5">
             <button type="button" className={PROJECT_ROW_CLASS} onClick={go(askNewProject)}>

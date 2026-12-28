@@ -106,15 +106,14 @@ function RestoreDialog(props: {
       placements: [],
       newProjectName: title,
     });
-    if (made === 0)
-      throw new Error("The backup came back, but Stark could not add it as a project.");
+    if (made === 0) throw new Error("The backup was restored but cannot be added as a project.");
     toastManager.add({
       type: "success",
       title: `Restored ${title}`,
       description:
         result.value.brief === null
-          ? "Every version came with it."
-          : "Its brief and every version came with it.",
+          ? "All versions were restored."
+          : "The brief and all versions were restored.",
     });
     onClose();
     if (first === null) return;
@@ -141,32 +140,31 @@ function RestoreDialog(props: {
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogPopup className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Restore a backup</DialogTitle>
+          <DialogTitle>Restore backup…</DialogTitle>
           <DialogDescription>
-            A backed up project comes back as a new project on this computer, with its brief and all
-            its versions. Its chats stay on the computer they were made on.
+            Restores a backup as a new project, with its brief and versions. Chats are not included.
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <div className="flex flex-col gap-3">
-            <div role="radiogroup" aria-label="Where the backup is" className="flex flex-col gap-2">
+            <div role="radiogroup" aria-label="Backup location" className="flex flex-col gap-2">
               <Choice
                 selected={choice === "github"}
                 disabled={false}
                 onSelect={() => choose("github")}
                 icon={GithubIcon}
                 title="GitHub"
-                description="A private copy on your GitHub account."
-                note={signedIn ? null : "Not signed in to GitHub on this computer yet."}
+                description="A private backup in your GitHub account."
+                note={signedIn ? null : "Not signed in to GitHub."}
               />
               <Choice
                 selected={choice === "folder"}
                 disabled={pickFolder === undefined}
                 onSelect={() => choose("folder")}
                 icon={HardDriveDownloadIcon}
-                title="A folder that syncs"
-                description="Your Google Drive, Dropbox or iCloud Drive folder, or a drive."
-                note={pickFolder === undefined ? "Needs Stark's desktop app." : null}
+                title="Folder"
+                description="A Google Drive, Dropbox or iCloud Drive folder, or an external drive."
+                note={pickFolder === undefined ? "Requires the Stark desktop app." : null}
               />
             </div>
             {choice === "github" ? (
@@ -189,14 +187,14 @@ function RestoreDialog(props: {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    void pickFolder?.("Restore a backup", "Restore this").then((picked) => {
+                    void pickFolder?.("Restore backup…", "Restore").then((picked) => {
                       if (picked === null) return;
                       setFolder(picked);
                       setError(null);
                     })
                   }
                 >
-                  Choose the folder
+                  Choose folder…
                 </Button>
                 {folder === null ? null : (
                   <span className="min-w-0 truncate text-sm text-muted-foreground">

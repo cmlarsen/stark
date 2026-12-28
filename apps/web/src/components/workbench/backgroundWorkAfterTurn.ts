@@ -22,11 +22,11 @@ export function backgroundWorkAfterTurn(
   const [only] = presentation.items;
   const title =
     presentation.items.length === 1 && only !== undefined
-      ? `Still running after the reply · ${only.label}`
-      : `${presentation.items.length} still running after the reply`;
+      ? `Running in background: ${only.label}`
+      : `${presentation.items.length} running in background`;
   const it = presentation.items.length === 1 ? "it" : "them";
   return {
     title,
-    description: `The agent left ${it} running in the background. Stop ends ${it}.`,
+    description: `The agent is running ${it} in the background. Stop ends ${it}.`,
   };
 }

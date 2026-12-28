@@ -31,7 +31,7 @@ export function StudioWorkspaceBar(props: {
   const navigate = useNavigate();
 
   return (
-    <nav aria-label="Where you are" className="flex h-10 min-w-0 flex-1 items-center gap-1">
+    <nav aria-label="Location" className="flex h-10 min-w-0 flex-1 items-center gap-1">
       {/* Home, then the project: a breadcrumb, as text-to-cad's web viewer has it. */}
       <Tooltip>
         <TooltipTrigger

@@ -12,7 +12,7 @@ export function projectActivity(input: {
   if (latest === null) return { line: `Made ${input.relative(input.createdAt)}` };
   const title = latest.title.trim();
   const when = input.relative(latest.updatedAt);
-  return { line: title === "" ? `Worked on ${when}` : `${title}, ${when}` };
+  return { line: title === "" ? `Modified ${when}` : `${title}, ${when}` };
 }
 
 /** Projects whose name, purpose or a chat's title holds the search, in their order. */

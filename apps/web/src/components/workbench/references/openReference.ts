@@ -20,8 +20,8 @@ const MODEL = /\.(?:step|stp)$/i;
  * What the app says of a link, and of a file, that would not open (`ThreadTerminalDrawer`,
  * `ChatMarkdown`).
  */
-const LINK_FAILED = "Unable to open link";
-const FILE_FAILED = "Unable to open file";
+const LINK_FAILED = "Cannot open link";
+const FILE_FAILED = "Cannot open file";
 
 /** A cited path in the thread's folder as it lists it: relative to it; any other path as written. */
 function inFolder(path: string, root: string | null): string {

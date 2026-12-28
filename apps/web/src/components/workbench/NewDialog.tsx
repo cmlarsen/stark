@@ -455,14 +455,12 @@ export function NewDialog(props: {
                   <Field label="Part">
                     {props.parts.length === 0 ? (
                       <span className="text-xs text-muted-foreground">
-                        No parts in this project. Create a part first.
+                        No parts in this project
                       </span>
                     ) : (
                       <Select value={part ?? ""} onValueChange={(value) => setPart(value || null)}>
                         <SelectTrigger size="sm" className="w-full" aria-label="Part">
-                          <SelectValue>
-                            {part === null ? "Choose part" : partShown(part)}
-                          </SelectValue>
+                          <SelectValue>{part === null ? "None" : partShown(part)}</SelectValue>
                         </SelectTrigger>
                         <SelectPopup alignItemWithTrigger={false} sideOffset={6}>
                           {props.parts.map((path) => (

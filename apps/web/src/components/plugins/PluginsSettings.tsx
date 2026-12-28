@@ -66,7 +66,9 @@ function CompatibilityBadge(props: { compatibility: PluginCompatibility }) {
 
 const failureMessage = (result: Parameters<typeof squashAtomCommandFailure>[0]) => {
   const error = squashAtomCommandFailure(result);
-  return error instanceof Error && error.message.trim() !== "" ? error.message : "Request failed.";
+  return error instanceof Error && error.message.trim() !== ""
+    ? error.message
+    : "Cannot complete request. Try again.";
 };
 
 /** Settings › Plugins: what this environment has installed, and every catalog to install from. */
@@ -208,7 +210,9 @@ function PluginsSettings({ environmentId }: { environmentId: EnvironmentId }) {
             ) : null}
             {serverErrors.map((server) => (
               <span className="text-destructive-foreground" key={server.name}>
-                {server.name}: {server.error ?? "failed to start"}
+                {server.error === undefined || server.error === null
+                  ? `Cannot start ${server.name}.`
+                  : `${server.name}: ${server.error}`}
               </span>
             ))}
           </span>
@@ -360,7 +364,7 @@ function PluginsSettings({ environmentId }: { environmentId: EnvironmentId }) {
         ) : plugins.length === 0 ? (
           <SettingsRow
             title="No plugins installed"
-            description="Install one below. Its tools and skills reach every provider in this environment."
+            description="Install a plugin below. Its tools and skills are available to every AI agent in this environment."
           />
         ) : (
           plugins.map(installedRow)
@@ -424,10 +428,7 @@ function PluginsSettings({ environmentId }: { environmentId: EnvironmentId }) {
         ) : visibleEntries.length === 0 && fetchingCatalogs ? (
           <SettingsRow title="Fetching plugin catalogs…" />
         ) : visibleEntries.length === 0 ? (
-          <SettingsRow
-            title={submittedQuery ? `No plugins match "${submittedQuery}"` : "No plugins found"}
-            description={submittedQuery ? "Try a broader search." : undefined}
-          />
+          <SettingsRow title={submittedQuery ? "No matching plugins" : "No plugins found"} />
         ) : (
           visibleEntries.map(catalogRow)
         )}

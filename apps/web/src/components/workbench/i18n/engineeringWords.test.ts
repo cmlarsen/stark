@@ -10,4 +10,13 @@ describe("T3's words in the engineering interface", () => {
     expect(engineeringWords("Edit from here")).toBe("Edit message");
     expect(engineeringWords("Settings")).toBe("Settings");
   });
+
+  it("uses Enable, Disable and AI agent", () => {
+    expect(engineeringWords("Turn on")).toBe("Enable");
+    expect(engineeringWords("Turn off")).toBe("Disable");
+    expect(engineeringWords("Open provider setup to sign in.")).toBe(
+      "Open agent settings to sign in.",
+    );
+    expect(engineeringWords("Preparing worktree")).toBe("Preparing project");
+  });
 });

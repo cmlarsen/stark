@@ -71,7 +71,7 @@ describe("brandCopy", () => {
     expect(brandCopy("T3 Connect is not available in this build.")).toBe(
       "Other apps cannot connect in this build.",
     );
-    expect(brandCopy("Read a T3 thread")).toBe("Read a Stark thread");
+    expect(brandCopy("Read a T3 thread")).toBe("Read a Stark chat");
     expect(brandCopy("See your agents, import projects, and set up your phone.")).toBe(
       "Configure agents and import projects.",
     );

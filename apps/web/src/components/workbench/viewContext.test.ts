@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { handEditNoteShown, readViewContext, viewImageName } from "./viewContext";
+import type { ChatComposerHandle } from "../chat/ChatComposer";
+import {
+  addRestoredNote,
+  handEditNoteShown,
+  readViewContext,
+  restoredNoteShown,
+  viewImageName,
+} from "./viewContext";
 
 describe("view context", () => {
   it("splits what the viewer adds into composer text and pictures", () => {
@@ -41,6 +48,27 @@ describe("view context", () => {
     // Sent, or deleted by the person: nothing left to explain.
     expect(handEditNoteShown("", [note])).toBe(false);
     expect(handEditNoteShown("make it taller", [note])).toBe(false);
+  });
+
+  it("writes a restored version's note as its own paragraph after a draft", () => {
+    const note = "In Versions I put parts/hook.py back to Version 2.";
+    const boxAfter = (draft: string) => {
+      let value = draft;
+      const composer = {
+        readSnapshot: () => ({ value }),
+        insertTextAtEnd: (text: string) => {
+          value += text;
+          return true;
+        },
+      } as unknown as ChatComposerHandle;
+      addRestoredNote(composer, note);
+      addRestoredNote(composer, note);
+      return value;
+    };
+    expect(boxAfter("")).toBe(`${note}\n\n${note}\n\n`);
+    expect(boxAfter("make it taller")).toBe(`make it taller\n\n${note}\n\n${note}\n\n`);
+    expect(restoredNoteShown(boxAfter("make it taller"))).toBe(true);
+    expect(restoredNoteShown("make it taller")).toBe(false);
   });
 
   it("names an untitled picture by its place", () => {

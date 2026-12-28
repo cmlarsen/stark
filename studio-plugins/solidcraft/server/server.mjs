@@ -75,7 +75,7 @@ async function tool(name, args = {}) {
     .filter((item) => item.type === "text")
     .map((item) => item.text)
     .join("\n");
-  if (result.isError) throw new Error(text || `${name} failed`);
+  if (result.isError) throw new Error(text || "Cannot complete request.");
   try {
     return JSON.parse(text);
   } catch {

@@ -64,7 +64,7 @@ import { useDocumentFollow } from "./useDocumentFollow";
 import { useShowProjectPart } from "./useShowProjectPart";
 import { useStudioProjectsList } from "./useStudioProjects";
 import { useWorkbenchViewer } from "./useWorkbenchViewer";
-import { addViewContextToComposer, handEditNoteShown } from "./viewContext";
+import { addViewContextToComposer, handEditNoteShown, restoredNoteShown } from "./viewContext";
 import { WORKBENCH_LAYOUT } from "./workbenchLayout";
 
 export { t3FeatureHidden, withoutT3ThreadLink } from "./hiddenT3Features";
@@ -278,12 +278,10 @@ export function useStudioChatView(input: {
   // read one as a prompt waiting to be sent, so while the box holds one the chat says what it is:
   // the AI gets it with the next message, and nothing needs doing now.
   const shownHandEditNotes = handEditNotes.threadKey === routeThreadKey ? handEditNotes.notes : [];
-  const handEditNoteInBox = useComposerDraftStore((store) =>
-    handEditNoteShown(
-      store.getComposerDraft(input.composerDraftTarget)?.prompt ?? "",
-      shownHandEditNotes,
-    ),
-  );
+  const handEditNoteInBox = useComposerDraftStore((store) => {
+    const prompt = store.getComposerDraft(input.composerDraftTarget)?.prompt ?? "";
+    return handEditNoteShown(prompt, shownHandEditNotes) || restoredNoteShown(prompt);
+  });
   const handEditBannerItems: ComposerBannerStackItem[] = handEditNoteInBox
     ? [
         {

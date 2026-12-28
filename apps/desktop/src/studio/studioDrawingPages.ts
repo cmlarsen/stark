@@ -24,7 +24,7 @@ export async function writeDrawingPages(
     throw new Error("A drawing's pages go in its own -pages folder.");
   }
   if (!files.every((file) => PAGE_FILE.test(file.name) && file.bytes instanceof Uint8Array)) {
-    throw new Error("Only a drawing's page pictures and its pages.json are written there.");
+    throw new Error("Only a drawing's page images and its pages.json are written there.");
   }
   await NodeFSP.mkdir(folder, { recursive: true });
   for (const file of files) {

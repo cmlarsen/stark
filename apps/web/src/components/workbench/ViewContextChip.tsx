@@ -82,8 +82,8 @@ export function ViewContextChip(props: {
       {answer === undefined || answer.missing === 0 ? null : (
         <span className="basis-full text-xs text-muted-foreground">
           {answer.missing === 1
-            ? "1 selected item is no longer in the model"
-            : `${answer.missing} selected items are no longer in the model`}
+            ? "1 item no longer in model"
+            : `${answer.missing} items no longer in model`}
         </span>
       )}
     </span>

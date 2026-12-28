@@ -113,7 +113,8 @@ function BrainstormConcepts(props: {
       data-brainstorm-set={set}
     >
       <h3 className="text-xs text-muted-foreground">
-        {read.concepts.length} concepts, not added to the project
+        {read.concepts.length === 1 ? "1 concept" : `${read.concepts.length} concepts`} (not in
+        project)
       </h3>
       <ul className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
         {read.concepts.map((concept) => (
@@ -251,7 +252,7 @@ function ConceptCard(props: {
           {changed ? (
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
               <OutOfDateIcon className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">Changed since the picture was made</span>
+              <span className="truncate">Preview out of date</span>
             </span>
           ) : null}
         </div>
@@ -262,10 +263,10 @@ function ConceptCard(props: {
           variant={used ? "ghost-muted" : "outline"}
           disabled={adding || (!used && (addPart === null || asPart === null))}
           onClick={takeIntoProject}
-          aria-label={used ? `Open ${partPath}` : `Add ${concept.name} to the project`}
+          aria-label={used ? `Open ${partPath}` : `Add ${concept.name} to project`}
         >
           {used ? <CheckIcon aria-hidden="true" /> : <PackagePlusIcon aria-hidden="true" />}
-          {used ? "Added to project" : adding ? "Adding…" : "Add to project"}
+          {used ? "Open in project" : adding ? "Adding…" : "Add to project"}
         </Button>
         <Button
           size="xs"

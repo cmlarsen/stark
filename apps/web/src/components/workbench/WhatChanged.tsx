@@ -140,11 +140,11 @@ export function WhatChanged(props: {
   const shapeLines =
     shape === null ? [] : [volumeLine(shape), extentLine(shape)].filter((line) => line !== null);
   if (shape?.status === "done" && shape.older.bodies !== shape.newer.bodies) {
-    shapeLines.push(`${shape.newer.bodies} bodies, was ${shape.older.bodies}`);
+    shapeLines.push(`Bodies: ${shape.older.bodies} → ${shape.newer.bodies}`);
   }
 
   if (props.older === null) {
-    return <p className="text-xs text-muted-foreground">This is the first version.</p>;
+    return <p className="text-xs text-muted-foreground">First version</p>;
   }
   const note =
     state?.error !== null && state?.error !== undefined
@@ -152,13 +152,13 @@ export function WhatChanged(props: {
       : shape === null || shape.status === "working"
         ? "Comparing versions…"
         : shape.status === "failed"
-          ? "Cannot compare the solids. Both versions are shown side by side."
+          ? "Cannot compare geometry."
           : shape.status === "unsupported"
-            ? "This file type cannot be compared. Both versions are shown side by side."
+            ? "Cannot compare this file type."
             : shape.same
-              ? "No change in shape."
+              ? "No geometry changes"
               : shape.moved
-                ? "Position changed. No change in shape."
+                ? "Position changed. No geometry changes."
                 : null;
   const sideBySide = view === "two" || diff === null;
 
@@ -234,7 +234,7 @@ export function WhatChanged(props: {
           ) : (
             <Picture
               src={pictures.get(diff)}
-              alt={`${props.older.label} and ${props.newer.label} as one model`}
+              alt={`${props.older.label} and ${props.newer.label} overlay`}
             />
           )}
           {diff !== null && !sideBySide ? (
@@ -271,7 +271,7 @@ export function WhatChanged(props: {
           {sizes === null ? null : (
             <Facts
               title="Changed dimensions"
-              lines={sizes.length === 0 ? ["No changed dimensions."] : sizes}
+              lines={sizes.length === 0 ? ["No changed dimensions"] : sizes}
             />
           )}
           {shapeLines.length === 0 ? null : <Facts title="Volume and size" lines={shapeLines} />}
@@ -281,7 +281,7 @@ export function WhatChanged(props: {
 
       {script && comparison?.script ? (
         <pre
-          aria-label="Changed lines in the part script"
+          aria-label="Script changes"
           className="max-h-72 overflow-auto rounded-lg border border-border bg-muted/30 py-2 font-mono text-xs leading-relaxed"
         >
           {scriptRows(comparison.script.older ?? "", comparison.script.newer ?? "").map((row) =>

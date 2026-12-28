@@ -154,7 +154,7 @@ export function CodexSetupSection(props: CodexSetupSectionProps) {
             )
           ) : existingChecking ? (
             engineering ? (
-              gt("Checking Codex...")
+              gt("Checking Codex…")
             ) : (
               gt("Checking your Codex CLI...")
             )
@@ -746,10 +746,9 @@ function ManagedCodexSetup({
       <div className="flex w-full flex-col gap-3 text-xs leading-relaxed text-muted-foreground">
         <p>
           {engineering ? (
-            gt(
-              "If sign-in doesn't come back to {app}, paste the address of the last page your browser opened.",
-              { app: APP_BASE_NAME },
-            )
+            gt("If sign-in does not return to {app}, paste the redirect URL from your browser.", {
+              app: APP_BASE_NAME,
+            })
           ) : (
             <T>
               If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.
@@ -1166,7 +1165,7 @@ export function CodexManagedRuntimeFields({
   return (
     <>
       <SettingsRow
-        title={engineering ? gt("Installed at") : gt("Binary path")}
+        title={engineering ? gt("Install path") : gt("Binary path")}
         description={
           engineering ? gt("Set by {app}.", { app: APP_BASE_NAME }) : gt("Selected by T3 Code.")
         }

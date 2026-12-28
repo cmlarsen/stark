@@ -105,7 +105,7 @@ export function projectStarters(
   }
   if (starters.length === 0 && brief !== null && brief.purpose.trim() !== "") {
     add({
-      label: "Start the design from the brief",
+      label: "Design from brief",
       kind: "CAD",
       prompt: `Design the first part of this project from its brief: ${brief.purpose.trim()}`,
     });

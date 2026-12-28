@@ -128,7 +128,7 @@ function pressSendWhileHeld(composerRef: ComposerHandleRef, message: string): vo
         toastManager.add({
           type: "warning",
           title: NO_AGENT,
-          description: `The message is in the chat box. Sign in from ${OPEN_AGENTS}, then send it.`,
+          description: `Message kept in the chat box. Sign in under ${OPEN_AGENTS}, then send.`,
         });
         return;
       }
@@ -136,7 +136,7 @@ function pressSendWhileHeld(composerRef: ComposerHandleRef, message: string): vo
         toastManager.add({
           type: "warning",
           title: "Message not sent",
-          description: "The message is in the chat box. Send it when the chat is ready.",
+          description: "Message kept in the chat box. Try sending again.",
         });
         return;
       }

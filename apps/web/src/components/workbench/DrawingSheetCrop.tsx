@@ -26,7 +26,7 @@ function drawSheet(url: string, page: number): Promise<Sheet> {
   if (known !== undefined) return known;
   const drawn = queue.then(async () => {
     const response = await fetch(url);
-    if (!response.ok) throw new Error("Cannot read the drawing.");
+    if (!response.ok) throw new Error("Cannot read drawing.");
     const task = openPdf(await response.arrayBuffer());
     const document = await task.promise;
     try {
@@ -37,12 +37,12 @@ function drawSheet(url: string, page: number): Promise<Sheet> {
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       const context = canvas.getContext("2d");
-      if (context === null) throw new Error("Cannot display the drawing.");
+      if (context === null) throw new Error("Cannot display drawing.");
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       await sheet.render({ canvas, canvasContext: context, viewport }).promise;
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (blob === null) throw new Error("Cannot display the drawing.");
+      if (blob === null) throw new Error("Cannot display drawing.");
       return { url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height };
     } finally {
       void task.destroy();
@@ -115,7 +115,7 @@ export function DrawingSheetCrop(props: {
         <div className="absolute inset-0 bg-muted" />
       ) : sheet === "failed" ? (
         <span className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs text-muted-foreground">
-          Cannot display the drawing
+          Cannot display drawing
         </span>
       ) : (
         <Region sheet={sheet} place={place} aspect={aspect} />

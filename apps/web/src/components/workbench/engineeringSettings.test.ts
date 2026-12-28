@@ -56,7 +56,7 @@ describe("engineering settings", () => {
   });
 
   it("lists what Restore defaults resets in the rows' own words", () => {
-    expect(engineeringRestoreLabel("Rich text composer", true)).toBe("Rich text chat box");
+    expect(engineeringRestoreLabel("Rich text composer", true)).toBe("Rich text input");
     expect(engineeringRestoreLabel("Auto-settle merged threads", true)).toBe(
       "Mark merged chats done",
     );

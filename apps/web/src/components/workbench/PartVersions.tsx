@@ -209,15 +209,14 @@ export function PartVersions(props: {
     if (result._tag === "Failure") {
       toastManager.add({
         type: "error",
-        title: "Cannot turn on versions",
-        description: "The files in the folder were not changed.",
+        title: "Cannot enable versions",
+        description: "Check folder permissions and try again.",
       });
       return;
     }
     toastManager.add({
       type: "success",
-      title: "Versions turned on",
-      description: "A version is saved each time the agent changes a part.",
+      title: "Versions enabled",
     });
     setStarts((count) => count + 1);
   };
@@ -259,7 +258,7 @@ export function PartVersions(props: {
       >
         <div className="flex flex-col gap-3">
           {part === null ? (
-            <p className="text-xs text-muted-foreground">No versions.</p>
+            <p className="text-xs text-muted-foreground">No versions</p>
           ) : versions === null && history.error === null ? (
             <p className="text-xs text-muted-foreground">Loading versions…</p>
           ) : versions === null && !needsGit && keepsNoVersions(history.error) ? (
@@ -268,7 +267,7 @@ export function PartVersions(props: {
                 {plainVersionsError(history.error)}
               </p>
               <Button size="sm" disabled={starting} onClick={() => void keepVersions()}>
-                {starting ? "Starting…" : "Turn on versions"}
+                {starting ? "Enabling…" : "Enable versions"}
               </Button>
             </div>
           ) : versions === null ? (
@@ -277,7 +276,7 @@ export function PartVersions(props: {
                 <>
                   {
                     // oxlint-disable-next-line t3code/studio-engineering-words -- Names the program the person must install.
-                    "Versions are off. Git is not installed. "
+                    "Versions are disabled. Git is not installed. "
                   }
                   <GitInstallSteps environmentId={props.environmentId} />
                 </>
@@ -286,9 +285,7 @@ export function PartVersions(props: {
               )}
             </p>
           ) : versions.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              No versions. A version is saved each time the agent changes {part.file.title}.
-            </p>
+            <p className="text-xs text-muted-foreground">No versions</p>
           ) : (
             <>
               <ol
@@ -326,7 +323,7 @@ export function PartVersions(props: {
                   onClick={() => setAll((value) => !value)}
                   className="self-start text-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:underline"
                 >
-                  {all ? "Show fewer" : `All versions (${choices.length})`}
+                  {all ? "Show fewer" : `Show all ${choices.length}`}
                 </button>
               ) : null}
               {newer === null || !restorable ? null : (

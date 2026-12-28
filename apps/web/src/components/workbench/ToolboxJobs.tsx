@@ -145,11 +145,11 @@ function ToolRow(props: {
         <Button
           size="sm-pill"
           variant="secondary"
-          aria-label={`${starts ? "Start" : "Run"} ${action.label}`}
+          aria-label={`${starts ? "Create" : "Run"} ${action.label}`}
           disabled={starts ? false : !fits || props.disabled}
           onClick={starts ? () => props.onStart(start) : props.onRun}
         >
-          {starts ? "Start" : "Run"}
+          {starts ? "Create" : "Run"}
         </Button>
       </div>
       {open ? (
@@ -183,7 +183,7 @@ function ToolDetails(props: {
     ["Input", worksOnWords(action)],
     ...(entry === null ? [] : [["Required information", entry.give] as const]),
     ["Output", action.gets],
-    ...(action.needs === undefined ? [] : [["Needs", action.needs] as const]),
+    ...(action.needs === undefined ? [] : [["Requirements", action.needs] as const]),
   ];
   return (
     <div id={props.id} className="flex min-w-0 flex-col gap-3 px-2.5 pb-3">
@@ -207,7 +207,7 @@ function ToolDetails(props: {
       </dl>
       {props.worksOn === null && props.partName !== null ? (
         <p className="text-xs text-muted-foreground">
-          Request sent to the agent:{" "}
+          Prompt:{" "}
           <span className="text-foreground">“{plainPrompt(action.prompt(props.partName))}”</span>
         </p>
       ) : null}

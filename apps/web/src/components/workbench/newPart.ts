@@ -225,14 +225,14 @@ export async function makeNewPart<Ref>(steps: {
       },
     });
   } catch (error) {
-    steps.failed("Cannot create the part", error);
+    steps.failed("Cannot create part", error);
     return;
   }
   const opened = starter.chat;
   const script = starter.script;
   if (script === null) {
     if (starter.error !== null) {
-      steps.failed(`${name} was created, but its part cannot be written`, starter.error);
+      steps.failed(`Created ${name}, but could not write part file`, starter.error);
     }
     return;
   }
@@ -240,7 +240,7 @@ export async function makeNewPart<Ref>(steps: {
   await buildThenSwap({
     ref: opened.ref,
     script,
-    failedTitle: `${name} was created, but its part cannot be built`,
+    failedTitle: `Created ${name}, but part build failed`,
     build: steps.build,
     openPart: steps.openPart,
     failed: steps.failed,

@@ -1,11 +1,11 @@
 ---
 name: drawing-check
-description: "Check against the drawing, with the cad skill. Use whenever you model a part from a dimensioned drawing or a sketch with sizes, or a dimensioned drawing attached matches a part the project has or the person asks to check it (never for a PDF with no measurements: a datasheet, a spec sheet, a moodboard, notes), and when the person asks for $drawing-check; it says how to do it in Stark."
+description: "Check against drawing, with the cad skill. Use whenever you model a part from a dimensioned drawing or a sketch with sizes, or a dimensioned drawing attached matches a part the project has or the person asks to check it (never for a PDF with no measurements: a datasheet, a spec sheet, a moodboard, notes), and when the person asks for $drawing-check; it says how to do it in Stark."
 ---
 
-# Check against the drawing
+# Check against drawing
 
-One job, the same one as the "Check against the drawing" tile in a part's Toolbox in Stark. Do it with
+One job, the same one as the "Check against drawing" tile in a part's Toolbox in Stark. Do it with
 the `cad` skill: read that skill first and follow it, then do what the person asks:
 
 > Check the part against the drawing or sketch it is made from with $drawing-check: read every dimension and callout, measure each on the model, and tell me every number that does not add up.
@@ -13,7 +13,7 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: Each dimension on the drawing beside what the model measures, and every number that disagrees.
+What they get: Comparison of drawing vs. model dimensions, highlighting discrepancies.
 
 ## First: is it a dimensioned drawing?
 

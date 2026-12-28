@@ -13,4 +13,4 @@ the `pcb` skill: read that skill first and follow it, then do what the person as
 The board is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: A review against the fab's limits, decoupling, track widths for current and the parts list. Downloads its board tools on first use, about 100 MB.
+What they get: Design review covering fab limits, decoupling, trace widths, and BOM availability. Downloads KiCad tools on first use (~100 MB).

@@ -78,7 +78,7 @@ function ThreadPartContext(props: { readonly threadRef: ScopedThreadRef }) {
             <button
               type="button"
               data-part-context=""
-              aria-label={`Show ${part.name} in the viewer`}
+              aria-label={`Show ${part.name}`}
               onClick={() => useRightPanelStore.getState().activateSurface(threadRef, view.id)}
               className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-xs text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
@@ -110,9 +110,7 @@ function ThreadPartContext(props: { readonly threadRef: ScopedThreadRef }) {
           }
         />
         <TooltipPopup side="top" className="max-w-96">
-          <span className="block break-all">
-            {plainWords ? `Show ${part.name} in the viewer` : part.path}
-          </span>
+          <span className="block break-all">{plainWords ? `Show ${part.name}` : part.path}</span>
           {failure === null ? null : <span className="mt-1 block text-destructive">{failure}</span>}
         </TooltipPopup>
       </Tooltip>

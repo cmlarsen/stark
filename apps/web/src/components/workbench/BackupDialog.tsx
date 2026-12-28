@@ -200,9 +200,7 @@ export function BackupDialog(props: {
     if (result._tag === "Failure") throw squashAtomCommandFailure(result);
     finish(
       { kind: "github", repository },
-      result.value.sent
-        ? `Saved as a version in ${repository}, private.`
-        : "No changes since the last backup.",
+      result.value.sent ? `Saved to ${repository} (private).` : "No changes since the last backup.",
     );
   };
 
@@ -240,8 +238,7 @@ export function BackupDialog(props: {
         <DialogHeader>
           <DialogTitle>Back up {project.name}</DialogTitle>
           <DialogDescription>
-            {project.name} and its versions are stored on this computer. A backup copies them to
-            another location.
+            Copy {project.name} and its versions to another location.
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -268,7 +265,7 @@ export function BackupDialog(props: {
               description={
                 last?.place.kind === "folder"
                   ? `${backupPlaceLabel(last.place)}. Only changed files are copied.`
-                  : "A Google Drive, Dropbox or iCloud Drive folder, or an external drive. Only changed files are copied."
+                  : "Synced folder (Google Drive, Dropbox, iCloud) or external drive. Copies changed files only."
               }
               note={toFolder ? null : "Requires the Stark desktop app."}
             />

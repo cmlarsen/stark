@@ -46,11 +46,7 @@ function receiptFiles(input: {
   const exported = new Set(input.exported);
   const lines = ["## In this package", ""];
   for (const file of input.files) {
-    lines.push(
-      exported.has(file)
-        ? `- ${file} (exported by the CAD tools from the model as it is now)`
-        : `- ${file}`,
-    );
+    lines.push(exported.has(file) ? `- ${file} (exported from current model)` : `- ${file}`);
   }
   if (input.failed.length > 0 || input.missing.length > 0) {
     lines.push("", "## Not in this package", "");
@@ -165,7 +161,7 @@ export const pack = Effect.fn("StudioDeliverables.pack")(function* (
       await excludeFromVersions(input.cwd);
       return folder;
     },
-    catch: () => failure("Stark could not make the package's folder in the project."),
+    catch: () => failure("Cannot create export folder in project."),
   });
   const inProject = NodePath.relative(input.cwd, folder).split(NodePath.sep).join("/");
   const failed: Array<{ file: string; reason: string }> = [];
@@ -183,7 +179,7 @@ export const pack = Effect.fn("StudioDeliverables.pack")(function* (
       else
         failed.push({
           file,
-          reason: `the CAD tools could not export it (${result.failure.message})`,
+          reason: `export failed (${result.failure.message})`,
         });
     }
   }
@@ -193,12 +189,12 @@ export const pack = Effect.fn("StudioDeliverables.pack")(function* (
         const from = inside(copy.root, copy.path);
         const to = inside(folder, copy.to);
         if (from === null || to === null) {
-          failed.push({ file: copy.to, reason: "it is outside the project" });
+          failed.push({ file: copy.to, reason: "outside project folder" });
           continue;
         }
         await NodeFSP.mkdir(NodePath.dirname(to), { recursive: true });
         await NodeFSP.copyFile(from, to).catch(() =>
-          failed.push({ file: copy.to, reason: "it could not be read" }),
+          failed.push({ file: copy.to, reason: "could not be read" }),
         );
       }
       const written = await listFiles(folder);
@@ -218,7 +214,6 @@ export const pack = Effect.fn("StudioDeliverables.pack")(function* (
       await NodeFSP.writeFile(zip, zipFiles(contents));
       return { folder, zip, files, failed };
     },
-    catch: () =>
-      failure("Stark could not write the package. The project's files are as they were."),
+    catch: () => failure("Cannot write export package. Project files were not modified."),
   });
 });

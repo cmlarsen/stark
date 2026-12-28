@@ -59,7 +59,7 @@ function ExampleContent(props: {
             to="/library"
             className="text-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:decoration-foreground"
           >
-            Open library
+            Open Toolbox
           </Link>
         </p>
       </ChatPage>
@@ -86,7 +86,7 @@ function ExampleContent(props: {
   return (
     <ChatPage
       title={sample.name}
-      lede="Example project, read-only. Copy it to your projects to edit it."
+      lede="Read-only example project. Copy to your projects to edit."
       action={
         <div className="flex flex-col items-start gap-1 sm:items-end">
           <Button size="sm" disabled={!example.canCopy || copying !== null} onClick={copy}>
@@ -97,7 +97,7 @@ function ExampleContent(props: {
                 : "Copy to projects"}
           </Button>
           <span className="text-xs text-muted-foreground">
-            {example.canCopy ? `Makes ${example.copyName}` : NEEDS_DESKTOP_APP}
+            {example.canCopy ? `Creates ${example.copyName}` : NEEDS_DESKTOP_APP}
           </span>
         </div>
       }

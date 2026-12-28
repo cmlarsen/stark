@@ -157,7 +157,7 @@ export function ProjectChoices(props: {
       <div className="mt-1 flex max-h-80 flex-col overflow-y-auto">
         {shown.length === 0 ? (
           <p className="px-2 py-3 text-sm text-muted-foreground">
-            {query.trim() === "" ? none : "No matching projects."}
+            {query.trim() === "" ? none : "No matching projects"}
           </p>
         ) : (
           <>

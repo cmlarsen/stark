@@ -1701,7 +1701,7 @@ export default function FilePreviewPanel({
               problem={
                 file.readError?.failure === "binary_file"
                   ? null
-                  : "Stark can't read this file. It may have been moved or deleted."
+                  : "Cannot read file. It may have been moved or deleted."
               }
             />
           ) : relativePath &&

@@ -1,4 +1,4 @@
 interface:
   display_name: "Check as sheet metal"
-  short_description: "Findings for sheet metal, each passing, to fix or to check, with the fix."
+  short_description: "Pass, warning, and error findings for sheet metal with recommended fixes."
   default_prompt: "Use $sheet-metal to check the part as a sheet metal part: bend radii, reliefs, and hole and edge distances. Tell me what to change."

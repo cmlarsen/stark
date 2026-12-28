@@ -1,4 +1,4 @@
 interface:
   display_name: "Check for CNC machining"
-  short_description: "Findings for CNC machining, each passing, to fix or to check, with the fix."
+  short_description: "Pass, warning, and error findings for CNC machining with recommended fixes."
   default_prompt: "Use $cnc to check the part for CNC machining: tool access, internal corners, thin walls and setups. Tell me what to change."

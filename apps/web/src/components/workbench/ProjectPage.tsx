@@ -295,7 +295,7 @@ function FolderFiles(props: {
           {listing.data === null
             ? "Loading folder…"
             : props.query.trim() !== ""
-              ? "No matching items."
+              ? "No matching items"
               : props.emptyText}
         </p>
       ) : null}
@@ -335,7 +335,7 @@ function FoldersRow(props: {
               <Button
                 variant="ghost-muted"
                 size="icon-xs"
-                aria-label={`Remove ${folderName} from the project`}
+                aria-label={`Remove ${folderName} from project`}
                 onClick={() => onRemove(folder)}
               >
                 <XIcon />
@@ -551,7 +551,7 @@ export function ProjectPage(props: {
             {offers.length === 0 || composerRef === null ? null : (
               <Button size="sm" onClick={() => openNew()}>
                 <PlusIcon />
-                New
+                New…
               </Button>
             )}
             {plainWords ? null : (
@@ -611,7 +611,7 @@ export function ProjectPage(props: {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={
               tab === "files"
-                ? "Search parts, boards and documents"
+                ? "Search files"
                 : tab === "threads"
                   ? plainWords
                     ? "Search chats"
@@ -629,7 +629,7 @@ export function ProjectPage(props: {
             <Button
               variant={view === "grid" ? "secondary" : "ghost-muted"}
               size="icon-sm"
-              aria-label="Show as tiles"
+              aria-label="Grid view"
               aria-pressed={view === "grid"}
               onClick={() => chooseView("grid")}
             >
@@ -638,7 +638,7 @@ export function ProjectPage(props: {
             <Button
               variant={view === "list" ? "secondary" : "ghost-muted"}
               size="icon-sm"
-              aria-label="Show as a list"
+              aria-label="List view"
               aria-pressed={view === "list"}
               onClick={() => chooseView("list")}
             >
@@ -729,15 +729,7 @@ export function ProjectPage(props: {
               mutationId={
                 studioFolderKey(folder) === studioFolderKey(cwd) ? props.workspaceMutationId : null
               }
-              emptyText={
-                shownTab === "files"
-                  ? folders.length > 1
-                    ? "No items."
-                    : "No items."
-                  : folders.length > 1
-                    ? "No references."
-                    : "No references. Add them in the project brief."
-              }
+              emptyText={shownTab === "files" ? "No items" : "No references"}
               onOpen={openIn(folder)}
             />
           ))

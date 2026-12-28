@@ -73,6 +73,73 @@ typecheck and the tests on every push to `main` and every change request.
     such as what a deletion removes, stay.
     _Review._
 
+## Interface copy (Law 14)
+
+All user-visible text in Stark — labels, buttons, menus, dialogs, tooltips, empty states, statuses,
+toasts, and errors — reads like plain macOS or Windows 98 software.
+
+### Controls (buttons, menu items, links)
+
+- Use an imperative verb or verb + noun: `Open`, `Print`, `Create part`, `Open GitHub`,
+  `Show fewer`, `View usage data`. Never use a noun clause (`What is sent`), question
+  (`Having trouble signing in?`), or conversational phrasing (`Let's go`, `Get started`, `Other`).
+- Use a Unicode ellipsis (`…`, never `...`) **only** when activating the control opens a dialog,
+  sheet, or file picker (`New…`, `Import…`, `Edit brief…`, `Add theme…`, `Delete…`).
+  - No ellipsis on dropdown triggers (`Add printer`, `Import STEP file`), view/page navigation
+    (`Connect agent`, `Compare versions`, `Open Toolbox`), or dialog titles (`Restore backup`).
+- Active progress labels always end in `…`: `Saving…`, `Exporting…`, `Slicing…`, `Checking…`,
+  `Restoring…`.
+
+### Headings, labels, and placeholders
+
+- Use plain nouns: `Projects`, `Mouse controls`, `Build volume`, `Problem reports`, `Source code`,
+  `Install path`, `Manual sign-in`, `Filter`.
+- Never use questions, slogans, prepositional fragments (`Installed at`, `Transcribe with`), or
+  metaphors (`Zen`, `Shelves`).
+- Placeholders describe the expected input (`Name`, `Value`, `Part description`), not chatty
+  examples or questions (`Ask anything...`, `Already downloaded elsewhere?`).
+- Unset select/picker controls show `None` (not `Choose`).
+
+### Empty states and short statuses
+
+- State a short fact with **no trailing period** and no appended tutorial or chat instructions:
+  `No projects`, `No files`, `No parts`, `No references`, `No versions`, `No open issues`,
+  `No checks run`, `No messages`, `Trash is empty`, `Read-only`, `Unused`, `Current`.
+
+### Errors, confirmations, and helper text
+
+- Format errors as: what cannot be done, then the reason or action.
+  - Good: `Cannot open file. It may have been moved or deleted.`
+  - Bad: `Stark can't read this file.` / `The import did not finish.`
+- No contractions (`Cannot`, `Could not`, `is not`, `does not` — never `can't`, `couldn't`,
+  `isn't`, `doesn't`).
+- No personification (`GitHub sign-in was cancelled.`, not `GitHub says…`; `Klipper: …`, not
+  `Klipper says: …`; `Cannot apply change.`, not `SolidCraft refused…`).
+- No exclamation marks (`Copied`, `Up to Date`), conversational filler (`One moment.`,
+  `It looks like… so far`), reassurance (`The files are as they were.`, `You can bring it back
+  anytime`), or editorializing (`Mono works well here.`, `You can also drop files here.`).
+- Keep factual consequences needed for a decision (what deletion removes, whether files are moved
+  or uploaded), stated plainly: `No files were changed.`, `Nothing is uploaded or ordered.`,
+  `Running chats continue.`
+
+### Formatting and vocabulary
+
+- **Casing**: Sentence case everywhere in the web UI (`Check for updates`, `Live processes`).
+  Title Case only in native macOS application menus (`Report a Problem`, `Check for Updates…`).
+- **Punctuation**: Never use em dashes (`—`) in UI copy (`t3code/no-em-dash-copy`); use periods,
+  commas, colons, or parentheses. Use `›` for Settings/UI paths (`Settings › AI agents`).
+- **Spelling & OS names**: US English (`millimeters`, `Trash`) and proper OS names (`macOS`,
+  `Windows` — never `a Mac`).
+- **Standard Stark terms (Laws 1 & 2)**:
+  - Use `Chat` (not `thread`), `AI agent` (not `provider`), `Project` (not `repository` or
+    `workspace`), `Version` (not `commit`), `Sync` (not `push`), `Chat box` (not `composer`).
+  - Use `Images` (not `pictures` for file categories), `Creates`/`Created` (not `Makes`/`Made`),
+    `Disabled`/`Enable` (not `Turned off`/`Turn on`), `Requires` (not `Needs`), `Show fewer`
+    (not `Show less`), `Manual edit` (not `Hand edit`), `Read` (not `Looked at`).
+- **T3 Code strings (Law 10)**: Override visible T3 web copy in
+  `apps/web/src/components/workbench/i18n/engineeringWords.ts` and desktop copy in
+  `packages/shared/src/studioBrandCopy.ts` instead of editing unlisted T3 files.
+
 # T3 Code
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.

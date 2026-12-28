@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The assembly is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: A report of any collision, where the parts touch and the tightest gaps.
+What they get: Interference and clearance report listing collisions and minimum gaps.

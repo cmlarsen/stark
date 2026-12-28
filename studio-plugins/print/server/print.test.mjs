@@ -306,7 +306,10 @@ test("slices with the last used presets and keeps the slicer's warning", async (
     /--support-material=1 .*--fill-density=20%/,
   );
   await assert.rejects(call("print_prepare", { infill: 200 }), /0 to 100/);
-  await assert.rejects(call("print_prepare", { material: "--load=evil" }), /not a material preset/);
+  await assert.rejects(
+    call("print_prepare", { material: "--load=evil" }),
+    /not a valid material preset/,
+  );
 });
 test("starts only when every check passes", async () => {
   await assert.rejects(go(), /Connect a printer/);
@@ -314,10 +317,10 @@ test("starts only when every check passes", async () => {
     preset: "Mine",
     address: `127.0.0.1:${web.address().port}`,
   });
-  await assert.rejects(go({ address: "http://other.local" }), /printer has changed/);
+  await assert.rejects(go({ address: "http://other.local" }), /Selected printer changed/);
   await assert.rejects(go({ plateClear: false }), /plate is empty/);
   await assert.rejects(go({ material: "PLA" }), /filament/);
-  await assert.rejects(go({ job: "old" }), /has changed/);
+  await assert.rejects(go({ job: "old" }), /Sliced print changed/);
   state = "printing";
   await assert.rejects(go(), /printer is busy/);
   state = "standby";
@@ -325,7 +328,7 @@ test("starts only when every check passes", async () => {
   await assert.rejects(go(), /does not fit the printer/);
   reach = [250, 210, 210];
   sizeOff = 1;
-  await assert.rejects(go(), /does not match/);
+  await assert.rejects(go(), /size mismatch/);
   sizeOff = 0;
   afterUpload = "printing";
   await assert.rejects(go(), /printer is busy/);
@@ -371,7 +374,7 @@ test("a slicer with no printer set up is passed over for one that has", async ()
   // Asked for by name, it says what is missing, and the page still has the other to go back to.
   await assert.rejects(
     call("print_prepare", { slicer: "orcaslicer" }),
-    /No printer is set up in Orca/,
+    /No printer configured in Orca/,
   );
   const { choices, job } = await call("panel_state", { revision: -1 });
   assert.equal(choices.slicer, "prusaslicer");
@@ -418,7 +421,7 @@ test("OrcaSlicer: the person's presets, on a copy of their settings", async () =
   });
   assert.equal(j.slicer, "OrcaSlicer");
   assert.equal(j.warnings[0], "It has a floating cantilever.");
-  assert.match(j.warnings[1], /0.4 mm tall but the part is 9 mm/);
+  assert.match(j.warnings[1], /Sliced height \(0\.4 mm\) is less than part height \(9 mm\)/);
   const sent = JSON.parse(NodeFS.readFileSync(NodePath.join(dir, "orca-process.json"), "utf8"));
   assert.equal(sent.inherits, "0.20mm @MK3S");
   assert.equal(sent.wall_loops, "5");
@@ -429,7 +432,7 @@ test("OrcaSlicer: the person's presets, on a copy of their settings", async () =
   // Each slicer remembers its own presets, and the last one used stays chosen.
   assert.equal((await call("print_prepare")).quality, "Strong");
   assert.equal((await call("print_prepare", { slicer: "prusaslicer" })).material, "PETG");
-  await assert.rejects(call("print_prepare", { slicer: "other" }), /no slicer/);
+  await assert.rejects(call("print_prepare", { slicer: "other" }), /is not installed/);
 });
 
 test("a print goes only to the printer connected for its own preset", async () => {

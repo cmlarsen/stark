@@ -116,7 +116,7 @@ describe("copying an example", () => {
       "chat: overview",
       "building",
       "chat: build /projects/motor/parts/plate.py",
-      "failed: Motor mount plate was created, but its part cannot be built: NameError: WIDTH (Build again)",
+      "failed: Created Motor mount plate, but part build failed: NameError: WIDTH (Build again)",
     ]);
     // Any other file opens as it is, with nothing built.
     done.length = 0;

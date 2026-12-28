@@ -197,7 +197,7 @@ describe("check results", () => {
       part: "bracket.step",
       check: "Strength",
       status: "ready",
-      headline: "Holds the load, safety factor 3.2",
+      headline: "Passes (safety factor 3.2)",
     });
     const other = parseCheckResult(
       "plate.fea.json",
@@ -348,7 +348,7 @@ describe("check results", () => {
       part: "bar.step",
       check: "Strength",
       status: "ready",
-      headline: "Holds the load, safety factor 9.4",
+      headline: "Passes (safety factor 9.4)",
       issues: [],
     });
     expect(passed.onStudyCopy).toBeUndefined();
@@ -404,7 +404,7 @@ describe("check results", () => {
     };
     const passed = parseCheckResult("studies/motor_plate/result.json", answer([slow], 521.397))!;
     expect(passed.status).toBe("ready");
-    expect(passed.headline).toBe("Holds the load, safety factor 521");
+    expect(passed.headline).toBe("Passes (safety factor 521)");
     expect(passed.issues).toEqual([
       { severity: "warning", summary: slow.message, detail: null, note: true },
     ]);
@@ -447,11 +447,11 @@ describe("check results", () => {
       )!;
     expect(shipped("motor-mount", "motor_plate")).toMatchObject({
       status: "ready",
-      headline: "Holds the load, safety factor 521",
+      headline: "Passes (safety factor 521)",
     });
     expect(shipped("servo-bracket", "servo_bracket")).toMatchObject({
       status: "ready",
-      headline: "Holds the load, safety factor 3.7",
+      headline: "Passes (safety factor 3.7)",
     });
     // The shelf bracket's margin is thin: that is its warning, and its notes come after.
     const shelf = shipped("shelf-bracket", "shelf_bracket");

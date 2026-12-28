@@ -190,7 +190,7 @@ const KNOWN: ReadonlyArray<readonly [RegExp, string, string]> = [
   [/^(?:\.\/)?readme\.md$/i, "Overview", "Document"],
   [/(?:^|\/)project\.json$/i, "Project setup", "Setup"],
   [/(?:^|\/)brief\/project\.md$/i, "Project brief", "Document"],
-  [/(?:^|\/)(?:AGENTS|CLAUDE)\.md$/i, "Notes for the agent", "Document"],
+  [/(?:^|\/)(?:AGENTS|CLAUDE)\.md$/i, "Agent instructions", "Document"],
 ];
 
 const baseName = (path: string) => path.replaceAll("\\", "/").split("/").at(-1) ?? path;

@@ -14,8 +14,7 @@ const run = (command, args, timeout) =>
       args,
       { timeout, maxBuffer: 64 * 1024 * 1024 },
       (error, stdout, stderr) => {
-        if (error?.killed)
-          reject(new Error(`The slicer did not finish within ${timeout / 1000} seconds.`));
+        if (error?.killed) reject(new Error(`Slicer timed out after ${timeout / 1000} seconds.`));
         else resolve({ code: error ? (error.code ?? 1) : 0, stdout, stderr });
       },
     );
@@ -331,7 +330,7 @@ const orca = {
       ? printerPreset
       : (lastPrinter ?? printers[0] ?? null);
     if (!printer)
-      throw new Error("No printer is set up in OrcaSlicer. Open OrcaSlicer and add a printer.");
+      throw new Error("No printer configured in OrcaSlicer. Open OrcaSlicer and add a printer.");
 
     const system = this.base(machines, printer);
     const { model, nozzle } = catalog.machine?.[system] ?? {};
@@ -490,7 +489,9 @@ const orca = {
       if (sliced.length > 1) throw new Error("This part does not fit on one plate.");
       if (result.code !== 0 || sliced.length === 0) {
         if (result.code === 239)
-          throw new Error(`"${quality}" does not fit ${printer}. Select a different quality.`);
+          throw new Error(
+            `"${quality}" is not compatible with ${printer}. Select a different quality.`,
+          );
         const why = `${result.stdout}\n${result.stderr}`
           .split("\n")
           .map((line) => line.replace(/^operator\(\): ?/, "").trim())

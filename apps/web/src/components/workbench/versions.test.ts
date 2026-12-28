@@ -117,7 +117,7 @@ describe("versions", () => {
       "Volume −4,800 mm³ (−40%)",
     );
     expect(volumeLine(done({ kept_mm3: 100 }))).toBe("Volume unchanged");
-    expect(extentLine(done({}))).toBe("48 × 30 × 70 mm, was 40 × 30 × 70");
+    expect(extentLine(done({}))).toBe("48 × 30 × 70 mm (was 40 × 30 × 70)");
     expect(volumeLine({ status: "working", retryMs: 1000 })).toBeNull();
   });
 
@@ -137,13 +137,13 @@ describe("versions", () => {
     ).toEqual([
       {
         check: "Strength",
-        line: "Holds the load, safety factor 2.1, was 1 to fix · stress at the hook",
+        line: "Holds the load, safety factor 2.1 (was 1 to fix · stress at the hook)",
       },
-      { check: "FDM printing", line: "Ready to print, as before" },
-      { check: "Vibration", line: "No resonance below 200 Hz, new" },
+      { check: "FDM printing", line: "Ready to print (unchanged)" },
+      { check: "Vibration", line: "No resonance below 200 Hz (new)" },
     ]);
     expect(checkChanges([check("Strength", "Ready")], [])).toEqual([
-      { check: "Strength", line: "No longer run" },
+      { check: "Strength", line: "Not run" },
     ]);
   });
 
@@ -203,7 +203,7 @@ describe("restoring a version", () => {
         () => null,
         () => "now",
       )[1],
-    ).toMatchObject({ label: "Now", detail: "changed by hand now" });
+    ).toMatchObject({ label: "Now", detail: "edited manually, now" });
     // A file no version holds yet, as a new project or a copied example starts, is no hand edit.
     expect(
       versionChoices(
@@ -223,12 +223,10 @@ describe("restoring a version", () => {
   });
 
   it("says why it could not, in plain words", () => {
-    expect(plainRestoreError("Not found")).toBe(
-      "Stark needs a restart before it can restore a version.",
-    );
+    expect(plainRestoreError("Not found")).toBe("Restart Stark to restore versions.");
     expect(plainRestoreError("There is no such version.")).toBe("There is no such version.");
     expect(plainRestoreError("fatal: unable to write new index file")).toBe(
-      "Cannot restore the version.",
+      "Cannot restore version.",
     );
   });
 });
@@ -252,12 +250,12 @@ describe("a folder that keeps no versions", () => {
 
   it("says so in plain words, without the folder's path or git's words", () => {
     expect(plainVersionsError(noHistory)).toBe(
-      "Versions are off. Changes made by the agent cannot be restored.",
+      "Versions are disabled. Changes made by the agent cannot be restored.",
     );
     expect(plainVersionsError("[Errno 2] No such file or directory: 'git'")).toBe(
-      "Cannot read the versions.",
+      "Cannot load versions.",
     );
-    expect(plainVersionsError(null)).toBe("Cannot read the versions.");
+    expect(plainVersionsError(null)).toBe("Cannot load versions.");
   });
 });
 

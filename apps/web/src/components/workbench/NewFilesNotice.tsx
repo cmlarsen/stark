@@ -101,7 +101,7 @@ export function NewFilesNotice(props: { readonly environmentId: EnvironmentId })
           dismiss();
         }}
       >
-        Import
+        Import…
       </Button>
       <Button variant="ghost" size="sm" onClick={dismiss}>
         Dismiss

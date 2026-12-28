@@ -387,11 +387,7 @@ export function StartModule(props: {
     <section aria-label="Parts" className={SECTION_STACK}>
       <h2 className={MODULE_HEADING}>Parts</h2>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-xs text-muted-foreground">
-          {props.byHand
-            ? "No parts. Create a part or describe one in the chat."
-            : "No parts. Describe a part in the chat or create one."}
-        </p>
+        <p className="text-xs text-muted-foreground">No parts</p>
         {props.onStartPart === null ? null : (
           <Button
             size="sm"

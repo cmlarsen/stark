@@ -300,8 +300,8 @@ export function WelcomePage({
             {studio ? (
               <p className="mt-1.5 text-sm text-muted-foreground">
                 <T>
-                  Stark's AI runs on your own Claude or Codex subscription. Set up one now; you can
-                  add another later in Settings.
+                  Requires a Claude or Codex subscription. Additional agents can be configured in
+                  Settings.
                 </T>
               </p>
             ) : null}
@@ -647,7 +647,7 @@ function AgentsSection({
   ].filter((note) => note !== null);
 
   return (
-    <WelcomeSection title={studio ? gt("Sign in") : gt("Agents")}>
+    <WelcomeSection title={gt("Agents")}>
       {found.map((provider) => (
         <AgentRow
           key={provider.instanceId}

@@ -87,19 +87,19 @@ export const ENGINEERING_RUNTIME_MODES: Readonly<
   Record<RuntimeMode, { readonly label: string; readonly description: string }>
 > = {
   "approval-required": {
-    label: "Ask before changing anything",
+    label: "Approval required",
     description: "Requires approval for every file change and tool.",
   },
   "auto-accept-edits": {
-    label: "Change files, ask before running tools",
+    label: "Auto-edit files, ask for tools",
     description: "Changes files without approval. Requires approval to run tools.",
   },
   auto: {
     label: "Automatic",
-    description: "Routine work does not require approval. Some agents still ask.",
+    description: "Routine actions run automatically. Some agents may still request approval.",
   },
   "full-access": {
-    label: "Work without asking",
+    label: "Full access",
     description: "Changes files and runs tools without approval.",
   },
 };

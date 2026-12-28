@@ -13,7 +13,7 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: Four concepts as real parts, each with its picture and weight, to open or grow more from.
+What they get: Four 3D part concepts with preview images and weights.
 
 ## What to start from
 

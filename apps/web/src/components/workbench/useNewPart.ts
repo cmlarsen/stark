@@ -70,7 +70,9 @@ const inside = (folder: string, path: string) => `${folder.replace(/[\\/]+$/, ""
  * interface keeps under Advanced (`ADVANCED_SETTINGS_SECTIONS`).
  */
 const pluginsPlace = () =>
-  isEngineeringInterface() ? `Settings, ${ADVANCED_SETTINGS_LABEL}, Plugins` : "Settings, Plugins";
+  isEngineeringInterface()
+    ? `Settings › ${ADVANCED_SETTINGS_LABEL} › Plugins`
+    : "Settings › Plugins";
 
 /**
  * Waits for Studio's CAD service while it comes on with the app, then builds through the
@@ -106,7 +108,7 @@ export function useBuildPart(environmentId: EnvironmentId | null) {
       return {
         error:
           cause ??
-          `Stark's CAD service did not start. Turn text-to-cad on in ${pluginsPlace()}, then press Build again.`,
+          `Stark's CAD service did not start. Enable text-to-cad in ${pluginsPlace()}, then click Build again.`,
       };
     }
     const built = await buildPart({ post, script });
@@ -175,7 +177,7 @@ export function useNewPart(environmentId: EnvironmentId): {
         // Read now, not from the last render: a part may have been made a moment ago.
         names: async () => {
           const known = await listStudioProjects({ environmentId, input: {} });
-          if (known._tag !== "Success") throw new Error("Cannot read the projects.");
+          if (known._tag !== "Success") throw new Error("Cannot read project list.");
           return [
             ...Object.values(known.value.projects),
             ...Object.values(known.value.trashed ?? {}),
@@ -236,7 +238,7 @@ export function useAddPart(
     if (listed._tag === "Success") return listed.value.entries.map((entry) => entry.path);
     const parent = folder.includes("/") ? folder.slice(0, folder.lastIndexOf("/")) : "";
     if (folder !== "" && !(await filesIn(parent)).includes(folder)) return [];
-    throw new Error(`${folder || "The project's folder"} could not be read.`);
+    throw new Error(`Cannot read ${folder || "project folder"}.`);
   };
   // One at a time in a folder: a second press would find the same name free.
   return (input) => {
@@ -253,13 +255,13 @@ export function useAddPart(
         await buildThenSwap({
           ref: threadRef,
           script,
-          failedTitle: `Made ${stem}.py, but its part did not build`,
+          failedTitle: `Created ${stem}.py, but build failed`,
           build: (_ref, path) => build(path),
           openPart: open,
           failed: failedToast,
         });
       } catch (error) {
-        failedToast("Cannot create the part", error);
+        failedToast("Cannot create part", error);
       }
     });
   };

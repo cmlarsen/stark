@@ -140,6 +140,7 @@ export function viewMessageOf(text: string): {
   }
   const about = [...notes, ...context].join("\n\n");
   const picked = viewContextOf(context.join("\n\n")).count !== "";
-  const label = !picked && notes.length > 0 ? "Hand edit" : viewContextLabel(context.join("\n\n"));
+  const label =
+    !picked && notes.length > 0 ? "Manual edit" : viewContextLabel(context.join("\n\n"));
   return { words: words.join("\n\n"), about, label };
 }

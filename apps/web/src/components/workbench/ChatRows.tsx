@@ -124,7 +124,7 @@ export function ChatRows(props: {
                   </SidebarMenuButton>
                   <button
                     type="button"
-                    aria-label={`More for ${chatLabel(chat.title)}`}
+                    aria-label={`Options for ${chatLabel(chat.title)}`}
                     onClick={(event) => {
                       const box = event.currentTarget.getBoundingClientRect();
                       void showMenu(chat, { x: box.left, y: box.bottom });

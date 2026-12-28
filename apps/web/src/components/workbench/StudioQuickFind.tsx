@@ -229,7 +229,7 @@ function QuickFindBody(props: {
       : (part.name ??
         classifyProjectFile(part.path)?.title ??
         knownModelTitle(part.path) ??
-        "the part");
+        "this part");
 
   // A job, or a new document, starts as New's Create starts it: written into the chat and sent.
   const startWork = (prompt: string) => {
@@ -459,7 +459,7 @@ function QuickFindBody(props: {
     {
       value: "go:new-project",
       icon: <PlusIcon className={ICON} />,
-      title: "New project",
+      title: "New project…",
       terms: "new project start create",
       run: go(askNewProject),
     },
@@ -579,18 +579,18 @@ function QuickFindBody(props: {
       mode="none"
       value={query}
       onValueChange={setQuery}
-      aria-label="Search projects, parts, documents, chats and actions"
+      aria-label="Search projects, parts, documents, chats, and actions"
       inputProps={{
         placeholder:
           partTitle === null
-            ? "Search projects, parts, documents and chats"
-            : `Search, or choose an action for ${partTitle}`,
+            ? "Search projects, parts, documents, and chats"
+            : `Search or run an action for ${partTitle}`,
       }}
-      {...(groups.length === 0 ? {} : { footerActionLabel: "Choose" })}
-      footerTrailing={typed || partTitle === null ? null : <span>Search actions</span>}
+      {...(groups.length === 0 ? {} : { footerActionLabel: "Open" })}
+      footerTrailing={typed || partTitle === null ? null : <span>Type to search actions</span>}
     >
       {groups.length === 0 ? (
-        <p className="px-4 py-6 text-center text-sm text-muted-foreground">No matching items.</p>
+        <p className="px-4 py-6 text-center text-sm text-muted-foreground">No matching items</p>
       ) : (
         <CommandList>
           {groups.map((group) => (
@@ -648,7 +648,7 @@ export function StudioQuickFind(props: {
   const picked = useRef(false);
   return (
     <CommandDialogPopup
-      aria-label="Find"
+      aria-label="Search"
       className="overflow-hidden"
       data-command-palette="true"
       data-testid="command-palette"

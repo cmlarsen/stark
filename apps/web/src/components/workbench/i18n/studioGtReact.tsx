@@ -36,12 +36,18 @@ export const gtFallback: typeof realGtFallback = (message, options) =>
   realGtFallback(typeof message === "string" ? studioCopy(message) : message, options);
 
 export const mFallback = ((t3Message, options) => {
-  const message = typeof t3Message === "string" ? engineeringWords(t3Message) : t3Message;
-  if (typeof message !== "string" || !namesT3(message)) return realMFallback(message, options);
-  const decoded = decodeOptions(message);
-  return typeof decoded?.$_source === "string"
-    ? realGtFallback(brandCopy(decoded.$_source), decoded)
-    : realGtFallback(brandCopy(message), options);
+  if (typeof t3Message !== "string") return realMFallback(t3Message, options);
+  const decoded = decodeOptions(t3Message);
+  if (typeof decoded?.$_source === "string") {
+    const rewritten = studioCopy(decoded.$_source);
+    return rewritten === decoded.$_source
+      ? realMFallback(t3Message, options)
+      : realGtFallback(rewritten, decoded);
+  }
+  const rewritten = studioCopy(t3Message);
+  return rewritten === t3Message
+    ? realMFallback(t3Message, options)
+    : realGtFallback(rewritten, options);
 }) as typeof realMFallback;
 
 // One branded function per gt-react function, so each keeps gt-react's identity across renders:

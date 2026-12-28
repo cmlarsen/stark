@@ -28,23 +28,27 @@ export interface ExportInput {
 export function exportCommand(
   input: Omit<ExportInput, "launch"> & { readonly typeless?: boolean | undefined },
 ): { readonly type: string; readonly args: ReadonlyArray<string> } | { readonly refused: string } {
-  if (input.typeless === true) return { refused: "This CAD release has no export of its own." };
+  if (input.typeless === true)
+    return { refused: "Cannot export: this CAD engine version does not support export." };
   const type = documentType(input.source);
-  if (type === null) return { refused: `${input.source} is not a model Stark can export.` };
+  if (type === null) return { refused: `Cannot export ${input.source}: unsupported file type.` };
   const root = NodePath.resolve(input.cwd);
   const inside = (path: string) => {
     const absolute = NodePath.resolve(root, path);
     return absolute.startsWith(`${root}${NodePath.sep}`) ? absolute : null;
   };
   const source = type === "model" ? input.source : inside(input.source);
-  if (source === null) return { refused: `${input.source} is not in this project.` };
+  if (source === null)
+    return { refused: `Cannot export ${input.source}: file is outside the project.` };
   if (input.destinations.length === 0) return { refused: "Nothing to export." };
   const destinations: string[] = [];
   for (const destination of input.destinations) {
     const absolute = inside(destination);
     if (absolute === null || !WRITABLE.test(destination))
-      return { refused: `${destination} is not a file Stark exports.` };
-    if (absolute === source) return { refused: `${destination} is the part's own file.` };
+      return {
+        refused: `Cannot export to ${destination}: unsupported format or path outside project.`,
+      };
+    if (absolute === source) return { refused: `Cannot overwrite source file ${destination}.` };
     destinations.push(absolute);
   }
   return { type, args: [type, "export", source, ...destinations] };

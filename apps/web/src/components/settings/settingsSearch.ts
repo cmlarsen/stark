@@ -321,7 +321,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   {
     // Studio: how the mouse moves a CAD view, as the CAD a person comes from (`EngineeringSettingsPanel`).
     id: "viewer-mouse",
-    title: msg("Navigate like"),
+    title: msg("Mouse controls"),
     to: "/settings/engineering",
     searchTerms: [
       msg("mouse orbit rotate pan zoom solidworks nx fusion onshape cad view navigation"),
@@ -335,7 +335,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "viewer-zoom-to-pointer",
-    title: msg("Zoom toward the pointer"),
+    title: msg("Zoom to pointer"),
     to: "/settings/engineering",
     searchTerms: [msg("mouse wheel zoom cursor pointer center")],
   },
@@ -1025,7 +1025,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "studio-source",
-    title: msg("Stark's source code"),
+    title: msg("Source code"),
     to: "/settings/about",
     searchTerms: [msg("open source github repository contribute code")],
   },
@@ -1072,7 +1072,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "report-problem",
-    title: msg("Report a problem"),
+    title: msg("Problem reports"),
     to: "/settings/about",
     searchTerms: [msg("bug issue feedback support help github")],
   },

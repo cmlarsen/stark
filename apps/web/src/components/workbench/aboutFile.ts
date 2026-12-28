@@ -43,8 +43,8 @@ const OPEN_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\.(?:docx|doc|pages|rtf)$/i, "Open document"],
   [/\.(?:pptx|ppt|key)$/i, "Open presentation"],
   [/\.kicad_(?:pcb|sch|pro)$/i, "Open in KiCad"],
-  [/\.(?:heic|heif|png|jpe?g|gif|tiff?|webp)$/i, "Open picture"],
-  [/\.zip$/i, "Open zip"],
+  [/\.(?:heic|heif|png|jpe?g|gif|tiff?|webp)$/i, "Open image"],
+  [/\.zip$/i, "Open archive"],
   [
     /\.(?:txt|md|pdf|svg|dwg|dxf|step|stp|gsl|iges|igs|stl|3mf|obj|glb|f3d|sldprt|sldasm|gbr|drl|gcode|gco|nc|ngc|tap|mp4|mov)$/i,
     "Open",

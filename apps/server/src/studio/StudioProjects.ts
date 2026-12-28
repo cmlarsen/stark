@@ -143,7 +143,7 @@ function projectReadme(file: StudioProjectFile): string {
     "",
     ...(folders.length === 0 ? ["None yet."] : folders),
     "",
-    "Stark keeps this file and `project.json` up to date; push this repository to share the project.",
+    "Managed by Stark. Sync this project to share it.",
     "",
   ].join("\n");
 }

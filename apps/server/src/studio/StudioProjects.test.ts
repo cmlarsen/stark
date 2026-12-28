@@ -150,7 +150,7 @@ it.effect("saves a project as a folder of its own: a readable file, a README and
       const readme = yield* fileSystem.readFileString(path.join(folder, "README.md"));
       assert.include(readme, "# Rover arm\n\nA three-joint arm for the rover deck.");
       assert.include(readme, "- `/opt/shared/rover-board`\n");
-      assert.include(readme, "push this repository to share the project");
+      assert.include(readme, "Managed by Stark. Sync this project to share it.");
       if (!hasGit) return;
 
       assert.include(readme, "- `~/code/rover-cad` (https://github.com/x/rover-cad.git)");

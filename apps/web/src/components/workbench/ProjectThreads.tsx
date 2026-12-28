@@ -74,7 +74,7 @@ export function ProjectThreads(props: {
   if (days.length === 0) {
     return (
       <p className="py-6 text-center text-xs text-muted-foreground">
-        {needle !== "" ? "No matching items." : plainWords ? "No chats." : "No threads."}
+        {needle !== "" ? "No matching items" : plainWords ? "No chats" : "No threads"}
       </p>
     );
   }
@@ -128,7 +128,7 @@ export function ProjectThreads(props: {
                       )}
                     >
                       {current
-                        ? "Open now"
+                        ? "Current"
                         : (outcome.word ??
                           (plainWords
                             ? formatShortTimestamp(thread.updatedAt, timestampFormat)

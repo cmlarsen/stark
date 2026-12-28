@@ -82,7 +82,7 @@ export function ProjectExportMenu(props: {
         </MenuGroup>
         <MenuSeparator />
         <MenuGroup>
-          <MenuGroupLabel>One type (zip)</MenuGroupLabel>
+          <MenuGroupLabel>By type (zip)</MenuGroupLabel>
           {singles.map((item) => (
             <MenuItem
               key={item.id}

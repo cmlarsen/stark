@@ -36,7 +36,7 @@ export function AddFolderMenu(props: {
     <Menu>
       <MenuTrigger render={<Button variant="outline" size="sm" />}>
         <FolderPlusIcon />
-        Add a folder
+        Add folder
       </MenuTrigger>
       <MenuPopup align="start" side="bottom" sideOffset={6} className="max-h-80">
         {offered.length === 0 ? null : (
@@ -54,7 +54,7 @@ export function AddFolderMenu(props: {
         {pick === null ? (
           <MenuItem onClick={() => openCommandPalette({ open: "add-project" })}>
             <CommandIcon />
-            Add folder to Stark
+            Add folder to Stark…
           </MenuItem>
         ) : (
           <MenuItem

@@ -42,7 +42,7 @@ const PART_KIND = STUDIO_PROJECT_KINDS.find((kind) => kind.id === "part")!;
 /** Each folder's Make a project under way: a second press while it is made does nothing more. */
 const madeProjectsUnderWay = new Map<string, Promise<void>>();
 
-const threadCount = (count: number) => (count === 1 ? "1 thread" : `${count} threads`);
+const chatCount = (count: number) => (count === 1 ? "1 chat" : `${count} chats`);
 
 function LooseFolderRow(props: {
   readonly folder: EnvironmentProject;
@@ -65,7 +65,7 @@ function LooseFolderRow(props: {
           {props.folder.workspaceRoot}
         </span>
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {threadCount(props.threads)}
+          {chatCount(props.threads)}
         </span>
       </button>
       <Button variant="ghost-muted" size="sm" disabled={props.making} onClick={props.onMakeProject}>
@@ -157,7 +157,7 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
                       {list.git
                         ? ". Every change is saved as a version."
                         : // oxlint-disable-next-line t3code/studio-engineering-words -- Names the program the person must install.
-                          ". Install git to turn on versions. "}
+                          ". Install Git to enable versions. "}
                       {list.git ? null : <GitInstallSteps environmentId={environmentId} />}
                     </>
                   )
@@ -173,7 +173,7 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
                         onClick={() => openCommandPalette({ open: "add-project" })}
                       >
                         <FolderOpenIcon />
-                        Add a folder
+                        Add folder…
                       </Button>
                     )}
                     <StudioNew
@@ -189,11 +189,7 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
               {engineering ? <NewFilesNotice environmentId={environmentId} /> : null}
               {shown.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  {cards.length === 0
-                    ? engineering
-                      ? "No projects."
-                      : "No projects."
-                    : "No matching projects."}
+                  {cards.length === 0 ? "No projects" : "No matching projects"}
                 </p>
               ) : (
                 <div className={SECTION_STACK}>
@@ -213,8 +209,8 @@ function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
                 </p>
               )}
               {loose.length === 0 ? null : (
-                <section aria-label="Folders not in a project" className={SECTION_STACK}>
-                  <h2 className={MODULE_HEADING}>Folders not in a project</h2>
+                <section aria-label="Other folders" className={SECTION_STACK}>
+                  <h2 className={MODULE_HEADING}>Other folders</h2>
                   <ul className="flex flex-col border-t border-border">
                     {loose.map(({ folder, threads: own }) => (
                       <LooseFolderRow

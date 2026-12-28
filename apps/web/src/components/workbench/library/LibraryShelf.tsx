@@ -156,7 +156,7 @@ export function LibraryShelf(props: {
 export function ShelfIndex(props: { readonly shelves: ReadonlyArray<Shelf> }) {
   return (
     <nav
-      aria-label="Shelves"
+      aria-label="Categories"
       className="sticky top-0 hidden w-40 shrink-0 flex-col gap-0.5 @3xl:flex"
     >
       {props.shelves.map((shelf, index) => {

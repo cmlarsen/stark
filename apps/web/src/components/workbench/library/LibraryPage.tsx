@@ -192,9 +192,9 @@ function LibraryContent(props: {
   // Under a card's name: why it can't be made now. Nothing until the plugins are known.
   const offNote = (entry: LibraryEntry) => {
     if (plugins === undefined) return null;
-    if (entry.kind === "skill") return entry.on ? null : "Turned off";
+    if (entry.kind === "skill") return entry.on ? null : "Disabled";
     const state = availability(entry, plugins);
-    return state.on ? null : `Needs the ${skillLabel(state.skill)} skill`;
+    return state.on ? null : `Requires ${skillLabel(state.skill)} skill`;
   };
 
   const selected = entries.find((entry) => entry.id === search.entry) ?? null;
@@ -394,7 +394,7 @@ function EntryDetail(props: {
             ? []
             : [
                 [
-                  "Makes",
+                  "Outputs",
                   props.makes.map((made) => (
                     <button
                       key={made.id}

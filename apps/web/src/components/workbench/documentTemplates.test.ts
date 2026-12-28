@@ -16,7 +16,7 @@ describe("document templates", () => {
     const prd = DOCUMENT_TEMPLATES.find((template) => template.id === "prd")!;
     const prompt = newWorkPrompt({ ...work, template: prd });
     expect(prompt).toMatch(
-      /^Write the product requirements document \(PRD\) for this project as docs\/prd\.md, with these sections: Summary; The problem and who has it;/,
+      /^Write the product requirements document \(PRD\) for this project as docs\/prd\.md, with these sections: Summary; Problem statement and target users;/,
     );
     expect(prompt).toContain("write what is not known yet as an open question, not a guess.");
     expect(prompt.endsWith(" It is for nursing homes.")).toBe(true);

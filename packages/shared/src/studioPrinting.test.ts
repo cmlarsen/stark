@@ -37,8 +37,8 @@ describe("the person's printer", () => {
   it("gives the printer's figures and the rules they set", () => {
     const told = makingThePart({ process: "3D printing (FDM)" }, [mk3], null);
     expect(told).toContain("- Printer: Prusa MK3S+");
-    expect(told).toContain("- Largest part: 250 x 210 x 210 mm");
-    expect(told).toContain("- Limits: No enclosure; No ABS");
+    expect(told).toContain("- Build volume: 250 x 210 x 210 mm");
+    expect(told).toContain("- Constraints: No enclosure; No ABS");
     // Two and four lines of a 0.6 mm nozzle.
     expect(told).toContain(
       "Make every wall at least 1.35 mm, a wall that carries load at least 2.7 mm",
@@ -50,7 +50,7 @@ describe("the person's printer", () => {
 
   it("says what it assumes of a printer nobody described", () => {
     const told = makingThePart({ process: "3D printing (FDM)" }, [], null);
-    expect(told).toContain("Not set: assume a 200 x 200 x 200 mm build size and a 0.4 mm nozzle");
+    expect(told).toContain("Not set: assume a 200 x 200 x 200 mm build volume and a 0.4 mm nozzle");
     expect(told).toContain("Make every wall at least 0.9 mm");
   });
 
@@ -103,7 +103,7 @@ describe("the person's printer", () => {
     const fdm = { process: "3D printing (FDM)", printer: "MINI" };
     const told = makingThePart(fdm, [mk3, mini], record);
     expect(told).toContain("- Printer: MINI");
-    expect(told).toContain("- Prusa MK3S+: filament (FDM), largest part 250 x 210 x 210 mm");
+    expect(told).toContain("- Prusa MK3S+: filament (FDM), build volume 250 x 210 x 210 mm");
     expect(told).toContain("Use MINI unless the person names another one");
     expect(told).toContain("When it fits none of their printers, split it");
     // Already kept, so there is nothing to write.

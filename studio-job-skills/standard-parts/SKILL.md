@@ -13,7 +13,7 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: Each part with where to buy it, and its STEP file where the maker offers one.
+What they get: Component list with supplier links and manufacturer STEP files when available.
 
 ## Where each bought part comes from
 

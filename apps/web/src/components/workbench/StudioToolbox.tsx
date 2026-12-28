@@ -174,7 +174,7 @@ export function StudioToolbox(props: {
               <p className="text-xs text-muted-foreground">Loading tools…</p>
             ) : jobs.status === "failed" ? (
               <div className="flex flex-col items-start gap-2">
-                <p className="text-xs text-muted-foreground">Cannot load the tools.</p>
+                <p className="text-xs text-muted-foreground">Cannot load tools.</p>
                 <Button variant="outline" size="sm" onClick={jobs.retry}>
                   Try again
                 </Button>
@@ -190,7 +190,7 @@ export function StudioToolbox(props: {
                 ) : null}
                 {searching ? (
                   found.length === 0 ? (
-                    <p className="px-1 text-xs text-muted-foreground">No matching tools.</p>
+                    <p className="px-1 text-xs text-muted-foreground">No matching tools</p>
                   ) : (
                     <div className={SECTION_GRID}>
                       <SectionJobs
@@ -249,7 +249,7 @@ function GroupJobs(
         // Its padding pulled back so its words start under the sections' titles.
         <div className="-ms-1.5">
           <Button variant="ghost-muted" size="sm" onClick={props.onBrowse}>
-            Show examples
+            Browse all tools
           </Button>
         </div>
       )}

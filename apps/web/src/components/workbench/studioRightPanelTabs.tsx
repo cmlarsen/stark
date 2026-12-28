@@ -99,7 +99,7 @@ export function useStudioTabFileMenu(
     if (folder === null) return;
     const file = plan.destination(format);
     const name = file.split("/").pop() ?? file;
-    const toastId = toastManager.add({ type: "loading", title: `Exporting ${name}`, timeout: 0 });
+    const toastId = toastManager.add({ type: "loading", title: `Exporting ${name}…`, timeout: 0 });
     const result = await exportModel({
       environmentId,
       input: { cwd: folder, source: plan.source, destinations: [file] },
@@ -109,7 +109,7 @@ export function useStudioTabFileMenu(
       toastManager.update(toastId, {
         type: "error",
         title: `Cannot export ${name}`,
-        description: failure instanceof Error ? failure.message : "The files are as they were.",
+        description: failure instanceof Error ? failure.message : "No files were changed.",
         timeout: 8_000,
       });
       return;

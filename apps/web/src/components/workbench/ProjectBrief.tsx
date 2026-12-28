@@ -207,7 +207,7 @@ export function ProjectSetup(props: {
             trigger={
               <Button variant="ghost" size="sm" disabled={!canWrite} aria-label="Material">
                 {brief.material.trim() === "" ? (
-                  <span className="text-muted-foreground">Choose</span>
+                  <span className="text-muted-foreground">None</span>
                 ) : (
                   brief.material.trim()
                 )}
@@ -228,7 +228,7 @@ export function ProjectSetup(props: {
             <SelectTrigger size="sm" aria-label="Process">
               <SelectValue>
                 {brief.process === EMPTY_BRIEF.process ? (
-                  <span className="text-muted-foreground">Choose</span>
+                  <span className="text-muted-foreground">None</span>
                 ) : (
                   brief.process
                 )}
@@ -252,7 +252,7 @@ export function ProjectSetup(props: {
                 aria-label="Printer settings"
                 onClick={openPrinters}
               >
-                <span className="text-muted-foreground">Set up</span>
+                <span className="text-muted-foreground">Configure…</span>
               </Button>
             ) : (
               <Select
@@ -343,7 +343,7 @@ export function ProjectSetup(props: {
             }}
           >
             <FileTextIcon />
-            {described ? "Brief" : "Write brief"}
+            {described ? "Edit brief…" : "Write brief…"}
           </Button>
         </div>
       </div>
@@ -389,7 +389,6 @@ function BriefSheet(props: {
     toastManager.add({
       type: "success",
       title: "Brief saved",
-      description: "The agent reads the brief before each task.",
     });
   };
 
@@ -405,10 +404,7 @@ function BriefSheet(props: {
       <DialogPopup className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Brief</DialogTitle>
-          <DialogDescription>
-            The purpose and requirements of the project. The agent reads the brief, units, material
-            and process before each task.
-          </DialogDescription>
+          <DialogDescription>Project purpose, requirements, links, and notes.</DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <div className="border-t border-border">
@@ -457,7 +453,7 @@ function BriefSheet(props: {
                   attach([...event.dataTransfer.files]);
                 }}
               >
-                <span>Drop drawings, sketches, photos or 3D models here.</span>
+                <span>Drawings, sketches, photos, or 3D models</span>
                 <div className="flex items-center gap-2">
                   <ReferenceMenu
                     onFiles={attach}
@@ -483,7 +479,7 @@ function BriefSheet(props: {
             Cancel
           </Button>
           <Button size="sm" onClick={() => void save()} disabled={!canWrite || saving}>
-            {saving ? "Saving..." : "Save brief"}
+            {saving ? "Saving…" : "Save brief"}
           </Button>
         </DialogFooter>
       </DialogPopup>

@@ -163,7 +163,7 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
         type: "error",
         title: m(msg("Could not snooze thread")),
         description: isEngineeringInterface()
-          ? m(msg("The reset time has passed. Send a message to carry on."))
+          ? m(msg("The reset time has passed. Send a message to continue."))
           : m(msg("The reset time has passed. Retry the thread manually.")),
       });
       // The deadline timer can lag after a throttled tab or sleep; disable now.

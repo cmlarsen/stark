@@ -26,12 +26,12 @@ export const tourSteps = (platform: string): ReadonlyArray<TourStep> => [
     target: '[data-tour="project"]',
     sidebar: true,
     title: "Projects",
-    body: `Lists each project and its chats. Use the … menu to rename a project, back it up or show it in ${getLocalFileManagerName(platform)}.`,
+    body: `Lists each project and its chats. Use the … menu to rename a project, back it up, or show it in ${getLocalFileManagerName(platform)}.`,
   },
   {
     target: "[data-pinned-project-tab]",
     title: "Overview",
-    body: "Shows all files in the project: CAD, electronics, analysis and documents.",
+    body: "Shows all files in the project: CAD, electronics, analysis, and documents.",
   },
   {
     target: "[data-right-panel-tab-list]",
@@ -44,29 +44,29 @@ export const tourSteps = (platform: string): ReadonlyArray<TourStep> => [
   {
     target: "[data-studio-new-tab]",
     title: "New",
-    body: "The + button creates a part, board or document.",
+    body: "The + button creates a part, board, or document.",
   },
   {
     // The model view in front, whichever tab holds it (`KeptSurface`).
     target: "[data-studio-surface]:not([hidden])",
-    title: "Change the model",
-    body: "Click faces, edges or parts on the model, then enter the change in the box below it. The change and the selection are sent to the chat.",
+    title: "Model view",
+    body: "Select faces, edges, or parts on the model, then enter a change in the field below. The selection and change are sent to the chat.",
   },
   {
     target: "[data-studio-cad-tools]",
     title: "CAD tools",
-    body: "Shows or hides the ribbon and the FeatureManager. Changes are saved in the part's script.",
+    body: "Shows or hides the ribbon and FeatureManager. Changes are saved to the part file.",
   },
   {
     target: "[data-pinned-project-tab]",
     title: "Checks",
-    body: "Results are passed, warning or failed, and are shown in the Overview and under the part. Checks that were not run are marked.",
+    body: "Check statuses (Passed, Warning, Failed, or Not run) appear in the Overview and under the part.",
   },
   {
     // The Toolbox's button, the one way in, there whether the Toolbox is open or not.
     target: "[data-right-panel-toggle]",
     title: "Toolbox",
-    body: "Contains tools for Analysis, Manufacturing and Documents. Click a tool to start it in the chat.",
+    body: "Contains tools for Analysis, Manufacturing, and Documents. Click a tool to start it in the chat.",
   },
 ];
 

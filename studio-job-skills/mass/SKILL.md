@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: The weight, volume and center of mass in the project's material, and what weighs most.
+What they get: Weight, volume, center of mass, and heaviest components in the project material.

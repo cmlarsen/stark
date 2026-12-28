@@ -70,7 +70,7 @@ function AddPrinter(props: {
       <MenuTrigger
         render={
           <Button size="sm" variant="outline">
-            Add printer…
+            Add printer
           </Button>
         }
       />
@@ -80,7 +80,7 @@ function AddPrinter(props: {
           <>
             <MenuSeparator />
             {machines === null ? (
-              <MenuItem disabled>Reading printers from slicers…</MenuItem>
+              <MenuItem disabled>Loading slicer printers…</MenuItem>
             ) : machines.length === 0 ? (
               <MenuItem disabled>No printers found in slicers</MenuItem>
             ) : (
@@ -187,16 +187,13 @@ function PrinterDialog(props: {
           <DialogHeader>
             <DialogTitle>{props.title}</DialogTitle>
             <DialogDescription>
-              The agent designs printed parts to fit these. Only the name is required.
+              Used when designing printed parts. Only Name is required.
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
             <div className="grid gap-4">
               {field("name", "Name", "Shown in projects.", "Printer name")}
-              <Field
-                label="Type"
-                help="Filament printers melt plastic in layers. Resin printers harden liquid with light."
-              >
+              <Field label="Type" help="Filament (FDM) or resin (SLA).">
                 <ToggleGroup
                   aria-label="Printer type"
                   value={[draft.kind]}
@@ -212,30 +209,30 @@ function PrinterDialog(props: {
               </Field>
               {field(
                 "buildSize",
-                "Largest part",
-                "Width, depth and height, in mm. Larger parts are split.",
+                "Build volume",
+                "Width × depth × height in mm. Larger parts are split.",
                 "200 x 200 x 200",
               )}
               {draft.kind === "resin"
                 ? null
-                : field("nozzle", "Nozzle", "Diameter, in mm. Sets the thinnest wall.", "0.4")}
+                : field("nozzle", "Nozzle diameter", "In mm. Sets minimum wall thickness.", "0.4")}
               {field(
                 "materials",
                 "Materials",
-                "The materials you have. The agent chooses from these.",
+                "Available materials, separated by commas.",
                 draft.kind === "resin" ? "Standard, Tough" : "PLA, PETG",
               )}
               {field(
                 "clearance",
                 "Fit clearance",
-                "Gap on each side between parts that slide together, in mm.",
+                "Per-side gap between mating parts, in mm.",
                 USUAL_CLEARANCE[draft.kind],
               )}
               {field(
                 "limits",
-                "Limits",
-                "Anything else the agent must design around.",
-                "No enclosure, so no ABS",
+                "Constraints",
+                "Additional printer constraints.",
+                "No enclosure (no ABS)",
               )}
             </div>
           </DialogPanel>
@@ -273,8 +270,8 @@ export function PrinterSettings() {
         title="Printers"
         description={
           printers.length === 0
-            ? "The agent designs printed parts for your printer. No printers added."
-            : "The agent designs printed parts for the default printer, or the one selected in the project."
+            ? "No printers configured."
+            : "Uses the default printer unless overridden in a project."
         }
         control={
           target === null || target === undefined ? null : (

@@ -51,9 +51,9 @@ export function printerProblems(
     ...(others.includes(name) ? { name: "Another printer has this name." } : {}),
     ...(draft.buildSize.trim() === "" || printerSize(draft.buildSize) !== null
       ? {}
-      : { buildSize: "Enter three sizes in mm, such as 250 x 210 x 210." }),
-    ...(isLength(draft.nozzle) ? {} : { nozzle: "Enter a size in mm, such as 0.4." }),
-    ...(isLength(draft.clearance) ? {} : { clearance: "Enter a size in mm, such as 0.2." }),
+      : { buildSize: "Enter dimensions in mm (e.g., 250 x 210 x 210)." }),
+    ...(isLength(draft.nozzle) ? {} : { nozzle: "Enter a value in mm (e.g., 0.4)." }),
+    ...(isLength(draft.clearance) ? {} : { clearance: "Enter a value in mm (e.g., 0.2)." }),
   };
 }
 

@@ -68,8 +68,8 @@ export function StartChoices(props: {
   const importCard = (
     <StartChoice
       icon={FileInputIcon}
-      label="Import STEP file…"
-      note={props.importActions === null ? NEEDS_DESKTOP_APP : "You can also drop files here."}
+      label="Import STEP file"
+      note={props.importActions === null ? NEEDS_DESKTOP_APP : "Select a file, or drop files here."}
       disabled={props.importActions === null}
     />
   );

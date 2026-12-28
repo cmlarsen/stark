@@ -92,11 +92,11 @@ export function githubDescription(input: {
 }): string {
   const versions = "Each backup is saved as a version.";
   if (input.repository === null) {
-    const owner = input.account === null ? "" : `, ${input.account}`;
-    return `A private backup in your GitHub account${owner}. ${versions}`;
+    const owner = input.account === null ? "" : ` (${input.account})`;
+    return `Private backup in your GitHub account${owner}. ${versions}`;
   }
   const state = input.synced === null ? "" : input.synced ? "Synced. " : "Not synced. ";
-  return `Into ${input.repository}, private. ${state}${versions}`;
+  return `Private backup: ${input.repository}. ${state}${versions}`;
 }
 
 /**
@@ -125,9 +125,9 @@ export function githubChoice(input: {
   const not = (note: string | null) => ({ available: false, note, signIn: false });
   if (input.folders !== 1) return not("GitHub backup requires a project with one folder.");
   if (input.folder === null) return not(null);
-  if (!input.folder.isRepo) return not("This folder has no versions to back up.");
+  if (!input.folder.isRepo) return not("Versions are not enabled for this folder.");
   if (input.folder.hasRemote && input.backedUpTo === null) {
-    return not("This folder already has a GitHub repository.");
+    return not("This folder is already linked to GitHub.");
   }
   return { available: true, note: null, signIn: false };
 }

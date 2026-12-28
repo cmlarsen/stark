@@ -36,8 +36,8 @@ export function NewTabButton() {
           <Button
             variant="ghost-muted"
             size="icon-sm"
-            aria-label="New or Import"
-            title="New or Import"
+            aria-label="New or import"
+            title="New or import"
             className="shrink-0"
             data-studio-new-tab=""
           />
@@ -56,7 +56,7 @@ export function NewTabButton() {
                 onClick={() => useNewDialogStore.getState().ask(discipline)}
               >
                 <Icon aria-hidden="true" />
-                {discipline}
+                {`${discipline}…`}
                 <MenuItemDetail>{STARTS[discipline]}</MenuItemDetail>
               </MenuItem>
             );
@@ -83,8 +83,8 @@ function ImportItems(props: { readonly threadRef: ScopedThreadRef; readonly fold
       <MenuGroup>
         <MenuGroupLabel>Import</MenuGroupLabel>
         <MenuItem onClick={() => void importer.pick()}>
-          Files or folder…
-          <MenuItemDetail>Copied into {studio?.project.name ?? "the project"}</MenuItemDetail>
+          Choose files or folder…
+          <MenuItemDetail>Copy into {studio?.project.name ?? "project"}</MenuItemDetail>
         </MenuItem>
         <MenuItem onClick={scanner.scan}>
           Scan computer…

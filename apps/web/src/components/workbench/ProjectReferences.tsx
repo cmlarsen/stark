@@ -72,7 +72,7 @@ export function ProjectReferences(props: {
   const remove = async (file: ProjectFile) => {
     try {
       await bridge?.removeReference?.(`${cwd.replace(/[\\/]+$/, "")}/${file.path}`);
-      toastManager.add({ type: "success", title: `Moved ${file.name} to the Trash` });
+      toastManager.add({ type: "success", title: `Moved ${file.name} to Trash` });
     } catch (error) {
       toastManager.add({
         type: "error",
@@ -125,9 +125,7 @@ export function ProjectReferences(props: {
             })}
       >
         {files.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            No references. Add drawings, sketches, photos or 3D models for the agent to use.
-          </p>
+          <p className="text-xs text-muted-foreground">No references</p>
         ) : (
           <div className={CARD_GRID}>
             {shown.map((file) => (

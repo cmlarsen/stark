@@ -289,7 +289,7 @@ function ImportDialog(props: {
       toastManager.add({
         type: "error",
         title: "Import failed",
-        description: error instanceof Error ? error.message : "The import did not finish.",
+        description: error instanceof Error ? error.message : "Cannot complete import. Try again.",
       });
     }
     setBusy(false);
@@ -307,9 +307,9 @@ function ImportDialog(props: {
       <DialogPopup className="max-w-3xl">
         {bridge === null ? (
           <DialogHeader>
-            <DialogTitle>Import requires the Stark desktop app</DialogTitle>
+            <DialogTitle>Import</DialogTitle>
             <DialogDescription>
-              Open Stark on this computer to scan folders and import files.
+              Requires the Stark desktop app to scan folders and import files.
             </DialogDescription>
           </DialogHeader>
         ) : step === "scan" ? (
@@ -317,9 +317,8 @@ function ImportDialog(props: {
             <DialogHeader>
               <DialogTitle>Import projects</DialogTitle>
               <DialogDescription>
-                Scans the selected folders for CAD models, drawings, parts lists, datasheets and
-                photos, and groups them into projects. Files are not moved. The agent edits them in
-                their current folders.
+                Scan selected folders for engineering files and group them into projects. Files stay
+                in their current folders and are edited in place.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
@@ -383,7 +382,7 @@ function ImportDialog(props: {
                   <div className="flex items-center gap-2 text-sm font-medium text-foreground">
                     {scanning !== null ? <Spinner size="sm" /> : null}
                     {scanning !== null
-                      ? `Scanning ${scanning}`
+                      ? `Scanning ${scanning}…`
                       : scanned
                         ? "Scan complete"
                         : "Files found"}
@@ -400,16 +399,13 @@ function ImportDialog(props: {
                   </div>
                   {scans.length === 0 ? null : (
                     <p className="text-sm font-medium text-foreground">
-                      It looks like {plural(plan.projects.length, "project", "projects")} so far
+                      {plural(plan.projects.length, "project", "projects")} found
                     </p>
                   )}
                 </section>
               </div>
             </DialogPanel>
             <DialogFooter>
-              <span className="me-auto self-center text-xs text-muted-foreground">
-                Scanning does not move, rename or delete files.
-              </span>
               <Button variant="ghost" size="sm" onClick={onClose}>
                 Cancel
               </Button>
@@ -433,12 +429,12 @@ function ImportDialog(props: {
             <DialogHeader>
               <DialogTitle>
                 {scanning !== null
-                  ? `Reading ${scanning}`
-                  : `${plural(total, "project", "projects")}, from ${plural(allFiles.length, "file", "files")}`}
+                  ? `Reading ${scanning}…`
+                  : `${plural(total, "project", "projects")} (${plural(allFiles.length, "file", "files")})`}
               </DialogTitle>
               <DialogDescription>
-                Select the projects to import. Files are not moved. The agent edits them in their
-                current folders.
+                Select projects to import. Files stay in their current folders and are edited in
+                place.
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
@@ -500,7 +496,7 @@ function ImportDialog(props: {
               </div>
               {plan.projects.length === 0 && plan.loose.length === 0 && scanning === null ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                  No new CAD models or drawings found.
+                  No new CAD models or drawings found
                 </p>
               ) : null}
               <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -519,9 +515,6 @@ function ImportDialog(props: {
               </div>
             </DialogPanel>
             <DialogFooter>
-              <span className="me-auto self-center text-xs text-muted-foreground">
-                More files can be imported from Home.
-              </span>
               {start.kind === "scan" ? (
                 <Button variant="ghost" size="sm" onClick={() => setStep("scan")}>
                   Back

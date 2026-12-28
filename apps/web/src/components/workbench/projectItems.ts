@@ -47,7 +47,7 @@ export const ITEM_TYPE_FORMATS: Readonly<Record<ItemType, string>> = {
   Analysis: "Strength studies and their results",
   Manufacturing: "CAM jobs · G-code · Gerbers · parts lists",
   Documents: "Markdown · PDF · spreadsheets",
-  References: "Pictures and reference files",
+  References: "Images and reference files",
 };
 
 /** How many of a project's items are of each type, for its filter. */

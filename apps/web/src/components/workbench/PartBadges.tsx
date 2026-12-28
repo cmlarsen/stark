@@ -100,7 +100,7 @@ export function MadeBadges(props: {
           key={drawing}
           group="Drawings"
           name="Drawing"
-          label={`Open the drawing of ${part.file.title}`}
+          label={`Open ${part.file.title} drawing`}
           lead={lead}
           onOpen={() => props.onOpen(drawing)}
         />
@@ -110,7 +110,7 @@ export function MadeBadges(props: {
           key={made.path}
           group="Manufacturing"
           name={made.kind}
-          label={`Open the ${lowerName(made.kind)} of ${part.file.title}`}
+          label={`Open ${part.file.title} ${lowerName(made.kind)}`}
           lead={lead}
           onOpen={() => props.onOpen(made.path)}
         />

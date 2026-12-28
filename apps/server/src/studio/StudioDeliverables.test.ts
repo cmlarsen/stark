@@ -90,9 +90,9 @@ it.effect("packs exports, copies and the receipt, and zips them", () =>
     assert.strictEqual(entries.get(`${root}/models/bracket.step`), "ISO-10303-21;");
     const receipt = entries.get(`${root}/RECEIPT.md`) ?? "";
     assert.include(receipt, "- Strength: passed");
-    assert.include(receipt, "- models/bracket.step (exported by the CAD tools");
-    assert.include(receipt, "- models/bracket.stl: the CAD tools could not export it (no mesh)");
-    assert.include(receipt, "- bom/elsewhere.txt: it is outside the project");
+    assert.include(receipt, "- models/bracket.step (exported from current model)");
+    assert.include(receipt, "- models/bracket.stl: export failed (no mesh)");
+    assert.include(receipt, "- bom/elsewhere.txt: outside project folder");
     assert.include(receipt, "- Build guide: none made yet");
 
     const exclude = yield* Effect.promise(() =>

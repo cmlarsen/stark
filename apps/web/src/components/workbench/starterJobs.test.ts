@@ -126,7 +126,7 @@ describe("project starters", () => {
     const brief = { ...EMPTY_BRIEF, purpose: "A wall bracket for a 5 kg shelf." };
     expect(projectStarters([], new Set(["cad"]), brief)).toEqual([
       {
-        label: "Start the design from the brief",
+        label: "Design from brief",
         kind: "CAD",
         prompt:
           "Design the first part of this project from its brief: A wall bracket for a 5 kg shelf.",

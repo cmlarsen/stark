@@ -436,7 +436,7 @@ export function ReadmeOverview(props: {
               {sections.whatItIs === null ? null : <span className={MODULE_NOTE}>From README</span>}
             </h2>
             {whatItIs === null ? (
-              <p className="text-sm text-muted-foreground">No description.</p>
+              <p className="text-sm text-muted-foreground">No description</p>
             ) : (
               <FoldedWords>
                 <Typed words={sections.whatItIs} multiline onSave={save}>

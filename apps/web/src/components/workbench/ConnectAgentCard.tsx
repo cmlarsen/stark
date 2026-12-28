@@ -25,7 +25,7 @@ export function ConnectAgentCard(props: {
       </div>
       <div className="flex gap-2">
         <Button size="xs" disabled={props.onConnect === null} onClick={() => props.onConnect?.()}>
-          Connect agent…
+          Connect agent
         </Button>
       </div>
     </div>

@@ -27,11 +27,9 @@ export function useDeliverables(environmentId: EnvironmentId) {
     setBusy(true);
     const toastId = toastManager.add({
       type: "loading",
-      title: "Exporting the project",
+      title: "Exporting project…",
       description:
-        plan.exports.length === 0
-          ? "Gathering its files."
-          : "Exporting each part with the CAD tools.",
+        plan.exports.length === 0 ? "Collecting files…" : "Exporting parts with CAD tools…",
       timeout: 0,
     });
     const result = await pack({ environmentId, input: plan });
@@ -40,9 +38,8 @@ export function useDeliverables(environmentId: EnvironmentId) {
       const failure = squashAtomCommandFailure(result);
       toastManager.update(toastId, {
         type: "error",
-        title: "Cannot export the project",
-        description:
-          failure instanceof Error ? failure.message : "The project's files are as they were.",
+        title: "Cannot export project",
+        description: failure instanceof Error ? failure.message : "No project files were changed.",
         timeout: 8_000,
       });
       return;
@@ -52,7 +49,7 @@ export function useDeliverables(environmentId: EnvironmentId) {
     toastManager.update(toastId, {
       type: failed.length > 0 ? "warning" : "success",
       title: "Exported",
-      description: `${files.length === 1 ? "1 file" : `${files.length} files`} in ${zip.split(/[\\/]/).pop()}${left === 0 ? "" : `, ${left} not in it`}.${plan.receipt === null ? "" : " RECEIPT.md says what was checked."}`,
+      description: `${files.length === 1 ? "1 file" : `${files.length} files`} exported to ${zip.split(/[\\/]/).pop()}${left === 0 ? "" : ` (${left} skipped)`}.${plan.receipt === null ? "" : " See RECEIPT.md for check results."}`,
       timeout: 10_000,
       ...(reveals
         ? {

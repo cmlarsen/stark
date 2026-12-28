@@ -21,7 +21,7 @@
   },
   {
     "id": "drawing-check",
-    "label": "Check against the drawing",
+    "label": "Check against drawing",
     "skill": "cad"
   },
   {
@@ -146,12 +146,12 @@
   },
   {
     "id": "pictures",
-    "label": "Pictures from every side",
+    "label": "Multi-view images",
     "skill": "cad"
   },
   {
     "id": "play-motion",
-    "label": "Motion to play",
+    "label": "Assembly motion",
     "skill": "cad"
   },
   {
@@ -166,7 +166,7 @@
   },
   {
     "id": "write-up",
-    "label": "Write up the results",
+    "label": "Results report",
     "skill": null
   },
   {

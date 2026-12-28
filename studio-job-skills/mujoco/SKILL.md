@@ -13,4 +13,4 @@ the `robot-simulation` skill: read that skill first and follow it, then do what 
 The assembly is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: An MJCF for MuJoCo with collision shapes, joint dynamics and actuators, checked for model health. Downloads MuJoCo on first use, about 20 MB.
+What they get: Validated MuJoCo MJCF model with collision shapes, joint dynamics, and actuators. Downloads MuJoCo on first use (~20 MB).

@@ -23,7 +23,7 @@ describe("gitInstallSteps", () => {
   it("says both when the computer is neither or not known yet", () => {
     for (const os of ["linux", "unknown", undefined] as const) {
       expect(said(os)).toBe(
-        "On a Mac, open Terminal and run xcode-select --install. On Windows, install Git for Windows. Then restart Stark.",
+        "On macOS, open Terminal and run xcode-select --install. On Windows, install Git for Windows. Then restart Stark.",
       );
     }
   });

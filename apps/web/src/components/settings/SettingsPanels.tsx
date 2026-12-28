@@ -181,10 +181,9 @@ function UsageIdRow(props: { readonly usageId: string }) {
   return (
     <SettingsRow
       {...setting("usage-id")}
-      description={gt(
-        "Quote it in a problem report so this machine's counts can be found: {usageId}",
-        { usageId: props.usageId },
-      )}
+      description={gt("Identifier for this machine's usage counts: {usageId}", {
+        usageId: props.usageId,
+      })}
       control={
         <Button
           size="sm"
@@ -222,21 +221,19 @@ function TextToCadRow(props: { readonly version: string | null }) {
     <>
       <SettingsRow
         id={setting("text-to-cad").id}
-        title={gt("text-to-cad {version}, included", { version: props.version })}
-        description={gt(
-          "The CAD tools inside Stark. They update with Stark. To change them, contribute to text-to-cad.",
-        )}
+        title={gt("text-to-cad {version}", { version: props.version })}
+        description={gt("Bundled CAD engine. Updated with Stark.")}
         control={
           <>
-            <OutsideLink href={TEXT_TO_CAD_REPOSITORY}>GitHub</OutsideLink>
-            <OutsideLink href={TEXT_TO_CAD_DISCORD}>{gt("Discord")}</OutsideLink>
+            <OutsideLink href={TEXT_TO_CAD_REPOSITORY}>{gt("Open GitHub")}</OutsideLink>
+            <OutsideLink href={TEXT_TO_CAD_DISCORD}>{gt("Open Discord")}</OutsideLink>
           </>
         }
       />
       <SettingsRow
         {...setting("studio-source")}
-        description={gt("Stark is open source. To change the app itself, contribute here.")}
-        control={<OutsideLink href={STUDIO_REPOSITORY}>GitHub</OutsideLink>}
+        description={gt("Open-source project for Stark.")}
+        control={<OutsideLink href={STUDIO_REPOSITORY}>{gt("Open GitHub")}</OutsideLink>}
       />
     </>
   );
@@ -1910,7 +1907,7 @@ export function ThreadsSettingsPanel() {
           settingKeys={["newProjectsFolder"]}
           {...setting("new-projects-folder")}
           description={gt(
-            "Where New makes a project's folder. The folder last chosen in New is saved here too.",
+            "Default folder for new projects. Updated when you choose a different folder.",
           )}
           resetAction={
             settings.newProjectsFolder !== DEFAULT_UNIFIED_SETTINGS.newProjectsFolder ? (
@@ -2547,7 +2544,7 @@ export function AboutSettingsPanel() {
             settingKeys={["shareUsageData"]}
             {...setting("usage-data")}
             description={gt(
-              "Send anonymous counts of which features get used and how often. Never prompts, file names or designs. Turning it off deletes what was sent.",
+              "Send anonymous feature usage counts. Excludes prompts, file names, and designs. Turning this off deletes sent data.",
             )}
             control={
               <ScopedSwitch
@@ -2569,7 +2566,7 @@ export function AboutSettingsPanel() {
         ) : null}
         <SettingsRow
           {...setting("report-problem")}
-          description={gt("Open a new issue with the versions and machine filled in.")}
+          description={gt("Open a GitHub issue prefilled with version and system details.")}
           control={
             <Button
               render={
@@ -2599,15 +2596,15 @@ export function AboutSettingsPanel() {
           description={
             telemetryOff === undefined
               ? gt(
-                  "Usage counts never carry your prompts, file names or designs, and they go only to {app}. Its README lists every count it can send.",
+                  "Usage counts exclude prompts, file names, and designs, and are sent only to {app}. See the README for the full list of events.",
                   { app: APP_BASE_NAME },
                 )
               : gt(
-                  "Usage counts never carry your prompts, file names or designs, and they go only to {app}. Its README lists every count it can send. {telemetryOff}",
+                  "Usage counts exclude prompts, file names, and designs, and are sent only to {app}. See the README for the full list of events. {telemetryOff}",
                   { app: APP_BASE_NAME, telemetryOff },
                 )
           }
-          control={<OutsideLink href={STUDIO_USAGE_DATA}>{gt("What is sent")}</OutsideLink>}
+          control={<OutsideLink href={STUDIO_USAGE_DATA}>{gt("View usage data")}</OutsideLink>}
         />
         <SettingsRow
           {...setting("open-source-licenses")}

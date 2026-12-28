@@ -154,7 +154,7 @@ export function ProjectSwitcher(props: {
               render={
                 <button
                   type="button"
-                  aria-label={`${props.title}: open the Overview`}
+                  aria-label={`Open ${props.title} Overview`}
                   className={cn(PILL_PART_CLASS, "min-w-0 gap-1.5 ps-2 pe-1.5")}
                   onClick={showProjectOverview}
                 />
@@ -169,7 +169,7 @@ export function ProjectSwitcher(props: {
                 {props.title}
               </span>
             </TooltipTrigger>
-            <TooltipPopup side="bottom">{`${props.title}: open its Overview`}</TooltipPopup>
+            <TooltipPopup side="bottom">{`Open ${props.title} Overview`}</TooltipPopup>
           </Tooltip>
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
           <Tooltip>
@@ -179,7 +179,7 @@ export function ProjectSwitcher(props: {
                   render={
                     <button
                       type="button"
-                      aria-label={`Project ${props.title}: switch project`}
+                      aria-label={`Switch project (${props.title})`}
                       className={cn(PILL_PART_CLASS, "shrink-0 px-1.5")}
                     />
                   }
@@ -196,7 +196,7 @@ export function ProjectSwitcher(props: {
           </Tooltip>
         </span>
         <PopoverPopup width="md" padding="compact" align="start" initialFocus={input}>
-          <section aria-label="This project" className="mb-2 border-b border-border pb-2">
+          <section aria-label="Current project" className="mb-2 border-b border-border pb-2">
             <div className="flex min-w-0 items-center gap-2 px-1 pb-1.5">
               <ProjectThumb environmentId={environmentId} project={current?.project ?? null} />
               {renaming === null ? (
@@ -295,8 +295,8 @@ export function ProjectSwitcher(props: {
             )}
             <p className="px-2 pt-1.5 text-xs text-muted-foreground">
               {backup.last === null
-                ? "Not backed up."
-                : `Backed up ${formatRelativeTimeLabel(new Date(backup.last.at).toISOString())} to ${backupPlaceLabel(backup.last.place)}.`}
+                ? "Not backed up"
+                : `Backed up ${formatRelativeTimeLabel(new Date(backup.last.at).toISOString())} to ${backupPlaceLabel(backup.last.place)}`}
             </p>
           </section>
           <ProjectChoices
@@ -307,12 +307,12 @@ export function ProjectSwitcher(props: {
             query={query}
             onQueryChange={setQuery}
             inputRef={input}
-            none="No other projects."
+            none="No other projects"
           />
           <div className="mt-1.5 flex flex-col border-t border-border pt-1.5">
             <button type="button" className={PROJECT_ROW_CLASS} onClick={go(askNewProject)}>
               <PlusIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-              New project
+              New project…
             </button>
             <button
               type="button"

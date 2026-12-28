@@ -70,7 +70,7 @@ describe("hardware actions", () => {
     expect(titled(evaluate!.sections)).toEqual([
       ["Simulation", ["Strength under load"]],
       ["Fit, motion and mass", ["Weight and center of mass"]],
-      ["Drawings and sketches", ["Check against the drawing"]],
+      ["Drawings and sketches", ["Check against drawing"]],
       ["Concepts", ["Brainstorm concepts"]],
     ]);
     expect(evaluate!.others).toEqual([]);
@@ -84,7 +84,7 @@ describe("hardware actions", () => {
         "Fit, motion and mass",
         ["Fit and clearance", "Range of motion", "Weight and center of mass"],
       ],
-      ["Drawings and sketches", ["Check against the drawing"]],
+      ["Drawings and sketches", ["Check against drawing"]],
       ["Concepts", ["Brainstorm concepts"]],
     ]);
     const document = menu("Document", "Assembly", [
@@ -96,8 +96,8 @@ describe("hardware actions", () => {
     expect(titled(document!.sections)).toEqual([
       ["Drawings", ["Engineering drawing", "3D PMI"]],
       ["Assembly", ["Parts list", "Assembly instructions", "Exploded view"]],
-      ["Pictures and motion", ["Pictures from every side", "Motion to play"]],
-      ["Reports", ["Test plan", "Write up the results"]],
+      ["Images and motion", ["Multi-view images", "Assembly motion"]],
+      ["Reports", ["Test plan", "Results report"]],
     ]);
     expect(titled(document!.others)).toEqual([
       ["Robot description", ["Robot files", "MuJoCo model"]],
@@ -145,16 +145,16 @@ describe("hardware actions", () => {
     // its Python 3.13 (262 or 356 MB, and 65 MB); a MuJoCo check fetches cad[mujoco] (about 20 MB).
     const needs = (id: string) => HARDWARE_ACTIONS.find((action) => action.id === id)?.needs;
     expect(needs("toolpaths")).toBe(
-      "Stark installs FreeCAD on first use on a Mac, about 650 MB; on Windows, needs FreeCAD 1.1 or newer installed.",
+      "Installs FreeCAD on first use on macOS (~650 MB). Requires FreeCAD 1.1 or later on Windows.",
     );
-    expect(needs("slice")).toBe("Needs OrcaSlicer installed.");
-    expect(needs("mujoco")).toBe("Downloads MuJoCo on first use, about 20 MB.");
+    expect(needs("slice")).toBe("Requires OrcaSlicer.");
+    expect(needs("mujoco")).toBe("Downloads MuJoCo on first use (~20 MB).");
     expect(needs("render")).toBe(
-      "Downloads Blender on first use, about 330 MB on a Mac and 420 MB on Windows.",
+      "Downloads Blender on first use (~330 MB on macOS, ~420 MB on Windows).",
     );
     const board = HARDWARE_ACTIONS.filter((action) => action.skill === "pcb");
     expect(board.map((action) => action.needs)).toEqual(
-      board.map(() => "Downloads its board tools on first use, about 100 MB."),
+      board.map(() => "Downloads KiCad tools on first use (~100 MB)."),
     );
     // Every other job runs on what Studio ships, and its line is what it makes alone.
     expect(
@@ -165,7 +165,7 @@ describe("hardware actions", () => {
       ),
     ).toEqual([]);
     const slice = HARDWARE_ACTIONS.find((action) => action.id === "slice")!;
-    expect(jobLine(slice)).toBe(`${slice.gets} Needs OrcaSlicer installed.`);
+    expect(jobLine(slice)).toBe(`${slice.gets} Requires OrcaSlicer.`);
     const exportJob = HARDWARE_ACTIONS.find((action) => action.id === "export")!;
     expect(jobLine(exportJob)).toBe(exportJob.gets);
     expect(exportJob.prompt(serializeComposerFileLink("parts/arm.py"))).toContain(
@@ -186,11 +186,11 @@ describe("hardware actions", () => {
     expect(checks).not.toEqual([]);
     const unsaid = checks.filter(
       (action) =>
-        !/^Findings for .+, each passing, to fix or to check, with the fix\.$/.test(action.gets),
+        !/^Pass, warning, and error findings for .+ with recommended fixes\.$/.test(action.gets),
     );
     expect(unsaid.map((action) => `${action.id}: ${action.gets}`)).toEqual([]);
     expect(entryOfAction("cnc")?.gets).toBe(
-      "Findings, each passing, to fix or to check, with the fix.",
+      "Pass, warning, and error findings with recommended fixes.",
     );
   });
 

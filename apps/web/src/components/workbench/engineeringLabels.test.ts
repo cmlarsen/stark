@@ -69,17 +69,17 @@ describe("engineering group labels", () => {
       "3 steps, updated 2 files",
     );
     expect(engineeringGroupLabel("Changed 1 file")).toBe("Updated 1 file");
-    expect(engineeringGroupLabel("Read 4 files")).toBe("Looked at 4 files");
-    expect(engineeringGroupLabel("Searched code 2 times")).toBe("Searched the project 2 times");
+    expect(engineeringGroupLabel("Read 4 files")).toBe("Read 4 files");
+    expect(engineeringGroupLabel("Searched code 2 times")).toBe("Searched project 2 times");
   });
 
   it("reads the tools on T3's own server as the app's, and later commands as steps taken", () => {
     expect(engineeringGroupLabel("Used t3 code integration and ran 3 commands")).toBe(
-      `Used ${APP_BASE_NAME}'s tools and took 3 steps`,
+      `Used ${APP_BASE_NAME}'s tools and ran 3 steps`,
     );
     expect(engineeringGroupLabel("Used t3 code integration")).toBe(`Used ${APP_BASE_NAME}'s tools`);
     expect(engineeringGroupLabel("Changed 2 files and ran 1 command")).toBe(
-      "Updated 2 files and took 1 step",
+      "Updated 2 files and ran 1 step",
     );
     expect(
       engineeringGroupLabel("Ran 3 commands, changed 3 files", [
@@ -168,14 +168,14 @@ describe("the skills' tools and exports in an engineer's words", () => {
       doing: "Running an FEA study on the L bracket",
     });
     expect(engineeringStepLabel("cad xbf solve parts/l_bracket.xbf").done).toBe(
-      "Listed the faces of the L bracket",
+      "Listed faces of the L bracket",
     );
     expect(
       engineeringStepLabel("cad step plan parts/plate.step --job cam/plate.cam.json --out CAM")
         .done,
     ).toBe("CAM plan for the plate");
     expect(engineeringStepLabel("cad step plan parts/plate.step").done).toBe(
-      "Found the machinable features of the plate",
+      "Found machinable features of the plate",
     );
     expect(engineeringStepLabel("cad step export parts/clip.step out/clip.stl").done).toBe(
       "Exported the clip as STL",

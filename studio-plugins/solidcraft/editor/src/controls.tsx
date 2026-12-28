@@ -69,8 +69,8 @@ export function EditableValue(props: {
       <button
         type="button"
         className={`value ${props.className ?? ""}`}
-        data-tip={props.hint ?? "Double-click to change"}
-        aria-label={`${props.label}, ${props.display}. Double-click to change`}
+        data-tip={props.hint ?? "Double-click to edit"}
+        aria-label={`${props.label}, ${props.display}. Double-click to edit`}
         onDoubleClick={start}
         onKeyDown={(event) => {
           if (event.key === "Enter") start();

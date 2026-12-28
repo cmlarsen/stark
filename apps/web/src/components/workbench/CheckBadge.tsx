@@ -22,14 +22,14 @@ export const CHECK_STATUS: Record<
     readonly Icon: LucideIcon;
   }
 > = {
-  fix: { variant: "error", word: "fails", caption: "a check fails", Icon: CircleXIcon },
+  fix: { variant: "error", word: "failed", caption: "check failed", Icon: CircleXIcon },
   warnings: {
     variant: "warning",
-    word: "passes with warnings",
-    caption: "checks pass with warnings",
+    word: "passed with warnings",
+    caption: "checks passed with warnings",
     Icon: TriangleAlertIcon,
   },
-  ready: { variant: "success", word: "passes", caption: "checks pass", Icon: CircleCheckIcon },
+  ready: { variant: "success", word: "passed", caption: "checks passed", Icon: CircleCheckIcon },
 };
 
 /** How a check of a part since changed is marked, wherever it is said. */
@@ -69,8 +69,8 @@ export function CheckBadge(props: {
             onClick={props.onOpen}
             aria-label={
               outOfDate
-                ? `${result.check}: ${OUT_OF_DATE}. Show the result`
-                : `${result.check} ${word}: ${result.headline}. Show the result`
+                ? `${result.check}: ${OUT_OF_DATE}. Show result`
+                : `${result.check} ${word}: ${result.headline}. Show result`
             }
             className="max-w-full rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           />

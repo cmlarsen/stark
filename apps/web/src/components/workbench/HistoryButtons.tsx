@@ -79,7 +79,7 @@ export function HistoryButtons(props: {
   return (
     <div className="flex items-center" role="group" aria-label="Part history">
       <IconButton
-        label="Undo change to part"
+        label="Undo part change"
         disabled={held || undo === null}
         onClick={() => {
           if (undo !== null) void restore(undo, "undo", labelOf(undo));
@@ -88,7 +88,7 @@ export function HistoryButtons(props: {
         <Undo2Icon aria-hidden="true" />
       </IconButton>
       <IconButton
-        label="Redo change to part"
+        label="Redo part change"
         disabled={held || redo === null}
         onClick={() => {
           if (redo !== null) void restore(redo, "redo", labelOf(redo));
@@ -140,7 +140,7 @@ export function HistoryButtons(props: {
               showOverview(props.threadRef);
             }}
           >
-            Compare versions…
+            Compare versions
           </MenuItem>
         </MenuPopup>
       </Menu>

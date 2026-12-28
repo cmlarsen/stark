@@ -80,18 +80,18 @@ function aboutThePrinter(printer: StudioPrinter): string[] {
   const said = [
     ...(printer.name === "" ? [] : [`- Printer: ${printer.name}`]),
     `- Type: ${printer.kind === "resin" ? "resin" : "filament (FDM)"}`,
-    ...(size === null ? [] : [`- Largest part: ${size.join(" x ")} mm (width, depth, height)`]),
+    ...(size === null ? [] : [`- Build volume: ${size.join(" x ")} mm (width, depth, height)`]),
     ...(printer.kind === "resin" || printer.nozzle === ""
       ? []
-      : [`- Nozzle: ${printer.nozzle} mm`]),
-    ...(printer.materials === "" ? [] : [`- Materials they have: ${printer.materials}`]),
-    ...(printer.clearance === ""
+      : [`- Nozzle diameter: ${printer.nozzle} mm`]),
+    ...(printer.materials === "" ? [] : [`- Materials: ${printer.materials}`]),
+    ...(printer.clearance === "" ? [] : [`- Fit clearance: ${printer.clearance} mm per side`]),
+    ...(printer.limits === ""
       ? []
-      : [`- Clearance that slides on it: ${printer.clearance} mm per side`]),
-    ...(printer.limits === "" ? [] : [`- Limits: ${printer.limits.replace(/\s*\n\s*/g, "; ")}`]),
+      : [`- Constraints: ${printer.limits.replace(/\s*\n\s*/g, "; ")}`]),
   ];
   const missing = [
-    ...(size === null ? [`a ${UNSET_SIZE.join(" x ")} mm build size`] : []),
+    ...(size === null ? [`a ${UNSET_SIZE.join(" x ")} mm build volume`] : []),
     ...(printer.kind === "fdm" && printer.nozzle === "" ? [`a ${UNSET_NOZZLE} mm nozzle`] : []),
   ];
   return [
@@ -104,7 +104,7 @@ function aboutThePrinter(printer: StudioPrinter): string[] {
           `- Not set: assume ${missing.join(" and ")}. When the part depends on it, say what you assumed and where it is set.`,
         ]),
     "",
-    "Design within these. What the person writes under Limits comes before the rules below.",
+    "Design within these. What the person writes under Constraints comes before the rules below.",
   ];
 }
 
@@ -138,11 +138,13 @@ function otherPrinter(printer: StudioPrinter): string {
   const size = printerSize(printer.buildSize);
   return `- ${[
     `${printer.name}: ${printer.kind === "resin" ? "resin" : "filament (FDM)"}`,
-    ...(size === null ? [] : [`largest part ${size.join(" x ")} mm`]),
-    ...(printer.kind === "resin" || printer.nozzle === "" ? [] : [`${printer.nozzle} mm nozzle`]),
+    ...(size === null ? [] : [`build volume ${size.join(" x ")} mm`]),
+    ...(printer.kind === "resin" || printer.nozzle === ""
+      ? []
+      : [`nozzle diameter ${printer.nozzle} mm`]),
     ...(printer.materials === "" ? [] : [`materials ${printer.materials}`]),
-    ...(printer.clearance === "" ? [] : [`sliding clearance ${printer.clearance} mm per side`]),
-    ...(printer.limits === "" ? [] : [`limits: ${printer.limits.replace(/\s*\n\s*/g, "; ")}`]),
+    ...(printer.clearance === "" ? [] : [`fit clearance ${printer.clearance} mm per side`]),
+    ...(printer.limits === "" ? [] : [`constraints: ${printer.limits.replace(/\s*\n\s*/g, "; ")}`]),
   ].join(", ")}`;
 }
 
@@ -240,8 +242,8 @@ export function makingThePart(
     ...(decided ? [] : ["When the part is printed on that printer:", ""]),
     ...(printer.kind === "resin" ? resinRules(printer) : filamentRules(printer)),
     others.length === 0
-      ? "- Size: it must fit the largest part in the way it lies, with about 5 mm to spare. When it does not, split it into parts that locate and fasten to each other, and say so. Never shrink it."
-      : "- Size: it must fit the largest part in the way it lies, with about 5 mm to spare. When it fits none of their printers, split it into parts that locate and fasten to each other, and say so. Never shrink it.",
+      ? "- Size: it must fit the build volume in the way it lies, with about 5 mm to spare. When it does not, split it into parts that locate and fasten to each other, and say so. Never shrink it."
+      : "- Size: it must fit the build volume in the way it lies, with about 5 mm to spare. When it fits none of their printers, split it into parts that locate and fasten to each other, and say so. Never shrink it.",
     printer.materials === ""
       ? "- Material: choose one for the heat, load and place the part is used in, and say why in one sentence."
       : "- Material: choose from what they have, for the heat, load and place the part is used in. When none of it suits, say so and name the one to buy.",

@@ -59,7 +59,7 @@ export function versionChoices(
           index === 0
             ? when
             : same === -1
-              ? `changed by hand ${when}`
+              ? `edited manually, ${when}`
               : `restored from ${labelAt(same)}, ${when}`,
       };
     }
@@ -81,9 +81,9 @@ export function versionChoices(
 /** Why a restore did not happen, in plain words: the CAD service's own when it says one. */
 export function plainRestoreError(error: string): string {
   // A CAD service started before Restore came in has no such route.
-  if (/not found/i.test(error)) return "Stark needs a restart before it can restore a version.";
+  if (/not found/i.test(error)) return "Restart Stark to restore versions.";
   if (/^(?:That is|There is no)\b/.test(error)) return error;
-  return "Cannot restore the version.";
+  return "Cannot restore version.";
 }
 
 /**
@@ -98,8 +98,8 @@ export function keepsNoVersions(error: string | null | undefined): boolean {
 /** Why there are no versions, in plain words. */
 export function plainVersionsError(error: string | null | undefined): string {
   return keepsNoVersions(error)
-    ? "Versions are off. Changes made by the agent cannot be restored."
-    : "Cannot read the versions.";
+    ? "Versions are disabled. Changes made by the agent cannot be restored."
+    : "Cannot load versions.";
 }
 
 /** A size in a part's script, as the CAD service reads it: `HOOK_DEPTH = 40`. */
@@ -298,7 +298,7 @@ export function extentLine(shape: ShapeComparison): string | null {
   if (shape.status !== "done") return null;
   const now = extentOf(shape.newer).join(" × ");
   const was = extentOf(shape.older).join(" × ");
-  return was === now ? `${now} mm, the same size` : `${now} mm, was ${was}`;
+  return was === now ? `${now} mm (unchanged)` : `${now} mm (was ${was})`;
 }
 
 export interface CheckChange {
@@ -315,16 +315,16 @@ export function checkChanges(
   const lines: CheckChange[] = newer.map((result) => {
     const was = before.get(result.check);
     before.delete(result.check);
-    if (was === undefined) return { check: result.check, line: `${result.headline}, new` };
+    if (was === undefined) return { check: result.check, line: `${result.headline} (new)` };
     return {
       check: result.check,
       line:
         was.headline === result.headline
-          ? `${result.headline}, as before`
-          : `${result.headline}, was ${was.headline.charAt(0).toLowerCase()}${was.headline.slice(1)}`,
+          ? `${result.headline} (unchanged)`
+          : `${result.headline} (was ${was.headline.charAt(0).toLowerCase()}${was.headline.slice(1)})`,
     };
   });
-  for (const was of before.values()) lines.push({ check: was.check, line: "No longer run" });
+  for (const was of before.values()) lines.push({ check: was.check, line: "Not run" });
   return lines;
 }
 

@@ -25,7 +25,7 @@ export function MarkUpButton(props: { readonly view: string | null }) {
     else {
       toastManager.add({
         type: "error",
-        title: "Cannot mark up the part",
+        title: "Cannot mark up part",
         description: "The 3D view is not ready.",
       });
     }
@@ -40,7 +40,7 @@ export function MarkUpButton(props: { readonly view: string | null }) {
           </Button>
         }
       />
-      <TooltipPopup side="bottom">Draw on the part and describe the change</TooltipPopup>
+      <TooltipPopup side="bottom">Mark up part</TooltipPopup>
     </Tooltip>
   );
 }

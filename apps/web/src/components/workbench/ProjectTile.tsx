@@ -123,7 +123,7 @@ export function ProjectTile(props: {
       {props.onMenu === undefined ? null : (
         <button
           type="button"
-          aria-label={`More for ${name}`}
+          aria-label={`Options for ${name}`}
           onClick={(event) => {
             const box = event.currentTarget.getBoundingClientRect();
             props.onMenu?.({ x: box.left, y: box.bottom });

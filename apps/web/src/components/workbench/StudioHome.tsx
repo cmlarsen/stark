@@ -303,7 +303,7 @@ function StartProject(props: {
     chosen === null
       ? simple
         ? "Describe the part and its size"
-        : "A bracket that holds a 40 mm fan to a 3 mm aluminium panel…"
+        : "Describe the part and its dimensions"
       : ENGINEERING_COMPOSER_PLACEHOLDER;
 
   return (
@@ -314,7 +314,7 @@ function StartProject(props: {
         </h1>
         <p className="text-sm text-muted-foreground">
           {chosen === null
-            ? "Describe the part. You can add drawings, sketches, photos and 3D models."
+            ? "Describe the part, or attach drawings, sketches, photos, or 3D models."
             : `Project: ${chosen.project.name}`}
         </p>
       </div>
@@ -417,7 +417,7 @@ function StartProject(props: {
         </div>
       </div>
       {props.firstTime && description === "" && attachments.length === 0 ? (
-        <ul aria-label="Try" className="flex flex-wrap justify-center gap-2">
+        <ul aria-label="Examples" className="flex flex-wrap justify-center gap-2">
           {(simple ? SIMPLE_SUGGESTIONS : SUGGESTIONS).map((suggestion) => (
             <li key={suggestion}>
               <Button

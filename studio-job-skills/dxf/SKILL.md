@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: A DXF ready to cut: the outline and holes, and any bend lines on a layer of their own.
+What they get: Cut-ready DXF with outline, holes, and bend lines on a separate layer.

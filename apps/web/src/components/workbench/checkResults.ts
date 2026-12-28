@@ -205,8 +205,8 @@ export function parseCheckResult(
       (verdict === null ? null : text(verdict.headline)) ??
       found[0]?.summary ??
       (fea && safety !== null
-        ? `Holds the load, safety factor ${safety.toFixed(safety < 10 ? 1 : 0)}`
-        : "Passed every check"),
+        ? `Passes (safety factor ${safety.toFixed(safety < 10 ? 1 : 0)})`
+        : "All checks passed"),
     issues,
     ...(modifiedAt === undefined ? {} : { written: Date.parse(modifiedAt) / 1000 }),
     // A copy kept in a study folder (`studies/stopped-panel.step`), by the folder it is in: 0.11 names

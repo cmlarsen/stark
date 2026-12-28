@@ -25,11 +25,11 @@ export function ImportMenu(props: {
       <MenuItem onClick={() => void props.actions.pick()}>
         {hints ? (
           <span className="flex flex-col items-start">
-            Files or folder…
+            Choose files or folder…
             <span className="text-xs text-muted-foreground">{hints.pick}</span>
           </span>
         ) : (
-          "Files or folder…"
+          "Choose files or folder…"
         )}
       </MenuItem>
       <MenuItem onClick={props.actions.scan}>

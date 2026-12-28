@@ -38,7 +38,7 @@ export function MultipleAccountsNote({
         <p>
           {t3FeatureHidden("docs") ? (
             <T>
-              We do not recommend managing multiple <Var>{providerName}</Var> accounts in T3 Code.
+              Multiple <Var>{providerName}</Var> accounts are not supported in T3 Code.
             </T>
           ) : (
             <T>

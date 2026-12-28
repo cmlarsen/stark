@@ -160,7 +160,7 @@ export function TabOverflowMenu(props: {
 export function TabLayoutToggle() {
   const { vertical, toggle } = useTabLayout();
   const gt = useGT();
-  const label = vertical ? gt("Turn off vertical tabs") : gt("Turn on vertical tabs");
+  const label = vertical ? gt("Use horizontal tabs") : gt("Use vertical tabs");
   return (
     <Tooltip>
       <TooltipTrigger

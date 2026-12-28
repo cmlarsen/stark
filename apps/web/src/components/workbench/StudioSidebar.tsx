@@ -246,7 +246,7 @@ function ProjectRow(props: {
           {menu === null ? null : (
             <button
               type="button"
-              aria-label={`More for ${entry.name}`}
+              aria-label={`Options for ${entry.name}`}
               onClick={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 menu({ x: box.left, y: box.bottom });
@@ -335,7 +335,7 @@ function ProjectsList(props: { readonly environmentId: EnvironmentId }) {
           <h2 className={MODULE_HEADING}>Projects</h2>
         </div>
         {list === null ? null : entries.length === 0 ? (
-          <p className={emptyClass}>No projects.</p>
+          <p className={emptyClass}>No projects</p>
         ) : (
           entries.map((entry) => (
             <ProjectRow

@@ -54,7 +54,7 @@ export function MaterialPicker(props: {
             event.preventDefault();
             choose(known ?? typed);
           }}
-          placeholder="Search or enter a material"
+          placeholder="Search or enter material"
           aria-label="Material"
         />
         <div className="mt-2 flex max-h-72 flex-col gap-2 overflow-y-auto">

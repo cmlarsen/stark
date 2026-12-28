@@ -42,7 +42,7 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
     // Where the system says they are, not the home folder: OneDrive's backup moves them on Windows.
     ipcMain.handle(STUDIO_IMPORT_ROOTS_CHANNEL, () => defaultRoots((name) => app.getPath(name)));
     ipcMain.handle(STUDIO_IMPORT_SCAN_CHANNEL, (_event, root: unknown) => {
-      if (!isAbsolutePath(root)) throw new Error("A scan needs a folder's full path.");
+      if (!isAbsolutePath(root)) throw new Error("Cannot scan folder: full path required.");
       return scanFolder(root);
     });
     ipcMain.handle(STUDIO_IMPORT_PICK_CHANNEL, async (event, label: unknown) => {
@@ -61,7 +61,7 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
     });
     ipcMain.handle(STUDIO_IMPORT_COPY_CHANNEL, (_event, sources: unknown, folder: unknown) => {
       if (!Array.isArray(sources) || !sources.every(isAbsolutePath) || !isAbsolutePath(folder)) {
-        throw new Error("Copying needs full paths.");
+        throw new Error("Cannot copy files: full paths required.");
       }
       return copyInto(sources, folder);
     });
@@ -83,13 +83,15 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
     );
     ipcMain.handle(STUDIO_BACKUP_CHANNEL, (_event, sources: unknown, folder: unknown) => {
       if (!Array.isArray(sources) || !sources.every(isAbsolutePath) || !isAbsolutePath(folder)) {
-        throw new Error("A backup needs full paths.");
+        throw new Error("Cannot back up files: full paths required.");
       }
       return backUp(sources, folder);
     });
     ipcMain.handle(STUDIO_OPEN_FILE_CHANNEL, async (_event, path: unknown) => {
       if (!isAbsolutePath(path) || !isOpenable(path)) {
-        throw new Error("Stark opens documents, sheets, drawings and models only.");
+        throw new Error(
+          "Cannot open file: only documents, spreadsheets, drawings, and models are supported.",
+        );
       }
       const failure = await shell.openPath(path);
       if (failure !== "") throw new Error(failure);
@@ -98,14 +100,14 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
       STUDIO_WRITE_DRAWING_PAGES_CHANNEL,
       (_event, folder: unknown, files: unknown) => {
         if (!isAbsolutePath(folder) || !Array.isArray(files)) {
-          throw new Error("A drawing's pages need their folder's full path.");
+          throw new Error("Cannot write drawing pages: full folder path required.");
         }
         return writeDrawingPages(folder, files);
       },
     );
     ipcMain.handle(STUDIO_READ_PDF_CHANNEL, async (_event, path: unknown) => {
       if (!isAbsolutePath(path) || !/\.pdf$/i.test(path)) {
-        throw new Error("Only a PDF is read, by its full path.");
+        throw new Error("Cannot read file: full path to a PDF required.");
       }
       return new Uint8Array(await NodeFSP.readFile(path));
     });
@@ -118,7 +120,7 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
           !paths.every(isAbsolutePath) ||
           !Array.isArray(files)
         ) {
-          throw new Error("Adding references needs full paths.");
+          throw new Error("Cannot add references: full paths required.");
         }
         return addReferences(folder, paths, files);
       },
@@ -127,13 +129,13 @@ export const installStudioImport = Effect.fn("desktop.studioImport.install")(fun
       markUp(event.sender.mainFrame.framesInSubtree, view),
     );
     ipcMain.handle(STUDIO_REMOVE_REFERENCE_CHANNEL, async (_event, path: unknown) => {
-      if (!isAbsolutePath(path)) throw new Error("Removing a reference needs its full path.");
+      if (!isAbsolutePath(path)) throw new Error("Cannot remove reference: full path required.");
       // To the Trash, where the person can take it back.
       for (const part of await referenceParts(path)) await shell.trashItem(part);
     });
     ipcMain.handle(STUDIO_SAVE_PDF_CHANNEL, async (_event, html: unknown, path: unknown) => {
       if (typeof html !== "string" || !isAbsolutePath(path) || !/\.pdf$/i.test(path)) {
-        throw new Error("Saving a PDF needs its page and a full path ending in .pdf.");
+        throw new Error("Cannot save PDF: HTML content and a full .pdf path required.");
       }
       // A page of Studio's own making, drawn off screen with no script and printed as the
       // system's print to PDF would, the same on a Mac and on Windows.

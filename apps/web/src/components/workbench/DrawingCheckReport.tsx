@@ -187,7 +187,7 @@ export function DrawingCheckReport(props: {
       const failure = squashAtomCommandFailure(written);
       toastManager.add({
         type: "error",
-        title: "Cannot export the report",
+        title: "Cannot export report",
         description: failure instanceof Error ? failure.message : undefined,
       });
       return;
@@ -219,7 +219,7 @@ export function DrawingCheckReport(props: {
           } catch (error) {
             toastManager.add({
               type: "error",
-              title: "Cannot export the report",
+              title: "Cannot export report",
               description: error instanceof Error ? error.message : undefined,
             });
           }
@@ -241,12 +241,12 @@ export function DrawingCheckReport(props: {
             ? "No model measurements."
             : `Measured on the built model by ${check.measuredBy}.`}{" "}
           Drawing in{" "}
-          {check.units === "in" ? "inches" : check.units === "mm" ? "millimetres" : "degrees"}.
+          {check.units === "in" ? "inches" : check.units === "mm" ? "millimeters" : "degrees"}.
         </p>
         {changed ? (
           <p className="flex items-center gap-1.5 text-sm text-foreground">
             <OutOfDateIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-            {OUT_OF_DATE}: ask the agent to run its drawing check again.
+            {OUT_OF_DATE}. Re-run drawing check.
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2 pt-1">
@@ -277,9 +277,9 @@ export function DrawingCheckReport(props: {
               <ChevronDownIcon />
             </MenuTrigger>
             <MenuPopup align="start" side="bottom" sideOffset={6}>
-              <MenuItem onClick={() => void exportMarkdown()}>Markdown, beside the check</MenuItem>
+              <MenuItem onClick={() => void exportMarkdown()}>Markdown (.md)</MenuItem>
               {exportPdf === null ? null : (
-                <MenuItem onClick={() => void exportPdf()}>PDF, beside the check</MenuItem>
+                <MenuItem onClick={() => void exportPdf()}>PDF (.pdf)</MenuItem>
               )}
             </MenuPopup>
           </Menu>
@@ -287,7 +287,7 @@ export function DrawingCheckReport(props: {
       </div>
 
       <ToggleGroup
-        aria-label="Show"
+        aria-label="Filter"
         value={[filter]}
         onValueChange={(value) => {
           const next = FILTERS.find((entry) => entry.id === value[0]);
@@ -331,7 +331,7 @@ export function DrawingCheckReport(props: {
                     className="flex items-center justify-center rounded-md border border-dashed border-border p-1 text-center text-xs text-muted-foreground"
                     style={{ aspectRatio: String(CROP_ASPECT) }}
                   >
-                    {row.where === null ? "Not on the drawing" : "No drawing file"}
+                    {row.where === null ? "Not on drawing" : "No drawing file"}
                   </span>
                 )}
                 <span className="flex min-w-0 flex-col gap-0.5">
@@ -384,15 +384,15 @@ export function DrawingCheckReport(props: {
                     )}
                     {row.confidence === "high" ? null : (
                       <>
-                        <dt className="text-muted-foreground">Read</dt>
+                        <dt className="text-muted-foreground">Confidence</dt>
                         <dd className="text-foreground">
-                          {row.confidence === "low" ? "hard to read" : "fairly sure"}
+                          {row.confidence === "low" ? "Low" : "Medium"}
                         </dd>
                       </>
                     )}
                     {row.related.length === 0 ? null : (
                       <>
-                        <dt className="text-muted-foreground">Read against</dt>
+                        <dt className="text-muted-foreground">Compared with</dt>
                         <dd className="text-foreground">
                           {row.related
                             .map(
@@ -405,7 +405,7 @@ export function DrawingCheckReport(props: {
                     )}
                     {row.featureRef === null ? null : (
                       <>
-                        <dt className="text-muted-foreground">On the model</dt>
+                        <dt className="text-muted-foreground">Model feature</dt>
                         <dd className="text-foreground">
                           <code className="text-xs">{row.featureRef}</code>
                         </dd>

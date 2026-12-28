@@ -119,7 +119,7 @@ function FeatureRow(props: {
             setDraft(feature.name);
             setRenaming(true);
           }}
-          data-tip={`${feature.kind}. Double-click to rename`}
+          data-tip={`${feature.kind} (double-click to rename)`}
         >
           <span className="feature-icon">{featureIcon(feature.kind)}</span>
           {renaming ? null : <span className="feature-name">{feature.name}</span>}
@@ -148,8 +148,8 @@ function FeatureRow(props: {
           <button
             type="button"
             className="icon"
-            data-tip="Roll the timeline back to after this feature"
-            aria-label={`Roll back to after ${feature.name}`}
+            data-tip="Roll back to here"
+            aria-label={`Roll back to ${feature.name}`}
             onClick={props.onRollTo}
           >
             <CornerDownLeft size={13} aria-hidden="true" />
@@ -224,7 +224,7 @@ function DimensionChips(props: {
                 driver === null ? dimension.expression : dimension.label.replace(/^[ØR]/, "")
               }
               display={dimension.label}
-              hint={driver === null ? "Double-click to change" : `Double-click to change ${driver}`}
+              hint={driver === null ? "Double-click to edit" : `Double-click to edit ${driver}`}
               onActive={(active) => props.onActive(active ? dimension.param : null)}
               onCommit={(expression) => props.onChange(driver ?? dimension.param, expression)}
             />
@@ -353,7 +353,7 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
             const detail = (reply.errors ?? []).map((error) =>
               typeof error === "string" ? error : JSON.stringify(error),
             );
-            throw new Error(detail.join("; ") || "SolidCraft refused the change");
+            throw new Error(detail.join("; ") || "Cannot apply change.");
           }
         })
         .finally(async () => {
@@ -376,7 +376,7 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
       : build?.tone !== "ok"
         ? build!.text
         : state.path === null
-          ? "Not saved to a file"
+          ? "Not saved"
           : state.dirty
             ? "Unsaved"
             : "Saved";
@@ -427,8 +427,8 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
           <button
             type="button"
             className="icon"
-            data-tip="Fit the model"
-            aria-label="Fit the model"
+            data-tip="Fit to view"
+            aria-label="Fit to view"
             onClick={() => viewport?.fit()}
           >
             <Scan size={15} aria-hidden="true" />
@@ -447,12 +447,7 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
               onChange={change}
             />
           )}
-          {empty ? (
-            <p className="empty">
-              No part yet. Ask the agent for one in the chat, or open a SolidCraft design from the
-              project's Files.
-            </p>
-          ) : null}
+          {empty ? <p className="empty">No part open</p> : null}
           {problem === null ? null : <p className="problem">{problem}</p>}
         </div>
 
@@ -460,11 +455,7 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
           <section aria-label="Parameters">
             <h2>Parameters</h2>
             {panels === null || panels.named.length === 0 ? (
-              <p className="hint">
-                {panels === null
-                  ? "Reading the design"
-                  : "No named sizes yet. Ask the agent to make the sizes that matter parameters."}
-              </p>
+              <p className="hint">{panels === null ? "Loading…" : "No parameters"}</p>
             ) : (
               <ul className="rows">
                 {panels.named.map((parameter) => (
@@ -488,7 +479,7 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
                   className="link"
                   onClick={() => void edit("editor_timeline", { action: "roll_to" })}
                 >
-                  Roll to the end
+                  Roll to end
                 </button>
               ) : null}
             </h2>

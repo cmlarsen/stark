@@ -72,12 +72,12 @@ export function EngineeringSettingsPanel() {
           description={
             mouse === "studio"
               ? MOUSE_HOW.studio
-              : `${MOUSE_HOW[mouse]} The left button selects. Needs a mouse with a middle button.`
+              : `${MOUSE_HOW[mouse]} Left button selects. Requires a middle mouse button.`
           }
           resetAction={
             mouse !== DEFAULT_CLIENT_SETTINGS.viewerMouse ? (
               <SettingResetButton
-                ariaLabel="Reset Navigate like to Stark"
+                ariaLabel="Reset mouse controls to Stark"
                 onClick={() =>
                   void updateClientSettings({ viewerMouse: DEFAULT_CLIENT_SETTINGS.viewerMouse })
                 }
@@ -123,7 +123,7 @@ export function EngineeringSettingsPanel() {
         <SettingsRow
           id="viewer-zoom-to-pointer"
           devicePreference
-          title="Zoom toward the pointer"
+          title="Zoom to pointer"
           description="When off, the wheel zooms to the center of the view."
           control={
             <Switch
@@ -131,7 +131,7 @@ export function EngineeringSettingsPanel() {
               onCheckedChange={(checked) =>
                 void updateClientSettings({ viewerZoomToPointer: Boolean(checked) })
               }
-              aria-label="Zoom toward the pointer"
+              aria-label="Zoom to pointer"
             />
           }
         />

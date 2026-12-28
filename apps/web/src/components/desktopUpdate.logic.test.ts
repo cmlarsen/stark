@@ -56,7 +56,7 @@ describe("desktop update button state", () => {
     };
     expect(resolveDesktopUpdateButtonAction(state)).toBe("install");
     expect(getDesktopUpdateButtonTooltip(state)).toContain(
-      "installs when you quit, or click to restart now",
+      "Installs on quit, or click to restart now",
     );
   });
 
@@ -108,9 +108,7 @@ describe("getDesktopUpdateRefusedInstallError", () => {
         downloadedVersion: "0.1.11",
         message: "You can’t save the file “a.zip” because there isn’t enough space.",
       }),
-    ).toBe(
-      "There isn't enough free disk space for the update. Free up about 2 GB, then click the update button again.",
-    );
+    ).toBe("Not enough disk space for the update. Free at least 2 GB, then try again.");
   });
 
   it("gives another failed download's own words, and none for an install that is only early", () => {
@@ -176,10 +174,10 @@ describe("desktop update UI helpers", () => {
   it("says the restart waits for the chats that are working", () => {
     const state = { availableVersion: "1.1.0", downloadedVersion: "1.1.0" };
     expect(getDesktopUpdateInstallConfirmationMessage(state, 1, "Stark")).toBe(
-      "Install update 1.1.0 and restart Stark?\n\nStark restarts when the chat that is working finishes.",
+      "Install update 1.1.0 and restart Stark?\n\nStark restarts when the active chat finishes.",
     );
     expect(getDesktopUpdateInstallConfirmationMessage(state, 3, "Stark")).toContain(
-      "when the 3 chats that are working finish.",
+      "when the 3 active chats finish.",
     );
   });
 });

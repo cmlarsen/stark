@@ -91,7 +91,7 @@ function useOpenReference({
           stackedThreadToast({
             type: "error",
             title,
-            description: cause instanceof Error ? cause.message : "An error occurred.",
+            description: cause instanceof Error ? cause.message : "Cannot open reference.",
           }),
         ),
     });

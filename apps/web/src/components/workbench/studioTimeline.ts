@@ -66,7 +66,7 @@ export const commandLabel = (command: string) =>
 
 /** A search step, in the engineering interface. */
 export const searchLabel = (resolve: MessageResolver) =>
-  isEngineeringInterface() ? resolve(msg("Searched the project")) : null;
+  isEngineeringInterface() ? resolve(msg("Searched project")) : null;
 
 /** A step that read or changed files, by the parts they are, in the engineering interface. */
 export const filesLabel = (verb: string, paths: ReadonlyArray<string>) =>

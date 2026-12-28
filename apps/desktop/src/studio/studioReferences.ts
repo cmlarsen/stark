@@ -62,10 +62,10 @@ export async function addReferences(
   toJpeg: (source: string, target: string) => Promise<void> = sipsToJpeg,
 ): Promise<AddedReferences> {
   if (!NodePath.isAbsolute(folder) || !REFERENCES.test(NodePath.normalize(folder))) {
-    throw new Error("References go in a project's brief/references folder.");
+    throw new Error("Cannot add references: target must be the project's brief/references folder.");
   }
   if (!files.every((file) => typeof file.name === "string" && file.bytes instanceof Uint8Array)) {
-    throw new Error("A reference needs a name and its contents.");
+    throw new Error("Cannot add reference: file name and contents required.");
   }
   await NodeFSP.mkdir(folder, { recursive: true });
   const paths: string[] = [];

@@ -24,8 +24,13 @@ const REWORDED_WHOLE: ReadonlyMap<string, (name: string) => string> = new Map([
   // Settings, About: the welcome page's phone section is T3's phone app, which Studio leaves out.
   [
     "See your agents, import projects, and set up your phone.",
-    () => "See your agents and import projects.",
+    () => "Configure agents and import projects.",
   ],
+  // Desktop update dialogs (`DesktopApplicationMenu.ts`): plain functional macOS/Windows copy.
+  ["You're up to date!", () => "Up to Date"],
+  ["You're running T3 Code {version}.", (name: string) => `Installed version: ${name} {version}.`],
+  ["An unknown error occurred. Please try again later.", () => "Unknown error. Try again later."],
+  ["Automatic updates are not available right now.", () => "Automatic updates are unavailable."],
   // Settings, Worktrees and Threads: no `t3` in the example, and no file named for T3.
   [
     "For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix.",

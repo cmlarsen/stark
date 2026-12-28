@@ -79,7 +79,7 @@ describe("viewFailure", () => {
       action: "retry",
     });
     expect(viewFailure("path is outside the thread's workspace", "Base").why).toBe(
-      "Only files in this chat's folder can be opened.",
+      "Only files inside the project folder can be opened.",
     );
   });
 
@@ -87,7 +87,7 @@ describe("viewFailure", () => {
     const failure = viewFailure("ValueError: no solid in base.step", "Base");
     expect(failure).toEqual({
       headline: "Cannot open Base",
-      why: "The CAD tools cannot read the file.",
+      why: "CAD tools cannot read this file.",
       action: "ask",
     });
     expect(viewFailureRequest("Base", " ValueError: no solid in base.step\n")).toBe(

@@ -120,8 +120,8 @@ const ENGINEERING_SETTINGS_COPY: ReadonlyMap<string, SettingCopy> = new Map<
   [
     "skills-in-slash-menu",
     {
-      title: "Show skills when you type /",
-      description: "Lists skills when you type / in the chat box. Typing $ always lists them.",
+      title: "Show skills in / menu",
+      description: "List skills in the / menu. Typing $ always lists skills.",
     },
   ],
   // The composer has no model picker here, so the model new chats start on is set under AI agents.
@@ -130,7 +130,7 @@ const ENGINEERING_SETTINGS_COPY: ReadonlyMap<string, SettingCopy> = new Map<
     {
       title: "Model",
       description:
-        "Model, Thinking and Speed for new chats. Also applies to the next turn of the open chat, except a reset.",
+        "Default model, thinking level, and speed for new chats. Also applies to the next turn of the current chat.",
     },
   ],
 ]);
@@ -144,9 +144,9 @@ const ENGINEERING_RESTORE_LABELS: ReadonlyMap<string, string> = new Map([
   ["Auto-settle merged threads", "Mark merged chats done"],
   ["Auto-resume limited threads", "Resume chats after a usage limit"],
   ["Snooze limited threads", "Snooze limited chats"],
-  ["Composer context", "Chat box context"],
-  ["Show skills in slash menu", "Show skills when you type /"],
-  ["Rich text composer", "Rich text chat box"],
+  ["Composer context", "Chat input context"],
+  ["Show skills in slash menu", "Show skills in / menu"],
+  ["Rich text composer", "Rich text input"],
   ["Continue threads after restarts", "Continue chats after restarts"],
   ["New thread mode", "New chat mode"],
   ["Text generation model", "Model for short text"],

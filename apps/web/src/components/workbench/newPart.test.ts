@@ -231,7 +231,7 @@ describe("New part, step by step", () => {
         "made Untitled project",
         "overview beside chat",
         "built /projects/untitled-part/parts/part.py for chat",
-        "Untitled project was created, but its part cannot be built: part.py: the build failed",
+        "Created Untitled project, but part build failed: part.py: the build failed",
         "built /projects/untitled-part/parts/part.py for chat",
         `${id} beside chat`,
       ]),
@@ -246,7 +246,7 @@ describe("New part, step by step", () => {
     ).toEqual([
       "made Untitled project",
       "overview beside chat",
-      "Untitled project was created, but its part cannot be written: parts/part.py could not be written.",
+      "Created Untitled project, but could not write part file: parts/part.py could not be written.",
     ]);
   });
 

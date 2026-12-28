@@ -77,15 +77,15 @@ const FINDINGS = 12;
 
 const built = (part: PackagePart) =>
   part.file.version === undefined
-    ? "a file as it came, not built by Stark's CAD tools"
+    ? "imported file (not built by Stark CAD tools)"
     : `built ${minute(new Date(Number(part.file.version) * 1000))} by the CAD tools`;
 
 function receiptFor(parts: ReadonlyArray<PackagePart>, name: string, now: Date): string {
   const lines = [
     `# Verification receipt: ${name}`,
     "",
-    `Packed ${minute(now)} by Stark. Each result below is read from the run the project saved, as`,
-    "the Overview shows it. Nothing here is estimated: what no run checked says Not checked.",
+    `Exported ${minute(now)} by Stark. All results below come from saved check runs.`,
+    "Unchecked items are marked Not checked.",
   ];
   const checked = parts.filter(
     (part) => part.results.length > 0 || part.outdated.length > 0 || part.drawings.length > 0,
@@ -105,7 +105,7 @@ function receiptFor(parts: ReadonlyArray<PackagePart>, name: string, now: Date):
       if (findings.length > FINDINGS) lines.push(`  - and ${findings.length - FINDINGS} more`);
     }
     for (const result of part.outdated) {
-      lines.push(`- ${result.check}: part changed since this check, so it counts as not checked`);
+      lines.push(`- ${result.check}: outdated (part modified after check; treated as not checked)`);
     }
     if (!part.results.some((result) => result.check === "Drawing check")) {
       lines.push("- Drawing check: not checked");
@@ -120,7 +120,7 @@ function receiptFor(parts: ReadonlyArray<PackagePart>, name: string, now: Date):
       "",
       "## Not checked",
       "",
-      "No check has been run on these; each is in the package as its model.",
+      "No checks have been run on these parts. Model files are included as-is.",
       "",
     );
     for (const part of rest) lines.push(`- ${part.file.title} (${part.file.name}): ${built(part)}`);
@@ -160,7 +160,7 @@ export const EXPORT_CONTENTS: ReadonlyArray<{
   { id: "drawings", label: "Drawing PDFs" },
   { id: "partsList", label: "Parts list (BOM)" },
   { id: "buildGuide", label: "Build guide" },
-  { id: "pictures", label: "Pictures" },
+  { id: "pictures", label: "Images" },
   { id: "receipt", label: "Verification receipt" },
 ];
 
@@ -234,10 +234,10 @@ export function exportCounts(input: ProjectInput): Readonly<Record<ExportContent
 
 /** What a kind the export asked for, and the project lacks, says in the receipt. */
 const MISSING: Readonly<Partial<Record<ExportContent, string>>> = {
-  drawings: "Drawings: none made yet (Toolbox, Engineering drawing)",
-  partsList: "Parts list: none made yet (Toolbox, Parts list)",
-  buildGuide: "Build guide: none made yet (Toolbox, Assembly instructions)",
-  pictures: "Renders: none made yet (Toolbox, Pictures from every side)",
+  drawings: "Drawings: none generated (Toolbox › Engineering drawing)",
+  partsList: "Parts list: none generated (Toolbox › Parts list)",
+  buildGuide: "Build guide: none generated (Toolbox › Assembly instructions)",
+  pictures: "Images: none generated (Toolbox › Multi-view images)",
 };
 
 /**
@@ -259,7 +259,7 @@ export function deliverablesPlan(
   const formats = (["step", "stl"] as const).filter((format) => include.has(format));
   const missing = [
     ...(parts.length === 0 && (include.has("step") || include.has("stl"))
-      ? ["Models: the project has no part yet"]
+      ? ["Models: no parts in project"]
       : []),
     ...EXPORT_CONTENTS.flatMap(({ id }) => {
       const line = MISSING[id];

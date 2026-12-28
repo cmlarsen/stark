@@ -310,7 +310,7 @@ export function useStudioChatView(input: {
     workspaceRoot: activeWorkspaceRoot ?? null,
     workspaceMutationId: input.workspaceMutationId,
     firstTurnWorking: input.isWorking && input.checkpoints.length === 0,
-    thisThreadTitle: gt("This thread"),
+    thisThreadTitle: gt("This chat"),
     sendAppMessage: input.sendAppMessage,
     sendAppMessageThroughComposer: sendAppMessageThroughComposerStable,
     addContext: (content) => {
@@ -341,9 +341,7 @@ export function useStudioChatView(input: {
             <ToolboxButton
               open={rightPanelOpen && toolboxOpen}
               disabled={activeProject === null}
-              label={
-                rightPanelOpen && toolboxOpen ? gt("Close the Toolbox") : gt("Open the Toolbox")
-              }
+              label={rightPanelOpen && toolboxOpen ? gt("Close Toolbox") : gt("Open Toolbox")}
               onToggle={toggleToolboxStable}
             />
           ),

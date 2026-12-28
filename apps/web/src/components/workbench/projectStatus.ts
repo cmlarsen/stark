@@ -81,8 +81,8 @@ export function tileCheckBadge(
       tone: "warning",
       text:
         warned.length === 1
-          ? `Passes with warnings: ${warned[0]!.check}`
-          : `${warned.length} checks pass with warnings`,
+          ? `Warning: ${warned[0]!.check}`
+          : `${warned.length} checks with warnings`,
     };
   }
   return null;

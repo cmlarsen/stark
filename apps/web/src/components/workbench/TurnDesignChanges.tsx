@@ -219,12 +219,12 @@ function DesignChanges(props: {
             <div className="flex gap-1">
               {hidden === 0 ? null : (
                 <Button size="xs" variant="ghost-muted" onClick={() => setExpanded(true)}>
-                  {hidden} more
+                  Show {hidden} more
                 </Button>
               )}
               {expanded ? (
                 <Button size="xs" variant="ghost-muted" onClick={() => setExpanded(false)}>
-                  Show less
+                  Show fewer
                 </Button>
               ) : null}
             </div>
@@ -235,7 +235,7 @@ function DesignChanges(props: {
         <p className="text-xs text-muted-foreground">
           {changes.length === 0
             ? `Updated ${plural(other, "project file")}`
-            : `and ${plural(other, "other file")}`}
+            : `${plural(other, "other file")} updated`}
         </p>
       )}
     </section>

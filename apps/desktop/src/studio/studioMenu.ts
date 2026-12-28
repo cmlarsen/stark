@@ -18,7 +18,7 @@ export const helpMenuItems = (
 ): Electron.MenuItemConstructorOptions[] => [
   { type: "separator" },
   {
-    label: "Report a problem",
+    label: "Report a Problem",
     click: () => run("open-feedback", openFeedback),
   },
 ];

@@ -13,7 +13,7 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: Datums, tolerances and notes on the model itself (model-based definition), exported as AP242 STEP.
+What they get: AP242 STEP file with 3D datums, tolerances, and notes (MBD).
 
 ## Fits from ISO 286, on a drawing or as PMI
 

@@ -88,7 +88,7 @@ describe("deliverablesPlan", () => {
       "parts-list/servo_mount_parts_list.md",
       "renders/servo_mount_angle.png",
     ]);
-    expect(plan.missing).toEqual(["Build guide: none made yet (Toolbox, Assembly instructions)"]);
+    expect(plan.missing).toEqual(["Build guide: none generated (Toolbox › Assembly instructions)"]);
 
     expect(plan.receipt).toContain("- Strength: Passed. Safety factor 3.2 (run ");
     expect(plan.receipt).toContain("- Drawing check: Failed. 1 out · 11 within");
@@ -97,7 +97,7 @@ describe("deliverablesPlan", () => {
     );
     // The clip changed since its check, and nobody checked it against a drawing: neither passes.
     expect(plan.receipt).toContain(
-      "- Strength: part changed since this check, so it counts as not checked",
+      "- Strength: outdated (part modified after check; treated as not checked)",
     );
     expect(plan.receipt).toContain("- Strength and other checks: not checked");
     expect(plan.receipt?.match(/- Drawing check: not checked/g)).toHaveLength(1);
@@ -159,7 +159,7 @@ describe("deliverablesPlan", () => {
     expect(plan.copies.map((copy) => copy.to)).toEqual(["models/arm.step"]);
     expect(plan.receipt).toContain("## Not checked");
     expect(plan.receipt).toContain(
-      "- Arm (arm.step): a file as it came, not built by Stark's CAD tools",
+      "- Arm (arm.step): imported file (not built by Stark CAD tools)",
     );
     expect(plan.receipt).not.toContain("###");
   });

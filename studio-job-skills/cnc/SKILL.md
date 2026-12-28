@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: Findings for CNC machining, each passing, to fix or to check, with the fix.
+What they get: Pass, warning, and error findings for CNC machining with recommended fixes.

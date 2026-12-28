@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The assembly is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: A report of the closest gap and any collision at each step of its travel.
+What they get: Motion report listing collisions and minimum clearances through the range of travel.

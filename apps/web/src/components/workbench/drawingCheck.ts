@@ -390,8 +390,8 @@ export const STATUS_WORDS: Readonly<Record<DimensionStatus, string>> = {
 
 const FLAG_WORDS: Readonly<Record<DrawingFlag, string>> = {
   conflict: "conflict",
-  missing: "not on the drawing",
-  unclear: "hard to read",
+  missing: "missing from drawing",
+  unclear: "unclear",
   reference: "reference",
   note: "note",
 };

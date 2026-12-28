@@ -72,7 +72,7 @@ export function OpenQuestions(props: {
                 </Button>
               ))}
               <Button size="sm" variant="ghost-muted" onClick={() => other(question)}>
-                {question.answers.length === 0 ? "Answer" : "Other"}
+                {question.answers.length === 0 ? "Answer" : "Reply"}
               </Button>
             </div>
           </li>

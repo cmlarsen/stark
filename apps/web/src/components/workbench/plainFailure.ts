@@ -14,24 +14,24 @@ const WORDS: Record<
     detail: "The agent's usage limit has been reached.",
   },
   provider_error: {
-    label: "The agent stopped because of an error",
+    label: "Agent error",
     detail: "The agent service returned an error.",
   },
   transport_error: {
-    label: "The connection to the agent was lost",
-    detail: "Check the internet connection.",
+    label: "Connection lost",
+    detail: "Check your internet connection.",
   },
   permission_error: {
-    label: "The agent was denied access",
-    detail: "Check the sign-in in Settings, AI agents.",
+    label: "Access denied",
+    detail: "Check your sign-in in Settings › AI agents.",
   },
   validation_error: {
-    label: "The agent cannot process the request",
-    detail: "Change the request and send it again.",
+    label: "Invalid request",
+    detail: "Edit your request and try again.",
   },
   unknown: {
-    label: "The agent stopped because of an error",
-    detail: "No reason was given.",
+    label: "Agent error",
+    detail: "No error details were provided.",
   },
 };
 

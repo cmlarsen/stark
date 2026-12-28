@@ -275,16 +275,6 @@ export function NewDialog(props: {
       templates.some((template) => template.discipline === entry) ||
       (entry === "Documents" && props.onAddTemplate),
   );
-  // What New can start now; Documents always can, as they need no skill.
-  const starts = offered
-    .filter(
-      (entry) =>
-        entry === "Documents" ||
-        offers.some((offer) => offer.availability.on && offer.template.discipline === entry),
-    )
-    .map((entry) => STARTS[entry]);
-  const startLine =
-    starts.length < 2 ? starts.join("") : `${starts.slice(0, -1).join(", ")} or ${starts.at(-1)}`;
   // The skill the selected template needs before it can be made; null when it can be.
   const chosen = offers.find((offer) => offer.template.id === selected?.id);
   const needs = chosen === undefined || chosen.availability.on ? null : chosen.availability;
@@ -341,10 +331,11 @@ export function NewDialog(props: {
         <DialogHeader>
           <DialogTitle>New</DialogTitle>
           <DialogDescription>
-            {starts.length === 0
-              ? ""
-              : `Start ${startLine}${props.newProject ? " in a new project" : ""}. `}
-            {isPart ? "The part opens with the CAD tools." : "The agent creates the file."}
+            {isPart
+              ? "Opens in CAD view."
+              : props.newProject
+                ? "Creates a new project from a template."
+                : "Creates a file from a template."}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -415,7 +406,7 @@ export function NewDialog(props: {
                           </span>
                           {availability.on ? null : (
                             <span className="sr-only">
-                              Needs the {skillName(availability.skill, skills)} skill
+                              Requires {skillName(availability.skill, skills)} skill
                             </span>
                           )}
                         </span>
@@ -443,7 +434,7 @@ export function NewDialog(props: {
                       onClick={() => void props.onShowTemplates?.()}
                     >
                       <FolderOpenIcon />
-                      Templates folder
+                      Open templates folder
                     </Button>
                   ) : null}
                 </div>
@@ -533,7 +524,7 @@ export function NewDialog(props: {
                       onChange={(event) => setDescription(event.target.value)}
                       placeholder={
                         writesDocument
-                          ? "Content to include or leave out"
+                          ? "Sections or requirements"
                           : needsPart
                             ? "Loads, machine, finish"
                             : "Size, features, mating parts"

@@ -39,7 +39,7 @@ describe("a Home tile's check badge", () => {
   it("says the worst check, a failure before a warning, counting several", () => {
     expect(tileCheckBadge([result("Printing", "warnings"), result("Strength", "ready")])).toEqual({
       tone: "warning",
-      text: "Passes with warnings: Printing",
+      text: "Warning: Printing",
     });
     expect(tileCheckBadge([result("Printing", "warnings"), result("Strength", "fix")])).toEqual({
       tone: "failed",

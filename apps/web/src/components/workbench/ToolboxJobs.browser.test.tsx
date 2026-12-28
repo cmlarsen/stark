@@ -110,7 +110,7 @@ describe("SectionJobs tool rows", () => {
       { startFor: (action) => (action.id === "fit" ? assembly : null), onStart },
     );
 
-    await screen.getByRole("button", { name: `Start ${fit.label}`, exact: true }).click();
+    await screen.getByRole("button", { name: `Create ${fit.label}`, exact: true }).click();
     expect(onStart).toHaveBeenCalledWith(assembly);
     expect(onRun).not.toHaveBeenCalled();
   });

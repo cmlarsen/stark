@@ -1747,10 +1747,10 @@ function ContextCompactionTimelineRow({
   // compaction that failed only means the whole conversation stayed.
   if (isEngineeringInterface()) {
     const studioLabel = row.failed
-      ? gt("Kept the whole conversation")
+      ? gt("Conversation kept")
       : row.active
-        ? gt("Summing up the earlier conversation")
-        : gt("Summed up the earlier conversation");
+        ? gt("Summarizing earlier messages…")
+        : gt("Earlier messages summarized");
     const studioContent = (
       <span className="flex min-w-0 items-center gap-1.5">
         <Minimize2Icon aria-hidden="true" className="size-3" />

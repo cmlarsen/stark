@@ -122,7 +122,7 @@ function ChatsPageContent(props: {
       }
     >
       <ToggleGroup
-        aria-label="Show"
+        aria-label="Filter"
         variant="underline"
         value={[filter ?? "all"]}
         onValueChange={(next) => {
@@ -143,10 +143,10 @@ function ChatsPageContent(props: {
         projectOf={everyChat.projectOf}
         empty={
           filter === "needs-you" && waiting.length === 0
-            ? "No chats are waiting for a reply or approval."
+            ? "No chats waiting for reply"
             : everyChat.chats.length === 0
-              ? "No chats."
-              : "No matching chats."
+              ? "No chats"
+              : "No matching chats"
         }
       />
     </ChatPage>

@@ -291,10 +291,10 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
     <main className="page">
       <section className="stage">
         <div className="canvas" ref={holder} />
-        {!state?.model && <p className="empty">No part selected.</p>}
+        {!state?.model && <p className="empty">No part selected</p>}
         {state?.slicing && (
           <p className="working" role="status">
-            Slicing...
+            Slicing…
           </p>
         )}
         {preview && (
@@ -377,9 +377,9 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                   <dt>Orientation</dt>
                   <dd role="status">
                     {job.setup.waiting
-                      ? "Waiting for the agent. Showing the automatic orientation."
+                      ? "Waiting for agent; showing automatic orientation."
                       : (job.setup.reason ??
-                        (job.setup.by === "agent" ? "Set by the agent" : "Automatic"))}
+                        (job.setup.by === "agent" ? "Set by agent" : "Automatic"))}
                   </dd>
                 </div>
                 <div className="wide">
@@ -503,10 +503,10 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
             )}
             <p className="muted">
               {!machine
-                ? "Connecting..."
+                ? "Connecting…"
                 : connected
                   ? `Nozzle ${Math.round(machine.nozzle?.now ?? 0)} °C, bed ${Math.round(machine.bed?.now ?? 0)} °C`
-                  : (machine.message ?? "Cannot connect to the printer.")}
+                  : (machine.message ?? "Cannot connect to printer.")}
             </p>
             <div className="row">
               <button type="button" onClick={() => void disconnect()}>
@@ -560,7 +560,7 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
                   disabled={!plateClear || !loaded || sending || state?.slicing}
                   onClick={() => void start()}
                 >
-                  {sending ? "Sending..." : "Print"}
+                  {sending ? "Sending…" : "Print"}
                 </button>
               </>
             )}
@@ -646,8 +646,7 @@ function Connect({
     <section>
       <h2>Printer</h2>
       <p className="muted">
-        No printer is connected for {preset}. Enter the address used for Mainsail or Fluidd. Klipper
-        printers only.
+        No printer connected for {preset}. Enter the Mainsail or Fluidd address (Klipper only).
       </p>
       <div className="row">
         <input
@@ -658,13 +657,13 @@ function Connect({
           onKeyDown={(event) => event.key === "Enter" && address && void connect(address)}
         />
         <button type="button" disabled={!address || trying} onClick={() => void connect(address)}>
-          {trying ? "Connecting..." : "Connect"}
+          {trying ? "Connecting…" : "Connect"}
         </button>
       </div>
       {connections.map((each) => (
         <div className="row" key={each.preset}>
           <button type="button" disabled={trying} onClick={() => void connect(each.address)}>
-            Use the same printer as {each.preset}
+            Use printer from {each.preset}
           </button>
         </div>
       ))}

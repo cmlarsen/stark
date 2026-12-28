@@ -49,7 +49,7 @@ export function ProjectHeading(props: {
   const more = (backUp: (() => void) | null) => (
     <Menu>
       <MenuTrigger
-        render={<Button variant="ghost-muted" size="icon-xs" aria-label="More for the project" />}
+        render={<Button variant="ghost-muted" size="icon-xs" aria-label="Project options" />}
       >
         <EllipsisIcon />
       </MenuTrigger>
@@ -58,7 +58,7 @@ export function ProjectHeading(props: {
         {properties === "" && props.setup === null ? null : (
           <MenuItem disabled={props.setup === null} onClick={() => setEditing(true)}>
             <SlidersHorizontalIcon />
-            {props.setup === null ? "Properties" : "Edit properties"}
+            Edit properties
             {properties === "" ? null : <MenuItemDetail>{properties}</MenuItemDetail>}
           </MenuItem>
         )}

@@ -187,16 +187,16 @@ describe("library catalog", () => {
   });
 
   it("names who makes it", () => {
-    expect(madeBy(doc("doc:prd"))).toEqual(["the Product requirements (PRD) template"]);
+    expect(madeBy(doc("doc:prd"))).toEqual(["Product requirements (PRD) template"]);
     expect(madeBy(doc("doc:order"))).toEqual(["sendcutsend"]);
     expect(madeBy(doc("doc:manufacturing-check"))).toEqual(["cad"]);
     expect(madeBy(doc("doc:circuit-board"))).toEqual(["pcb"]);
     // Off-the-shelf parts are the cad skill's, through the standard-parts job skill.
     expect(madeBy(doc("doc:standard-parts"))).toEqual(["cad"]);
-    expect(madeBy(doc("doc:parts-list"))).toEqual(["the agent"]);
+    expect(madeBy(doc("doc:parts-list"))).toEqual(["Agent"]);
     expect(madeBy(doc("doc:drawing"))).toEqual(["engineering-drawing"]);
     // Its template works from a part, which no New offers, and its job needs no skill.
-    expect(madeBy(doc("doc:test-plan"))).toEqual(["the agent"]);
+    expect(madeBy(doc("doc:test-plan"))).toEqual(["Agent"]);
     expect(madeBy(doc("doc:instructions"))).toEqual(["work-instructions"]);
   });
 
@@ -290,7 +290,7 @@ describe("library catalog", () => {
       "Robot simulation",
     ]);
     expect(madeBy(doc("doc:prd"), (skill) => skillName(skill, skills))).toEqual([
-      "the Product requirements (PRD) template",
+      "Product requirements (PRD) template",
     ]);
   });
 
@@ -357,7 +357,7 @@ describe("library catalog", () => {
     });
     expect(makeOneTemplate(own)).toEqual(fileTemplate);
     expect(findItIn(own)).toEqual(["New › Documents"]);
-    expect(madeBy(own)).toEqual(["the Supplier audit template"]);
+    expect(madeBy(own)).toEqual(["Supplier audit template"]);
     expect(availability(own, [])).toEqual({ on: true });
   });
 
@@ -424,11 +424,11 @@ describe("Stark's job skills on the Toolbox page (jobSkills.ts)", () => {
   it("names a job skill as its job, by the skill that does it, with its job's example", () => {
     expect(tileOf("fdm")).toMatchObject({
       displayName: "Check for FDM printing",
-      blurb: "With the CAD skill",
+      blurb: "Uses the CAD skill",
       tryAsking: "Check the part for FDM printing.",
       ...exampleOfEntry("doc:manufacturing-check"),
     });
-    expect(tileOf("board-fab")?.blurb).toBe("With the PCB skill");
+    expect(tileOf("board-fab")?.blurb).toBe("Uses the PCB skill");
   });
 
   it("says what a tile needs first, where every job behind it needs the same thing", () => {
@@ -437,12 +437,12 @@ describe("Stark's job skills on the Toolbox page (jobSkills.ts)", () => {
       const tile = all.find((each) => each.name === name);
       return tile === undefined ? undefined : entryNeeds(tile);
     };
-    const boardTools = "Downloads its board tools on first use, about 100 MB.";
+    const boardTools = "Downloads KiCad tools on first use (~100 MB).";
     expect(needs("board-fab")).toBe(boardTools);
     expect(needs("pcb")).toBe(boardTools);
-    expect(needs("print3d")).toBe("Needs OrcaSlicer installed.");
+    expect(needs("print3d")).toBe("Requires OrcaSlicer.");
     expect(needs("cam")).toBe(
-      "Stark installs FreeCAD on first use on a Mac, about 650 MB; on Windows, needs FreeCAD 1.1 or newer installed.",
+      "Installs FreeCAD on first use on macOS (~650 MB). Requires FreeCAD 1.1 or later on Windows.",
     );
     expect(needs("cad")).toBeNull();
     expect(needs("fdm")).toBeNull();

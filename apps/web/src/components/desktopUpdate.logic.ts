@@ -109,9 +109,9 @@ export function getArm64IntelBuildWarningDescription(
 // (DesktopUpdates.ts), so a downloaded update needs no click, only offers one.
 function downloadedTooltip(version: string | null, resolve: MessageResolver): string {
   return version === null
-    ? resolve(msg("Update ready downloaded. It installs when you quit, or click to restart now."))
+    ? resolve(msg("Update downloaded. Installs on quit, or click to restart now."))
     : resolve(
-        msg("Update {version} downloaded. It installs when you quit, or click to restart now.", {
+        msg("Update {version} downloaded. Installs on quit, or click to restart now.", {
           version,
         }),
       );
@@ -141,7 +141,7 @@ export function getDesktopUpdateButtonTooltip(
   }
   if (state.status === "available") {
     return state.availableVersion === null
-      ? resolve(msg("Update available ready to download"))
+      ? resolve(msg("Update ready to download"))
       : resolve(msg("Update {version} ready to download", { version: state.availableVersion }));
   }
   if (state.status === "downloading") {
@@ -193,9 +193,9 @@ export function getDesktopUpdateInstallConfirmationMessage(
       );
 }
 
-/** "the chat that is working finishes", or "the 3 chats that are working finish". */
+/** "the active chat finishes", or "the 3 active chats finish". */
 export const chatsWorking = (count: number) =>
-  count === 1 ? "the chat that is working finishes" : `the ${count} chats that are working finish`;
+  count === 1 ? "the active chat finishes" : `the ${count} active chats finish`;
 
 export function getDesktopUpdateActionError(result: DesktopUpdateActionResult): string | null {
   if (!result.accepted || result.completed) return null;
@@ -217,9 +217,7 @@ export function getDesktopUpdateRefusedInstallError(
   const message = state.message?.trim() ?? "";
   if (/enough space|ENOSPC|no space left/i.test(message)) {
     return resolve(
-      msg(
-        "There isn't enough free disk space for the update. Free up about 2 GB, then click the update button again.",
-      ),
+      msg("Not enough disk space for the update. Free at least 2 GB, then try again."),
     );
   }
   return message.length > 0

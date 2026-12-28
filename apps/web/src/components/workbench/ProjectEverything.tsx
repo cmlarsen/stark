@@ -126,7 +126,7 @@ function ListRows(props: {
     const details =
       status === undefined || status === null
         ? file.file.folder === ""
-          ? "Added to project's folder"
+          ? "Project folder"
           : `In ${file.file.folder}`
         : capitalize(CHECK_STATUS[status].caption);
     const picture = pictures.get(file.file.picture ?? file.file.path);
@@ -256,10 +256,10 @@ export function ProjectEverything(props: {
             }}
             className="shrink-0"
           >
-            <Toggle value="list" aria-label="Show as a list">
+            <Toggle value="list" aria-label="List view">
               <ListIcon />
             </Toggle>
-            <Toggle value="grid" aria-label="Show as cards">
+            <Toggle value="grid" aria-label="Grid view">
               <LayoutGridIcon />
             </Toggle>
           </ToggleGroup>
@@ -293,11 +293,12 @@ export function ProjectEverything(props: {
       )}
 
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No files.</p>
+        <p className="text-xs text-muted-foreground">No files</p>
       ) : matching.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          {shownType === "All" ? "No matching files" : `No matching ${shownType} files`} “
-          {query.trim()}”.
+          {shownType === "All"
+            ? `No files matching “${query.trim()}”`
+            : `No ${shownType.toLowerCase()} files matching “${query.trim()}”`}
         </p>
       ) : view === "list" ? (
         <div role="table" aria-label="Files" className="flex flex-col">

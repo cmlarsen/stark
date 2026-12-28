@@ -78,7 +78,7 @@ const RULES: ReadonlyArray<(command: string) => StepLabel | null> = [
       return { done: `FEA study${file}`, doing: `Running an FEA study${file}` };
     }
     const file = of(fileAfter(command, /\bsolve\b/, SOLID), "of");
-    return { done: `Listed the faces${file}`, doing: `Listing the faces${file}` };
+    return { done: `Listed faces${file}`, doing: `Listing faces${file}` };
   },
   // `cad step plan part.step --job part.cam.json --out CAM`; with no job it lists the features.
   (command) => {
@@ -89,7 +89,7 @@ const RULES: ReadonlyArray<(command: string) => StepLabel | null> = [
     }
     const file = of(fileAfter(command, /\bplan\b/, SOLID), "of");
     return {
-      done: `Found the machinable features${file}`,
+      done: `Found machinable features${file}`,
       doing: `Finding machinable features${file}`,
     };
   },
@@ -101,12 +101,12 @@ const RULES: ReadonlyArray<(command: string) => StepLabel | null> = [
   (command) => {
     if (!/\bfea\s+faces\b/.test(command)) return null;
     const file = of(fileAfter(command, /\bfaces\b/, STEP), "of");
-    return { done: `Listed the faces${file}`, doing: `Listing the faces${file}` };
+    return { done: `Listed faces${file}`, doing: `Listing faces${file}` };
   },
   (command) => {
     if (!/\bfea\s+parts\b/.test(command)) return null;
     const file = of(fileAfter(command, /\bparts\b/, STEP), "of");
-    return { done: `Listed the parts${file}`, doing: `Listing the parts${file}` };
+    return { done: `Listed parts${file}`, doing: `Listing parts${file}` };
   },
   (command) => {
     if (!/\bcam\s+plan\b/.test(command)) return null;
@@ -117,7 +117,7 @@ const RULES: ReadonlyArray<(command: string) => StepLabel | null> = [
     if (!/\bcam\s+features\b/.test(command)) return null;
     const file = of(fileAfter(command, /\bfeatures\b/, STEP), "of");
     return {
-      done: `Found the machinable features${file}`,
+      done: `Found machinable features${file}`,
       doing: `Finding machinable features${file}`,
     };
   },
@@ -306,7 +306,7 @@ export function engineeringGroupLabel(label: string, changed: ReadonlyArray<stri
     )
     .replace(
       /\bran (\d+) commands?\b/g,
-      (_m, count: string) => `took ${count} ${count === "1" ? "step" : "steps"}`,
+      (_m, count: string) => `ran ${count} ${count === "1" ? "step" : "steps"}`,
     )
     .replace(/\bRan (\d+) commands?\b/g, (_m, count: string) =>
       count === "1" ? "1 step" : `${count} steps`,
@@ -316,12 +316,7 @@ export function engineeringGroupLabel(label: string, changed: ReadonlyArray<stri
       (_m, verb: string, count: string, noun: string) =>
         `${cased("updated", verb)} ${phrase ?? `${count} ${noun}`}`,
     )
-    .replace(/\b([Ss]earched) code\b/g, (_m, verb: string) => `${verb} the project`)
-    .replace(
-      /\b([Rr]ead) (\d+) (files?)\b/g,
-      (_m, verb: string, count: string, noun: string) =>
-        `${cased("looked at", verb)} ${count} ${noun}`,
-    );
+    .replace(/\b([Ss]earched) code\b/g, (_m, verb: string) => `${verb} project`);
 }
 
 /**

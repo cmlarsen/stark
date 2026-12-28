@@ -54,8 +54,12 @@ describe("backup", () => {
 
   it("says Synced or Not synced only once it knows", () => {
     const backedUp = { repository: "amywork777/roomba", account: "amywork777" };
-    expect(githubDescription({ ...backedUp, synced: true })).toContain("private. Synced.");
-    expect(githubDescription({ ...backedUp, synced: false })).toContain("private. Not synced.");
+    expect(githubDescription({ ...backedUp, synced: true })).toContain(
+      "Private backup: amywork777/roomba. Synced.",
+    );
+    expect(githubDescription({ ...backedUp, synced: false })).toContain(
+      "Private backup: amywork777/roomba. Not synced.",
+    );
     // Still being read says neither, and a project never sent has nothing to compare.
     expect(githubDescription({ ...backedUp, synced: null })).not.toMatch(/synced/i);
     expect(
@@ -74,7 +78,7 @@ describe("backup", () => {
     ).toEqual({ available: true, note: null, signIn: false });
     expect(githubChoice({ ...ready, folder: { isRepo: true, hasRemote: true } })).toEqual({
       available: false,
-      note: "This folder already has a GitHub repository.",
+      note: "This folder is already linked to GitHub.",
       signIn: false,
     });
     // Not signed in says so in plain words, and offers Sign in with GitHub.

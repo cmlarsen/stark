@@ -80,7 +80,8 @@ const printer = () => {
 const printerSeen = (address) => {
   const machine = printer();
   if (!machine) throw new Error("Connect a printer first.");
-  if (machine.base !== address) throw new Error("The printer has changed. Check it and try again.");
+  if (machine.base !== address)
+    throw new Error("Selected printer changed. Verify the printer and try again.");
   return machine;
 };
 
@@ -89,7 +90,7 @@ async function options(slicer, printerPreset) {
   const key = `${slicer.id}/${printerPreset ?? ""}`;
   if (optionsCache.has(key)) return optionsCache.get(key);
   const list = await slicer.options(printerPreset);
-  if (!list.printer) throw new Error(`No printer is set up in ${slicer.name}.`);
+  if (!list.printer) throw new Error(`No printer configured in ${slicer.name}.`);
   optionsCache.set(key, list);
   return list;
 }
@@ -100,7 +101,7 @@ async function chooseSlicer(id, extension) {
   if (here.length === 0) throw new Error("No slicer found. Install PrusaSlicer or OrcaSlicer.");
   if (id !== undefined) {
     const asked = here.find((each) => each.id === id);
-    if (!asked) throw new Error(`There is no slicer "${id}" on this computer.`);
+    if (!asked) throw new Error(`Slicer "${id}" is not installed.`);
     return asked;
   }
   const last = readSettings().slicer;
@@ -137,12 +138,12 @@ const stopWaiting = () => {
 
 function openModel(path) {
   if (typeof path !== "string" || !NodePath.isAbsolute(path))
-    throw new Error("Give the part's full path.");
+    throw new Error("Part path must be absolute.");
   const extension = NodePath.extname(path).toLowerCase();
   const here = installed();
   if (here.length > 0 && !here.some((each) => each.models.includes(extension)))
     throw new Error("Cannot slice this file type. Export the part as STL.");
-  if (!NodeFS.existsSync(path)) throw new Error(`There is no file at ${path}.`);
+  if (!NodeFS.existsSync(path)) throw new Error(`File not found: ${path}.`);
   if (model !== path) {
     model = path;
     job = null;
@@ -189,12 +190,12 @@ async function prepare(args = {}, by = "person") {
     const pick = (wanted, from, what) => {
       if (!wanted) return undefined;
       if (!from.includes(wanted))
-        throw new Error(`"${wanted}" is not a ${what} preset that fits ${list.printer}.`);
+        throw new Error(`"${wanted}" is not a valid ${what} preset for ${list.printer}.`);
       return wanted;
     };
     const keep = (value, from) => (from.includes(value) ? value : undefined);
     if (args.printer && args.printer !== list.printer)
-      throw new Error(`There is no printer preset "${args.printer}".`);
+      throw new Error(`Printer preset "${args.printer}" not found.`);
     const quality =
       pick(args.quality, list.qualities, "quality") ??
       keep(saved.quality, list.qualities) ??
@@ -205,9 +206,9 @@ async function prepare(args = {}, by = "person") {
       keep(saved.material, materials) ??
       (materials.includes(list.suggested.material) ? list.suggested.material : materials[0]);
     if (!list.printer || !quality || !material)
-      throw new Error(`No printer is set up in ${slicer.name}.`);
+      throw new Error(`No printer configured in ${slicer.name}.`);
     if (args.supports !== undefined && !["preset", "none", "auto"].includes(args.supports))
-      throw new Error("supports is preset, none or auto.");
+      throw new Error("Supports must be preset, none, or auto.");
     const shape = shapeOf(source);
     const modelTime = NodeFS.statSync(source).mtimeMs;
     const mesh = meshOf(source);
@@ -226,7 +227,7 @@ async function prepare(args = {}, by = "person") {
       rotateY: range(wanted.rotateY, "rotateY", -360, 360),
     };
     if (!mesh && changes.rotateX && changes.rotateY)
-      throw new Error("Cannot turn this file on two axes. Export the part as STL.");
+      throw new Error("Cannot rotate this file on two axes. Export the part as STL.");
     const id = NodeCrypto.randomBytes(4).toString("hex");
     const out = NodePath.join(scratch, `${id}.gcode`);
     let sent = source;
@@ -263,7 +264,7 @@ async function prepare(args = {}, by = "person") {
     const height = path.part?.max[2];
     if (size && height !== undefined && height < size[2] - 1)
       warnings.push(
-        `The print is ${Math.round(height * 10) / 10} mm tall but the part is ${size[2]} mm. Part of it is missing.`,
+        `Sliced height (${Math.round(height * 10) / 10} mm) is less than part height (${size[2]} mm); part of the model may be missing.`,
       );
     job = {
       id,
@@ -396,7 +397,7 @@ async function panelState(args) {
 }
 
 function panelPreview(args) {
-  if (!job || job.id !== args.job) throw new Error("That print was replaced by a newer one.");
+  if (!job || job.id !== args.job) throw new Error("Preview outdated: a newer slice is available.");
   let { lines, kinds, layers } = job.path;
   const simplified = kinds.length > MAX_LINES;
   if (simplified) {
@@ -456,7 +457,7 @@ async function panelPrinter() {
 async function panelStart(args) {
   if (args.plateClear !== true) throw new Error("Confirm that the plate is empty.");
   if (!job || slicing || job.id !== args.job)
-    throw new Error("The print has changed. Check it and try again.");
+    throw new Error("Sliced print changed. Review the settings and try again.");
   if (args.material !== job.material) throw new Error("Confirm that the filament is loaded.");
   if (changed()) throw new Error("The part has changed since it was sliced. Slice it again.");
   if (starting) throw new Error("The print is already being sent.");
@@ -674,7 +675,7 @@ const TOOLS = {
       if (!args.address) saveSettings({ connections: others });
       else {
         const kind = args.kind ?? "moonraker";
-        if (!Object.hasOwn(PRINTERS, kind)) throw new Error(`Unknown kind of printer ${kind}.`);
+        if (!Object.hasOwn(PRINTERS, kind)) throw new Error(`Unknown printer type: ${kind}.`);
         const machine = PRINTERS[kind].connect(args.address);
         await machine.status(); // Saved only once it answers.
         const { connections } = readSettings();

@@ -106,8 +106,6 @@ const STATUS_ORDER: Record<CheckStatus | "none", number> = {
 const FIRST_ISSUES = 5;
 const RECENT_THREADS = 5;
 
-const sentenceCase = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
-
 interface Issue {
   readonly root: string;
   readonly result: CheckResult;
@@ -257,7 +255,7 @@ function LeadPart(props: {
       <button
         type="button"
         onClick={props.onOpen}
-        aria-label={`Open ${part.file.title} in the viewer`}
+        aria-label={`Open ${part.file.title}`}
         className="flex aspect-[4/3] max-h-64 shrink-0 items-center @2xl:w-80 justify-center overflow-hidden rounded-lg border border-border bg-(--model-ground) outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         {picture ? (
@@ -278,9 +276,9 @@ function LeadPart(props: {
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className={outOfDate ? STATUS_TONE.warnings : undefined}>
               {status !== null
-                ? `${sentenceCase(STATUS[status].caption)} on ${name}`
+                ? `${name}: ${STATUS[status].caption}`
                 : outOfDate
-                  ? `${name} changed since the last check`
+                  ? `${name} changed since last check`
                   : "No checks run"}
               {props.where === undefined ? "" : ` · ${props.where}`}
             </p>
@@ -327,7 +325,7 @@ function LeadPart(props: {
             <button
               type="button"
               onClick={props.onOpen}
-              aria-label={`Sizes: open ${part.file.title} at its sizes`}
+              aria-label={`Open ${part.file.title} sizes`}
               className={LEAD_LINK_CLASS}
             >
               Sizes
@@ -372,7 +370,7 @@ function OpenIssues(props: {
       </h2>
       {props.issues.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          {props.checked ? "No open issues. All checks that were run passed." : "No checks run."}
+          {props.checked ? "No open issues" : "No checks run"}
         </p>
       ) : (
         <ul className="flex flex-col border-t border-border">
@@ -390,7 +388,7 @@ function OpenIssues(props: {
                     ) : (
                       <TriangleAlertIcon aria-hidden="true" />
                     )}
-                    {error ? "Fails" : "Warning"}
+                    {error ? "Failed" : "Warning"}
                   </Badge>
                   <p className="min-w-0 flex-1 text-sm text-foreground">{entry.issue.summary}</p>
                 </div>
@@ -946,7 +944,7 @@ export function ProjectOverview(props: {
               onFold={() => toggle(group)}
               onOpen={props.onOpen}
               {...(group === "Documents" && props.onNewDocument !== null
-                ? { action: <HeadingLink label="New document" onClick={props.onNewDocument} /> }
+                ? { action: <HeadingLink label="New document…" onClick={props.onNewDocument} /> }
                 : {})}
             />
           ),

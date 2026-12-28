@@ -62,10 +62,10 @@ export function GitHubSignIn(props: {
           onSignedIn();
           return;
         case "expired":
-          stop("That code expired. Sign in again for a new one.");
+          stop("Sign-in code expired. Sign in again for a new code.");
           return;
         case "denied":
-          stop("GitHub says the sign-in was cancelled.");
+          stop("GitHub sign-in was cancelled.");
           return;
         case "slow-down":
           intervalSeconds += SLOW_DOWN_SECONDS;
@@ -114,7 +114,7 @@ export function GitHubSignIn(props: {
   return (
     <div className="grid gap-2 rounded-lg border p-3">
       <p className="text-xs leading-snug text-muted-foreground">
-        Enter this code at GitHub. Stark carries on by itself once you have.
+        Enter this code on GitHub. Sign-in completes automatically.
       </p>
       <p className="text-2xl font-semibold tabular-nums tracking-widest" aria-live="polite">
         {code.userCode}

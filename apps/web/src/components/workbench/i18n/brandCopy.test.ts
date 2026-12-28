@@ -73,7 +73,7 @@ describe("brandCopy", () => {
     );
     expect(brandCopy("Read a T3 thread")).toBe("Read a Stark thread");
     expect(brandCopy("See your agents, import projects, and set up your phone.")).toBe(
-      "See your agents and import projects.",
+      "Configure agents and import projects.",
     );
     expect(
       brandCopy("For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix."),

@@ -68,7 +68,7 @@ export function PrintButton(props: {
   );
   if (choice === undefined || folder === null || part === null) return null;
   const failed = (description: string) =>
-    toastManager.add({ type: "error", title: "Cannot print this part", description });
+    toastManager.add({ type: "error", title: "Cannot print part", description });
   const open = async () => {
     const plan = printPlan(folder, part, knownModelScript);
     if (plan === null) return void failed("The part has no 3D model.");
@@ -81,9 +81,7 @@ export function PrintButton(props: {
       setBusy(false);
       if (result._tag === "Failure") {
         const failure = squashAtomCommandFailure(result);
-        return void failed(
-          failure instanceof Error ? failure.message : "The part could not be exported.",
-        );
+        return void failed(failure instanceof Error ? failure.message : "Cannot export part.");
       }
     }
     useRightPanelStore
@@ -109,7 +107,7 @@ export function PrintButton(props: {
   return (
     <Button size="sm" disabled={busy} onClick={() => void open()}>
       <PrinterIcon aria-hidden="true" />
-      {busy ? "Exporting..." : "Print"}
+      {busy ? "Exporting…" : "Print"}
     </Button>
   );
 }

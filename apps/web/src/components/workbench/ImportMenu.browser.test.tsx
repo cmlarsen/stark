@@ -14,7 +14,7 @@ describe("Stark's one Import menu", () => {
     await using screen = await render(<ImportMenu actions={actions} />);
     await screen.getByRole("button").click();
     await expect.element(page.getByRole("menuitem").first()).toBeVisible();
-    expect(menuItems()).toEqual(["Files or folder…", "Scan computer…"]);
+    expect(menuItems()).toEqual(["Choose files or folder…", "Scan computer…"]);
     await page.getByRole("menuitem", { name: "Scan computer…" }).click();
     expect(actions.scan).toHaveBeenCalledOnce();
     expect(actions.pick).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe("Stark's one Import menu", () => {
     await using screen = await render(<ImportMenu actions={actions} />);
     await screen.getByRole("button").click();
     await expect.element(page.getByRole("menuitem", { name: "Restore backup…" })).toBeVisible();
-    expect(menuItems()).toEqual(["Files or folder…", "Scan computer…", "Restore backup…"]);
+    expect(menuItems()).toEqual(["Choose files or folder…", "Scan computer…", "Restore backup…"]);
     await page.getByRole("menuitem", { name: "Restore backup…" }).click();
     expect(actions.restore).toHaveBeenCalledOnce();
     await expect.element(page.getByRole("menuitem").first()).not.toBeInTheDocument();
@@ -45,7 +45,7 @@ describe("Stark's one Import menu", () => {
     expect(screen.container.textContent).not.toContain("Describe it to the AI");
     await screen.getByRole("button", { name: /^Import STEP file/ }).click();
     await expect.element(page.getByRole("menuitem").first()).toBeVisible();
-    expect(menuItems()).toEqual(["Files or folder…", "Scan computer…"]);
+    expect(menuItems()).toEqual(["Choose files or folder…", "Scan computer…"]);
   });
 
   it("says where each item lands when given hints, and the trigger says into this project", async () => {
@@ -61,7 +61,7 @@ describe("Stark's one Import menu", () => {
     await trigger.click();
     await expect.element(page.getByRole("menuitem").first()).toBeVisible();
     expect(menuItems()).toEqual([
-      "Files or folder…Copied into Phone stand",
+      "Choose files or folder…Copied into Phone stand",
       "Scan computer…Creates new projects",
     ]);
   });

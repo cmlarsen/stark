@@ -110,7 +110,7 @@ export function ProjectSizes(props: {
     tell(sizeChangedNote({ name: size.name, file: group.file, from: size.text, to: text }));
     toastManager.add({
       type: "success",
-      title: `${size.name} is ${text}`,
+      title: `${size.name} set to ${text}`,
       ...(result.parts.length === 0
         ? {}
         : { description: `Rebuilding ${result.parts.map(humanName).join(", ")}` }),
@@ -151,9 +151,7 @@ export function ProjectSizes(props: {
             {plainSizesError(read.find((entry) => entry.error !== null)?.error ?? "")}
           </p>
         ) : shown.length === 0 ? (
-          <p className="max-w-prose text-sm text-muted-foreground">
-            No shared sizes. Shared sizes are stored in {home.sizes.sharedFile}.
-          </p>
+          <p className="max-w-prose text-sm text-muted-foreground">No shared sizes</p>
         ) : (
           shown.map((entry) => (
             <div key={entry.folder} className="flex min-w-0 flex-col gap-3">
@@ -181,7 +179,7 @@ export function ProjectSizes(props: {
         {added !== null && props.composerRef !== null ? (
           <div className="flex flex-wrap items-center gap-2 text-sm text-foreground">
             <span>
-              {added.name} was added to {added.file}. No part uses it.
+              Added {added.name} to {added.file} (unused)
             </span>
             <Button
               size="sm"
@@ -220,7 +218,7 @@ function SizeTable(props: {
         {group.kind === "shared" ? (
           <span className="truncate text-xs text-muted-foreground">
             {group.usedBy.length === 0
-              ? "Not used by any part"
+              ? "Unused"
               : `Used by ${group.usedBy.map(humanName).join(", ")}`}
           </span>
         ) : null}
@@ -252,7 +250,7 @@ function SizeRow(props: {
       toastManager.add({
         type: "error",
         title: `Cannot change ${size.name}`,
-        description: `${size.name} must be a number, such as 12.5.`,
+        description: `${size.name} must be a number.`,
       });
       return;
     }
@@ -270,7 +268,7 @@ function SizeRow(props: {
           autoFocus
           disabled={saving}
           defaultValue={size.text}
-          aria-label={`${size.name}, press Enter to change`}
+          aria-label={`Edit ${size.name}`}
           onFocus={(event) => event.currentTarget.select()}
           onBlur={() => {
             if (!saving) setEditing(false);
@@ -284,7 +282,7 @@ function SizeRow(props: {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          aria-label={`Change ${size.name}, now ${size.text}`}
+          aria-label={`Edit ${size.name} (${size.text})`}
           className="-mx-1.5 w-fit max-w-full truncate rounded-md px-1.5 py-0.5 text-start text-foreground tabular-nums outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           {size.text}
@@ -315,11 +313,11 @@ function AddShared(props: {
     const named = asSizeName(name);
     const typed = text.trim();
     if (!SIZE_NAME.test(named)) {
-      setProblem("The name must start with a letter and contain only letters, digits and spaces.");
+      setProblem("Name must start with a letter and contain only letters, digits, and spaces.");
       return;
     }
     if (!SIZE_NUMBER.test(typed)) {
-      setProblem("The value must be a number, such as 2.5.");
+      setProblem("Value must be a number.");
       return;
     }
     setSaving(true);
@@ -341,14 +339,14 @@ function AddShared(props: {
           autoFocus
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Wall thickness"
+          placeholder="Name"
           aria-label="Name"
         />
         <Input
           size="sm"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="2"
+          placeholder="Value"
           aria-label="Value"
         />
         <Input

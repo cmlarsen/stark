@@ -116,13 +116,13 @@ export function SkillDetail(props: {
         {props.facts}
         {entry.on ? null : (
           <p className="text-sm text-foreground">
-            The {entry.pluginName} plugin is turned off. <PluginsLink />
+            The {entry.pluginName} plugin is disabled. <PluginsLink />
           </p>
         )}
         {own ? null : (
           <p className="text-sm text-muted-foreground">
-            Included with {entry.pluginName} and updated with it. Edits are made to a copy. The
-            Toolbox uses this version.
+            Bundled with {entry.pluginName} and read-only. Click Edit copy to create an editable
+            version.
           </p>
         )}
         <div className={cn("grid min-w-0 gap-4", files.length > 0 && "sm:grid-cols-[11rem_1fr]")}>
@@ -174,7 +174,7 @@ export function SkillDetail(props: {
             </div>
           ) : content.error !== null ? (
             <p className="text-sm text-muted-foreground">
-              Cannot read this skill. Restart Stark and try again.
+              Cannot load skill. Restart Stark and try again.
             </p>
           ) : file === null || file.endsWith(".md") ? (
             <div className="min-w-0">

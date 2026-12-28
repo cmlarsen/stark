@@ -77,7 +77,7 @@ export function ProjectPicker(props: {
           query={query}
           onQueryChange={setQuery}
           inputRef={input}
-          none="No projects."
+          none="No projects"
         />
       </PopoverPopup>
     </Popover>

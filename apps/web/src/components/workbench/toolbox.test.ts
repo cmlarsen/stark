@@ -175,20 +175,26 @@ describe("the Toolbox, whatever file is in front", () => {
 
   it("says what a job works on where it does not fit the file in front", () => {
     expect(toolboxWorksOn(job("board-check"), "Part")).toBe(
-      "Works on a board or a schematic. None is open.",
+      "Requires a board or a schematic. Open one to use this tool.",
     );
-    expect(toolboxWorksOn(job("fit"), "Part")).toBe("Works on an assembly. None is open.");
+    expect(toolboxWorksOn(job("fit"), "Part")).toBe(
+      "Requires an assembly. Open one to use this tool.",
+    );
     expect(toolboxWorksOn(job("toolpaths"), "Board")).toBe(
-      "Works on a part, a CAM job, or a CAM plan. None is open.",
+      "Requires a part, a CAM job, or a CAM plan. Open one to use this tool.",
     );
     expect(toolboxWorksOn(job("strength"), "Board")).toBe(
-      "Works on a part, an assembly, an FEA study, or a result. None is open.",
+      "Requires a part, an assembly, an FEA study, or a result. Open one to use this tool.",
     );
   });
 
   it("says what every job works on with no file open yet", () => {
-    expect(toolboxWorksOn(job("board-fab"), null)).toBe("Works on a board. None is open.");
-    expect(toolboxWorksOn(job("write-up"), null)).toBe("Works on any file. No file is open.");
+    expect(toolboxWorksOn(job("board-fab"), null)).toBe(
+      "Requires a board. Open one to use this tool.",
+    );
+    expect(toolboxWorksOn(job("write-up"), null)).toBe(
+      "Works on any file. Open a file to use this tool.",
+    );
   });
 
   it("starts what a job works on, with New, where the project has none of it", () => {
@@ -198,7 +204,7 @@ describe("the Toolbox, whatever file is in front", () => {
     expect(toolboxStart(job("board-check"), kinds())?.id).toBe("board");
     const board = toolboxStart(job("board-fab"), kinds("Part"));
     expect(toolboxWorksOn(job("board-fab"), "Part", board)).toBe(
-      "Works on a board. This project has none. Click to create one.",
+      "Requires a board. None in project. Click Create to add one.",
     );
   });
 
@@ -213,10 +219,10 @@ describe("the Toolbox, whatever file is in front", () => {
     expect(toolboxLeftOut(group("Check"), "Part")).toBeNull();
     expect(toolboxLeftOut(group("Make"), "CAM job")).toBeNull();
     expect(toolboxLeftOut(group("Design"), "CAM job")).toBe(
-      "These tools do not work on this CAM job.",
+      "No tools in this tab apply to this CAM job.",
     );
     expect(toolboxLeftOut(group("Make"), "Schematic")).toBe(
-      "These tools do not work on this schematic.",
+      "No tools in this tab apply to this schematic.",
     );
     // Write up the results works on any file.
     expect(toolboxLeftOut(group("Document"), "Document")).toBeNull();

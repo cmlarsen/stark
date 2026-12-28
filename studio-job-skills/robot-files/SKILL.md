@@ -13,4 +13,4 @@ the `robot-simulation` skill: read that skill first and follow it, then do what 
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: A validated URDF with its links, joints, limits and meshes, and a MoveIt SRDF if you want.
+What they get: Validated URDF with links, joints, limits, and meshes, plus an optional MoveIt SRDF.

@@ -147,7 +147,7 @@ export function StudioFilePage(props: {
             <ChevronLeftIcon />
             {partLabel(name)}
           </Button>
-          <span className="truncate text-xs text-muted-foreground">Read-only.</span>
+          <span className="truncate text-xs text-muted-foreground">Read-only</span>
         </div>
         <ReadOnlySourcePreview name={relativePath} text={text} />
       </div>
@@ -167,10 +167,10 @@ export function StudioFilePage(props: {
             </h1>
             <span className="text-sm text-muted-foreground">
               {drawingCheck !== null
-                ? "Dimensions on the drawing compared with the model."
+                ? "Drawing-to-model dimension check"
                 : result === null
                   ? aboutFile(relativePath)
-                  : "Check result."}
+                  : "Check result"}
             </span>
             <span className="text-xs text-muted-foreground">
               {name}
@@ -208,7 +208,7 @@ export function StudioFilePage(props: {
                 void open.run().catch((error: unknown) =>
                   toastManager.add({
                     type: "error",
-                    title: "Cannot open the file",
+                    title: "Cannot open file",
                     description: error instanceof Error ? error.message : `Try ${showInFolder}.`,
                   }),
                 )

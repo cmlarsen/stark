@@ -91,7 +91,7 @@ export function ProjectStarters(props: {
         onClick={() => void openToolbox()}
       >
         <ToolCaseIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        <span className="min-w-0">More tools…</span>
+        <span className="min-w-0">Open Toolbox</span>
       </button>
     </div>
   );

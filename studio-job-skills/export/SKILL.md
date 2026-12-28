@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The part is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: STEP, STL and 3MF files, saved beside the part.
+What they get: STEP, STL, and 3MF files saved next to the part.

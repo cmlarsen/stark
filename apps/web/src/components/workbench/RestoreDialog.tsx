@@ -140,7 +140,7 @@ function RestoreDialog(props: {
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogPopup className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Restore backup…</DialogTitle>
+          <DialogTitle>Restore backup</DialogTitle>
           <DialogDescription>
             Restores a backup as a new project, with its brief and versions. Chats are not included.
           </DialogDescription>
@@ -163,7 +163,7 @@ function RestoreDialog(props: {
                 onSelect={() => choose("folder")}
                 icon={HardDriveDownloadIcon}
                 title="Folder"
-                description="A Google Drive, Dropbox or iCloud Drive folder, or an external drive."
+                description="Synced folder (Google Drive, Dropbox, iCloud) or external drive."
                 note={pickFolder === undefined ? "Requires the Stark desktop app." : null}
               />
             </div>
@@ -187,7 +187,7 @@ function RestoreDialog(props: {
                   variant="outline"
                   size="sm"
                   onClick={() =>
-                    void pickFolder?.("Restore backup…", "Restore").then((picked) => {
+                    void pickFolder?.("Restore backup", "Restore").then((picked) => {
                       if (picked === null) return;
                       setFolder(picked);
                       setError(null);
@@ -217,7 +217,7 @@ function RestoreDialog(props: {
             Cancel
           </Button>
           <Button disabled={busy || !ready} onClick={run}>
-            {busy ? "Restoring" : "Restore"}
+            {busy ? "Restoring…" : "Restore"}
           </Button>
         </DialogFooter>
       </DialogPopup>

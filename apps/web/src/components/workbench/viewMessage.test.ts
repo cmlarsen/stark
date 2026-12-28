@@ -94,7 +94,7 @@ describe("a message the model view sent", () => {
     expect(view?.about).toContain("In edit mode I added Fillet1");
     expect(viewMessageOf(`${note}\n\nround the top edge`)).toMatchObject({
       words: "round the top edge",
-      label: "Hand edit",
+      label: "Manual edit",
     });
   });
 });

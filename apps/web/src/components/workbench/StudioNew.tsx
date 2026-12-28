@@ -73,7 +73,7 @@ export function StudioNew(props: {
           }
         >
           <PlusIcon aria-hidden="true" />
-          New
+          New…
         </Button>
       )}
       {opened.open ? (

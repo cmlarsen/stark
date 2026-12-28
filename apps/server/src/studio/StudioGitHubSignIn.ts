@@ -93,7 +93,7 @@ const make = Effect.gen(function* () {
       Effect.mapError(
         () =>
           new StudioGitHubSignInError({
-            message: "Signed in, but the sign-in could not be saved on this computer. Try again.",
+            message: "Cannot save GitHub credentials on this computer. Try again.",
           }),
       ),
     );

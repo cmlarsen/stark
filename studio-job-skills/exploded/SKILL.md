@@ -13,4 +13,4 @@ the `cad` skill: read that skill first and follow it, then do what the person as
 The assembly is the one the person names, else the one open beside the chat.
 Ask which when neither says.
 
-What they get: Exploded-view PNGs that show how its parts go together.
+What they get: Exploded-view PNG images showing assembly order.

@@ -5,7 +5,7 @@
 const clean = (address) => {
   const url = new URL(/^https?:\/\//i.test(address) ? address : `http://${address}`);
   if (url.username || url.password)
-    throw new Error("Leave names and passwords out of the printer's address.");
+    throw new Error("Cannot include username or password in printer address.");
   return url.origin;
 };
 
@@ -28,7 +28,7 @@ class Moonraker {
       );
     if (!response.ok)
       throw new Error(
-        `The printer answered ${response.status}: ${(await response.text()).slice(0, 200)}`,
+        `Printer returned HTTP ${response.status}: ${(await response.text()).slice(0, 200)}`,
       );
     return response;
   }
@@ -41,7 +41,7 @@ class Moonraker {
       return {
         state: "not ready",
         ready: false,
-        message: `Klipper says: ${info.klippy_state ?? "not connected"}`,
+        message: `Klipper: ${info.klippy_state ?? "not connected"}`,
       };
     }
     const { status } = await this.json(
@@ -81,8 +81,7 @@ class Moonraker {
       signal: AbortSignal.timeout(8_000),
     });
     const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes[0] !== 0xff || bytes[1] !== 0xd8)
-      throw new Error("The webcam did not send a picture.");
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("Webcam did not return an image.");
     return {
       image: `data:image/jpeg;base64,${bytes.toString("base64")}`,
       flipX: camera.flip_horizontal === true,
@@ -103,7 +102,7 @@ class Moonraker {
       60_000,
     );
     if (there.size !== bytes.length)
-      throw new Error("The file on the printer does not match. The print was not started.");
+      throw new Error("Uploaded file size mismatch. Print was not started.");
   }
   begin(name) {
     return this.json(

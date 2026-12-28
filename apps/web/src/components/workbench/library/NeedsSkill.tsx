@@ -31,8 +31,8 @@ export function NeedsSkill({
     plugins.find((candidate) => candidate.id === needs.plugin)?.displayName ?? needs.plugin;
   return (
     <p className={cn("text-sm text-foreground", className)} {...props}>
-      Needs the {skillName(needs.skill, librarySkills(plugins))} skill, from the {plugin} plugin,
-      which is {needs.installed ? "turned off" : "not installed"}. <PluginsLink />
+      Requires the {skillName(needs.skill, librarySkills(plugins))} skill from the {plugin} plugin (
+      {needs.installed ? "disabled" : "not installed"}). <PluginsLink />
     </p>
   );
 }

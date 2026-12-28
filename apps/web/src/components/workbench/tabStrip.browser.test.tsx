@@ -253,7 +253,7 @@ describe("Stark's tab strip", () => {
         />,
       ),
     );
-    await userEvent.click(screen.getByRole("button", { name: /Turn (on|off) vertical tabs/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Use (vertical|horizontal) tabs/ }));
     expect(JSON.parse(localStorage.getItem("studio-tab-layout")!).state.vertical).toBe(true);
     const tabs = screen.container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     const list = screen.container.querySelector<HTMLElement>("[data-vertical-tabs]")!;

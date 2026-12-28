@@ -180,11 +180,11 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
   const studio = isEngineeringInterface();
   const title = isUnauthenticated
     ? studio
-      ? gt("{provider} needs you to sign in again", { provider: providerName })
+      ? gt("{provider} sign-in required", { provider: providerName })
       : gt("{provider} is unauthenticated", { provider: providerName })
     : incompatible
       ? studio
-        ? gt("{provider} needs an update", { provider: providerName })
+        ? gt("{provider} update required", { provider: providerName })
         : incompatible.status === "broken"
           ? gt("{provider} {version} is known to be broken", {
               provider: providerName,
@@ -195,18 +195,18 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
               version: status.version ?? "",
             })
       : studio
-        ? gt("{provider} isn't ready", { provider: providerName })
+        ? gt("{provider} unavailable", { provider: providerName })
         : gt("{provider} provider status", { provider: providerName });
   const message =
     (studio && incompatible
       ? gt(
-          "This version of {provider} doesn't work with Stark. Update it in Settings, under AI agents.",
+          "This version of {provider} is incompatible with Stark. Update it in Settings › AI agents.",
           { provider: providerName },
         )
       : null) ??
     incompatible?.message ??
     (studio && isUnauthenticated
-      ? gt("Sign in again in Settings, under AI agents.")
+      ? gt("Sign in again in Settings › AI agents.")
       : getProviderStatusMessage(status, messages));
   const isWarning =
     incompatible?.status !== "broken" && (status.status === "warning" || incompatible !== null);

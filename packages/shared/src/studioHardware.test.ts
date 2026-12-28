@@ -1,7 +1,12 @@
 import { expect, it } from "vite-plus/test";
 
 import { findHardware, HARDWARE, lengthLabel } from "./studioHardware.ts";
-import { boltThread, HEX_CAP_SCREWS } from "./studioHardwareInch.ts";
+import {
+  CARRIAGE_BOLTS,
+  FLAT_HEAD_SCREWS,
+  HEX_CAP_SCREWS,
+  screwThread,
+} from "./studioHardwareInch.ts";
 
 const found = (standard: string, size: string, length?: number, material?: string) => {
   const item = findHardware({ standard, size, length, material });
@@ -113,10 +118,31 @@ it.each([
   ["3/4-10", 2.625, 1.75, 2],
 ])("threads a %s bolt to its head below %s in", (id, partly, thread, long) => {
   const bolt = HEX_CAP_SCREWS.find((each) => each.id === id)!;
-  expect(boltThread(bolt, partly - 0.125)).toBe(partly - 0.125);
-  expect([partly, 6, 6.5].map((length) => boltThread(bolt, length))).toEqual([
+  expect(screwThread(bolt, partly - 0.125)).toBe(partly - 0.125);
+  expect([partly, 6, 6.5].map((length) => screwThread(bolt, length))).toEqual([
     thread,
     thread,
     long,
   ]);
+});
+
+it("threads a flat head and a carriage bolt as their standards do", () => {
+  const flat = FLAT_HEAD_SCREWS.filter(({ id }) => /-(?:40|32|24|20|18|16|14|13|11|10)$/.test(id));
+  // The standard's least thread for each, from Tanner Bolt's sheet.
+  expect(Object.fromEntries(flat.map(({ id, thread }) => [id.split("-")[0], thread]))).toEqual({
+    "#4": 0.75,
+    "#5": 0.75,
+    "#6": 0.75,
+    "#8": 0.875,
+    "#10": 0.875,
+    "1/4": 1,
+    "5/16": 1.125,
+    "3/8": 1.25,
+    "7/16": 1.375,
+    "1/2": 1.5,
+    "5/8": 1.75,
+    "3/4": 2,
+  });
+  const half = CARRIAGE_BOLTS.find(({ id }) => id === "1/2-13")!;
+  expect([1, 3, 8].map((length) => screwThread(half, length))).toEqual([0.719, 1.25, 1.5]);
 });

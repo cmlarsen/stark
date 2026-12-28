@@ -4,7 +4,7 @@
  * is not a tenth too low, and names the two ends others attach to.
  */
 import { type HardwareItem, materialLabel } from "@t3tools/shared/studioHardware";
-import { boltThread, type InchBolt } from "@t3tools/shared/studioHardwareInch";
+import { type InchScrew, screwThread } from "@t3tools/shared/studioHardwareInch";
 
 const MODULES = { bearing: "bearing", ring: "retaining_ring", seal: "o_rings" } as const;
 const py = (value: string) => JSON.stringify(value);
@@ -120,14 +120,64 @@ if __name__ == "__main__":
 `;
 }
 
-/** bd_warehouse's hex head screw, given a row its own table lacks and the thread the standard has. */
-const boltClass = (id: string, table: string, bolt: InchBolt, length: number) => `
-    class HexCapScrew(HexHeadScrew):
-        fastener_data = {${py(id)}: {"${table}:s": "${bolt.across}", "${table}:k": "${bolt.head}"}}
+/** The bd_warehouse screw each shape is, and what is drawn on it that bd_warehouse does not draw. */
+const SCREW_SHAPES: Readonly<Record<InchScrew["shape"], readonly [base: string, more: string]>> = {
+  hex: ["HexHeadScrew", ""],
+  button: ["ButtonHeadScrew", ""],
+  flat: ["CounterSunkScrew", ""],
+  set: [
+    "SetScrew",
+    `
+        def custom_make(self):
+            # The end is cut at 45 degrees down to the cup's edge, and the cup is 118 degrees.
+            body = super().custom_make()
+            root, cup = body.bounding_box().max.X, self.screw_data["cup"] / 2
+            up = bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN
+            end = bd.Pos(0, 0, -self.length)
+            corner = bd.Cylinder(root * 2, root - cup, align=up) - bd.Cone(cup, root, root - cup, align=up)
+            hollow = bd.Cone(cup, 0, cup / tan(radians(59)), align=up)
+            return (bd.Part() + body - end * corner - end * hollow).solid()
+`,
+  ],
+  carriage: [
+    "Screw",
+    `
+        def head_profile(self):
+            # A dome: the part of a ball that is this wide and this high.
+            half, high = self.screw_data["dk"] / 2, self.screw_data["k"]
+            ball = (half**2 + high**2) / (2 * high)
+            dome = bd.Line((0, 0), (0, high)) + bd.RadiusArc((0, high), (half, 0), ball)
+            return (bd.Plane.XZ * bd.make_face(dome + bd.Line((half, 0), (0, 0)))).face()
+
+        def make_head(self):
+            square, neck = self.screw_data["square"], self.screw_data["neck"]
+            down = bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX
+            return (bd.Part() + super().make_head() + bd.Box(square, square, neck, align=down)).solid()
+
+        def countersink_profile(self, fit):
+            return self.head_profile()
+`,
+  ],
+};
+
+/** bd_warehouse's own class, given a row its table lacks and the thread the standard has. */
+const screwClass = (screw: InchScrew, length: number) => {
+  const [base, more] = SCREW_SHAPES[screw.shape];
+  // bd_warehouse reads every value as inches, so the head's angle is divided by what it multiplies by.
+  const row = [
+    ...(screw.shape === "flat" ? [`"inch:a": "82/25.4"`] : []),
+    ...Object.entries(screw.row).map(
+      ([key, inches]) => `"inch:${key}": "${Number(inches.toFixed(6))}"`,
+    ),
+  ].join(", ");
+  return `${screw.shape === "set" ? "    from math import radians, tan\n" : ""}
+    class InchScrew(${base}):
+        fastener_data = {${py(screw.id)}: {${row}}}
 
         def calculate_thread_length(self):
-            return ${boltThread(bolt, length)} * 25.4
-`;
+            return min(self.max_thread_length, ${Number(screwThread(screw, length).toFixed(6))} * 25.4)
+${more}`;
+};
 
 export function hardwareScript(item: HardwareItem): string {
   if (item.size.inch !== null) return inchScript(item, item.size.inch);
@@ -138,7 +188,7 @@ export function hardwareScript(item: HardwareItem): string {
   const given = [
     py(size.id),
     ...(spec.length === null ? [] : [`${spec.length}${inch}`]),
-    ...(standard.table === "" ? [] : [py(standard.table)]),
+    ...(size.screw !== null ? [py("inch")] : standard.table === "" ? [] : [py(standard.table)]),
     ...(shape === "screw" || shape === "nut" || shape === "insert" ? ["simple=True"] : []),
   ].join(", ");
   const threaded =
@@ -159,7 +209,7 @@ export function hardwareScript(item: HardwareItem): string {
 # ///
 """${name}.
 
-Created by Stark ${size.bolt === null ? "from bd_warehouse's table" : "with bd_warehouse, from published tables of the standard"}${size.grams === null ? "" : ", its published weight included"}.${
+Created by Stark ${size.screw === null ? "from bd_warehouse's table" : "with bd_warehouse, from published tables of the standard"}${size.grams === null ? "" : ", its published weight included"}.${
     threaded === null
       ? ""
       : `
@@ -177,9 +227,9 @@ ${threaded === null || weight === "" ? "" : "    from math import pi\n\n"}${
     material === null
       ? ""
       : `    from bd_materials import ${material.look === "nylon" || material.look === "rubber" ? "plastics" : "metals"}\n`
-  }    from bd_warehouse.${MODULES[shape as keyof typeof MODULES] ?? "fastener"} import ${className}
-${threaded === "screw" && weight !== "" ? "    from bd_warehouse.thread import IsoThread\n" : ""}${size.bolt === null ? "" : boltClass(size.id, standard.table, size.bolt, spec.length!)}
-    part = ${size.bolt === null ? className : "HexCapScrew"}(${given})
+  }    from bd_warehouse.${MODULES[shape as keyof typeof MODULES] ?? "fastener"} import ${size.screw === null ? className : SCREW_SHAPES[size.screw.shape][0]}
+${threaded === "screw" && weight !== "" ? "    from bd_warehouse.thread import IsoThread\n" : ""}${size.screw === null ? "" : screwClass(size.screw, spec.length!)}
+    part = ${size.screw === null ? className : "InchScrew"}(${given})
     part.label = ${py(model)}
 ${
   material === null

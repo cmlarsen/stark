@@ -682,7 +682,7 @@ as they were.
   it cannot update, remove or trash one. Insert hardware creates a screw, nut or bearing with bd_warehouse the first
   time one is asked for and reuses that part after (`hardware` in its `part.json`). The sizes come from
   bd_warehouse's tables by `scripts/studio-hardware-tables.py`, which also corrects the rows known to be wrong.
-  Inch hex cap screws, nuts and plain washers, which it lacks, are Stark's own table (it still draws the screws), `packages/shared/src/studioHardwareInch.ts`: a row goes in
+  Inch hex cap, button head, flat head and set screws, carriage bolts, nuts and plain washers, which it lacks, are Stark's own table (it still draws the screws), `packages/shared/src/studioHardwareInch.ts`: a row goes in
   only when two published tables agree on it. The
   materials each is sold in are `packages/shared/src/studioHardware.ts`. The first ever needs the network, to fetch
   bd_warehouse. The server side is `apps/server/src/studio/StudioLibrary.ts`; the screens are

@@ -6,13 +6,17 @@
 import type { StudioHardwareSpec } from "@t3tools/contracts";
 
 import {
+  BUTTON_HEAD_SCREWS,
+  CARRIAGE_BOLTS,
+  FLAT_HEAD_SCREWS,
   HEX_CAP_SCREWS,
   HEX_NUTS,
-  type InchBolt,
   type InchHardware,
+  type InchScrew,
   JAM_NUTS,
   MACHINE_SCREW_NUTS,
   SAE_WASHERS,
+  SET_SCREWS,
   USS_WASHERS,
 } from "./studioHardwareInch.ts";
 import { HARDWARE_TABLES } from "./studioHardwareTables.ts";
@@ -39,7 +43,7 @@ export interface HardwareSize {
   /** What to build it from, where that is Stark's own table and not bd_warehouse's. */
   readonly inch: InchHardware | null;
   /** What bd_warehouse is to draw a screw from, where its own table has no such screw. */
-  readonly bolt: InchBolt | null;
+  readonly screw: InchScrew | null;
 }
 
 type Shape = "screw" | "nut" | "insert" | "washer" | "bearing" | "ring" | "seal";
@@ -130,6 +134,15 @@ const HARD_WASHER = [steel("200 HV"), steel("300 HV"), ...A2_A4];
 const WASHER = [...HARD_WASHER, BRASS, NYLON];
 const SOFT_WASHER = [steel("100 HV"), ...A2_A4];
 const INCH_SOCKET = [steel("ASTM A574", "Alloy steel"), stainless("18-8"), stainless("316")];
+const INCH_HEADED = [steel("ASTM F835", "Alloy steel"), stainless("18-8"), stainless("316")];
+const INCH_SET = [steel("ASTM F912", "Alloy steel"), stainless("18-8"), stainless("316"), BRASS];
+const INCH_CARRIAGE = [
+  steel("Grade 2"),
+  steel("Grade 5"),
+  steel("Grade 8"),
+  stainless("18-8"),
+  stainless("316"),
+];
 const INCH_MACHINE = [steel(null), stainless("18-8"), stainless("316"), BRASS, NYLON];
 // The grades of SAE J429 for bolts and J995 for nuts. Grade 5 is the match of class 8.
 const INCH_GRADED = [
@@ -215,7 +228,7 @@ function standard(
         lengths: lengths.filter((length) => length >= first! && length <= second!),
         grams: shape === "bearing" ? second! : shape === "ring" ? first! : null,
         inch: null,
-        bolt: null,
+        screw: null,
       };
     }),
   };
@@ -244,15 +257,42 @@ const inchStandard = (
     lengths: [],
     grams: null,
     inch,
-    bolt: null,
+    screw: null,
   })),
 });
 
-/** In inches; each size is offered from about one diameter up, as the socket head cap screws are. */
-const BOLT_LENGTHS = [
-  0.375, 0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4,
-  4.25, 4.5, 4.75, 5, 5.25, 5.5, 5.75, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 11, 12,
+/** In inches; each size is offered those between its shortest and longest. */
+const INCH_LENGTHS = [
+  0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 1.75, 2, 2.25,
+  2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.25, 4.5, 4.75, 5, 5.25, 5.5, 5.75, 6, 6.5, 7, 7.5, 8, 8.5, 9,
+  9.5, 10, 11, 12,
 ];
+
+const inchScrews = (
+  type: string,
+  noun: string,
+  label: string,
+  screws: ReadonlyArray<InchScrew>,
+  materials: ReadonlyArray<HardwareMaterial>,
+): HardwareStandard => ({
+  id: label.toLowerCase().replace(/[^a-z0-9.]+/g, "-"),
+  type,
+  noun,
+  label,
+  shape: "screw",
+  inch: true,
+  className: "",
+  table: "",
+  materials,
+  sizes: screws.map((screw) => ({
+    id: screw.id,
+    label: screw.id,
+    lengths: INCH_LENGTHS.filter((each) => each >= screw.shortest && each <= screw.longest),
+    grams: null,
+    inch: null,
+    screw,
+  })),
+});
 
 const CAP = "Socket head cap screws";
 const BUTTONS = "Button head screws";
@@ -262,6 +302,7 @@ const SUNK = "Countersunk screws";
 const RAISED = "Raised countersunk screws";
 const PAN = "Pan head screws";
 const CHEESE = "Cheese head screws";
+const SETS = "Set screws";
 const NUTS = "Hex nuts";
 const INSERTS = "Heat-set inserts";
 const WASHERS = "Plain washers";
@@ -295,28 +336,17 @@ export const HARDWARE: ReadonlyArray<HardwareStandard> = [
     "ButtonHeadWithCollarScrew/iso7380_2",
     BUTTON,
   ),
+  inchScrews(
+    BUTTONS,
+    "button head screw",
+    "ASME B18.3 button head",
+    BUTTON_HEAD_SCREWS,
+    INCH_HEADED,
+  ),
   standard("screw", HEXES, "hex head screw, full thread", "ISO 4017", "HexHeadScrew/iso4017", HEX),
   standard("screw", HEXES, "hex head screw, part thread", "ISO 4014", "HexHeadScrew/iso4014", HEX),
   standard("screw", HEXES, "hex head screw, part thread", "DIN 931", "HexHeadScrew/din931", HEX),
-  {
-    id: "asme-b18.2.1",
-    type: HEXES,
-    noun: "hex cap screw",
-    label: "ASME B18.2.1",
-    shape: "screw",
-    inch: true,
-    className: "HexHeadScrew",
-    table: "asme_b18.2.1",
-    materials: INCH_GRADED,
-    sizes: HEX_CAP_SCREWS.map((bolt) => ({
-      id: bolt.id,
-      label: bolt.id,
-      lengths: BOLT_LENGTHS.filter((length) => length >= bolt.diameter),
-      grams: null,
-      inch: null,
-      bolt,
-    })),
-  },
+  inchScrews(HEXES, "hex cap screw", "ASME B18.2.1", HEX_CAP_SCREWS, INCH_GRADED),
   standard(
     "screw",
     FLANGES,
@@ -365,6 +395,13 @@ export const HARDWARE: ReadonlyArray<HardwareStandard> = [
     "ISO 7046",
     "CounterSunkScrew/iso7046",
     MACHINE,
+  ),
+  inchScrews(
+    SUNK,
+    "hex socket countersunk screw, 82°",
+    "ASME B18.3 flat head",
+    FLAT_HEAD_SCREWS,
+    INCH_HEADED,
   ),
   standard(
     "screw",
@@ -440,7 +477,9 @@ export const HARDWARE: ReadonlyArray<HardwareStandard> = [
     "CheeseHeadScrew/iso7048",
     MACHINE,
   ),
-  standard("screw", "Set screws", "hex socket set screw", "ISO 4026", "SetScrew/iso4026", SET),
+  standard("screw", SETS, "hex socket set screw", "ISO 4026", "SetScrew/iso4026", SET),
+  inchScrews(SETS, "cup point set screw", "ASME B18.3 set screw", SET_SCREWS, INCH_SET),
+  inchScrews("Carriage bolts", "carriage bolt", "ASME B18.5", CARRIAGE_BOLTS, INCH_CARRIAGE),
   standard("screw", "Shoulder screws", "shoulder screw", "ISO 7379", "ShoulderScrew/iso7379", [
     steel("12.9"),
     stainless("A2"),

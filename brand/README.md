@@ -13,6 +13,8 @@ applies it):
 - `splash.svg`: the loading splash, text-to-cad's animated build of its mark.
 - `mark.svg`: the mark beside the app's name, in place of the T3 wordmark.
 - `favicon*`, `apple-touch-icon.png`, `app-icon.png`: browser icons and the desktop dock icon.
+- `mobile/`: the phone app's icons and splash. `app-icon.icon` is the iOS icon, light and dark;
+  `widget-mark.svg` and the Android monochrome and notification icons are the mark in one color.
 
 The mark is Stark's own: a solid built up in printed layers. The PNG and ICO files are drawn from
 `mark.svg`. `theme.css` keeps text-to-cad's colors, which match the CAD viewer.

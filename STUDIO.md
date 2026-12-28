@@ -384,6 +384,13 @@ calls go through the server connection, so the phone never needs the CAD engine'
 loads at a throwaway `https://<random>.invalid` origin, since the CAD viewer's `blob:` workers fail
 at an opaque one.
 
+Its name and icons are Stark's without edits to T3's text. `apps/mobile/stark/expoConfig.ts` renames
+the app config, swaps in the icons from `brand/mobile` and turns off T3's over-the-air updates.
+`apps/mobile/stark/brandBabelPlugin.cjs` puts the name in the app's text as it is bundled, through
+`brandCopy()`. Bundle identifiers and link schemes stay T3's. In another language, a sentence that
+names the app shows in English, since its translation is filed under T3's text. Metro does not see a
+change to the plugin, `studioBrandCopy.ts` or `brand.json`: start it with `--clear` after one.
+
 ## Hardware first
 
 For people who know hardware before code: `brand.json` `"focus": "hardware"`.

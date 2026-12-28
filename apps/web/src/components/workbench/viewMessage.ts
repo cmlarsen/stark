@@ -111,6 +111,8 @@ export function viewContextLabel(about: string): string {
  * (parts/part.py, line 20)."): it goes to the agent with the next message but is not the person's words.
  */
 const HAND_EDIT_NOTE = /^In edit mode I /;
+/** A note of a part put back to another version (`restoredNote`), told the same way. */
+const RESTORED_NOTE = /^In Versions I put /;
 /** A paragraph of what the view sent a message about: its file, its picks, an inline attachment. */
 const CONTEXT = /^(?:File: \S|References:(?:\n|$)|Snapshot JSON|[{[])/;
 
@@ -130,7 +132,7 @@ export function viewMessageOf(text: string): {
   for (const paragraph of text.split(/\n{2,}/)) {
     const trimmed = paragraph.trim();
     if (trimmed === "") continue;
-    if (HAND_EDIT_NOTE.test(trimmed)) notes.push(trimmed);
+    if (HAND_EDIT_NOTE.test(trimmed) || RESTORED_NOTE.test(trimmed)) notes.push(trimmed);
     else if (CONTEXT.test(trimmed)) context.push(trimmed);
     else words.push(trimmed);
   }
@@ -140,7 +142,9 @@ export function viewMessageOf(text: string): {
   }
   const about = [...notes, ...context].join("\n\n");
   const picked = viewContextOf(context.join("\n\n")).count !== "";
-  const label =
-    !picked && notes.length > 0 ? "Manual edit" : viewContextLabel(context.join("\n\n"));
+  const noteLabel = notes.every((note) => RESTORED_NOTE.test(note))
+    ? "Version restored"
+    : "Manual edit";
+  const label = !picked && notes.length > 0 ? noteLabel : viewContextLabel(context.join("\n\n"));
   return { words: words.join("\n\n"), about, label };
 }

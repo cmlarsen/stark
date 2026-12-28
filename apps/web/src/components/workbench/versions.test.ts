@@ -20,6 +20,7 @@ import {
   volumeLine,
   type PartVersion,
   type ShapeComparison,
+  restoredNote,
 } from "./versions";
 
 const REF =
@@ -171,6 +172,16 @@ describe("versions", () => {
 });
 
 describe("restoring a version", () => {
+  it("tells the agent which scripts went back, and how", () => {
+    expect(restoredNote("Version 2", ["parts/hook.py", "parts/hook.step"], "restore")).toBe(
+      "In Versions I put parts/hook.py back to Version 2. Read it again before changing the part.",
+    );
+    expect(restoredNote("Version 1", ["parts/hook.py", "parts/sizes.py"], "undo")).toBe(
+      "In Versions I put parts/hook.py, parts/sizes.py back to Version 1 with Undo. Read them again before changing the part.",
+    );
+    expect(restoredNote("Version 1", [], "redo")).toBeNull();
+  });
+
   const version = (id: string, blob: string, ref: string | null = REF): PartVersion => ({
     id,
     ref,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { pickWords, viewContextLabel, viewContextOf, viewMessageOf } from "./viewMessage";
+import { restoredNote } from "./versions";
 
 const QUICK_EDIT = [
   "make this face 2 mm thinner",
@@ -95,6 +96,15 @@ describe("a message the model view sent", () => {
     expect(viewMessageOf(`${note}\n\nround the top edge`)).toMatchObject({
       words: "round the top edge",
       label: "Manual edit",
+    });
+  });
+
+  it("keeps a restored version's note apart from the person's words", () => {
+    const note = restoredNote("Version 2", ["parts/part.py"], "undo")!;
+    expect(viewMessageOf(`make it red\n\n${note}\n\nand taller`)).toMatchObject({
+      words: "make it red\n\nand taller",
+      about: note,
+      label: "Version restored",
     });
   });
 });

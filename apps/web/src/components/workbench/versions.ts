@@ -78,6 +78,22 @@ export function versionChoices(
   });
 }
 
+/**
+ * What the agent is told of a part put back to another version: its scripts changed under it, so it
+ * reads them again. `restored` is every file written, of which the scripts are the source.
+ */
+export function restoredNote(
+  label: string,
+  restored: ReadonlyArray<string>,
+  kind: "undo" | "redo" | "restore",
+): string | null {
+  const scripts = restored.filter((file) => /\.py$/i.test(file));
+  const files = scripts.length > 0 ? scripts : restored;
+  if (files.length === 0) return null;
+  const how = kind === "restore" ? "" : ` with ${kind === "undo" ? "Undo" : "Redo"}`;
+  return `In Versions I put ${files.join(", ")} back to ${label}${how}. Read ${files.length === 1 ? "it" : "them"} again before changing the part.`;
+}
+
 /** Why a restore did not happen, in plain words: the CAD service's own when it says one. */
 export function plainRestoreError(error: string): string {
   // A CAD service started before Restore came in has no such route.

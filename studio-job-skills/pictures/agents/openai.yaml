@@ -1,4 +1,4 @@
 interface:
   display_name: "Multi-view images"
   short_description: "Four PNG views (front, side, top, and isometric)."
-  default_prompt: "Use $pictures to make pictures of the part from the front, side, top and an angle, for a presentation."
+  default_prompt: "Use $pictures to make images of the part from the front, side, top and an angle, for a presentation."

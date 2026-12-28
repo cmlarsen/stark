@@ -60,5 +60,6 @@ export const STUDIO_RPC_AGGREGATES = {
   [WS_METHODS.studioSyncStatus]: "source-control",
   [WS_METHODS.studioGitHubSignInStart]: "source-control",
   [WS_METHODS.studioGitHubSignInCheck]: "source-control",
+  [WS_METHODS.studioProblemReportFile]: "source-control",
   [WS_METHODS.projectsStartHistory]: "orchestration",
 } as const;

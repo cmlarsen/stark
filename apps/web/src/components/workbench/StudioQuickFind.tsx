@@ -4,6 +4,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { studioFolderKey } from "@t3tools/shared/studioProjects";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  BugIcon,
   CompassIcon,
   HomeIcon,
   ToolCaseIcon,
@@ -43,6 +44,7 @@ import { useOpenedThreads } from "./openedThreads";
 import { useOpenWorkspaceStore } from "./openWorkspace";
 import { historyOutcome } from "./projectHistory";
 import { partLabel } from "./partNames";
+import { openProblemReport } from "./problemReportStore";
 import { ProjectThumb, projectStanding } from "./ProjectChoices";
 import { partLink } from "./partLink";
 import { classifyProjectFile, type ProjectFile, type ProjectGroup } from "./projectFiles";
@@ -495,6 +497,13 @@ function QuickFindBody(props: {
       terms:
         "toolbox library examples sample finished projects copy learn document types skills templates what can studio make",
       run: go(() => openLibrary()),
+    },
+    {
+      value: "go:report-problem",
+      icon: <BugIcon className={ICON} />,
+      title: "Report a problem…",
+      terms: "report problem bug issue feedback github",
+      run: go(openProblemReport),
     },
     {
       value: "go:settings",

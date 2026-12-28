@@ -42,6 +42,8 @@ import {
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import ThreadSidebar from "./Sidebar";
+import { openProblemReport } from "./workbench/problemReportStore";
+import { ProblemReportHost } from "./workbench/ProblemReportDialog";
 import { railMark } from "./workbench/studioPlaces";
 import { onSidebarAsked } from "./workbench/sidebarFold";
 import { useEngineeringInterface } from "./workbench/studioInterface";
@@ -307,6 +309,7 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
     registerNavigationHistoryCommands(router),
     registerWorkspaceFocusCommands(router),
     registerPullRequestsEscapeCommand(router),
+    registerMenuAction("report-problem", openProblemReport),
     registerMenuAction("open-settings", () => {
       if (!/^\/settings(\/|$)/.test(router.state.location.pathname))
         void router.navigate({ to: "/settings" });
@@ -533,6 +536,7 @@ export function AppSidebarLayout({
           {...(studioShell ? { label: gt("Show or hide the chats") } : {})}
         />
         {isElectron ? <HistorySwipeNavigation /> : null}
+        <ProblemReportHost />
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>
   );

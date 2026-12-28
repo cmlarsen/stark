@@ -49,6 +49,9 @@ import {
   StudioGitHubSignInCheckResult,
   StudioGitHubSignInError,
   StudioGitHubSignInStartResult,
+  StudioProblemReportError,
+  StudioProblemReportInput,
+  StudioProblemReportResult,
   StudioSyncError,
   StudioSyncRestoreInput,
   StudioSyncRestoreResult,
@@ -84,6 +87,7 @@ export const STUDIO_WS_METHODS = {
   studioSyncStatus: "studioSync.status",
   studioGitHubSignInStart: "studioGitHub.signInStart",
   studioGitHubSignInCheck: "studioGitHub.signInCheck",
+  studioProblemReportFile: "studioProblemReport.file",
 } as const;
 
 // Starts a history in a project folder that has none: what is there is its first commit.
@@ -222,6 +226,12 @@ const WsStudioGitHubSignInCheckRpc = Rpc.make(STUDIO_WS_METHODS.studioGitHubSign
   error: StudioGitHubSignInError,
 });
 
+const WsStudioProblemReportFileRpc = Rpc.make(STUDIO_WS_METHODS.studioProblemReportFile, {
+  payload: StudioProblemReportInput,
+  success: StudioProblemReportResult,
+  error: StudioProblemReportError,
+});
+
 const WsStudioSyncSendRpc = Rpc.make(STUDIO_WS_METHODS.studioSyncSend, {
   payload: StudioSyncSendInput,
   success: StudioSyncSendResult,
@@ -265,6 +275,7 @@ export const STUDIO_RPCS = [
   WsStudioSyncStatusRpc,
   WsStudioGitHubSignInStartRpc,
   WsStudioGitHubSignInCheckRpc,
+  WsStudioProblemReportFileRpc,
 ] as const;
 
 /** Studio's calls the client checks before sending; the server requires the same scopes. */
@@ -282,4 +293,5 @@ export const STUDIO_CLIENT_GUARDED_RPC_SCOPES = {
   [STUDIO_WS_METHODS.studioSyncRestore]: AuthSourceControlWriteScope,
   [STUDIO_WS_METHODS.studioGitHubSignInStart]: AuthSourceControlWriteScope,
   [STUDIO_WS_METHODS.studioGitHubSignInCheck]: AuthSourceControlWriteScope,
+  [STUDIO_WS_METHODS.studioProblemReportFile]: AuthSourceControlWriteScope,
 } as const;

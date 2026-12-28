@@ -1,6 +1,13 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
-import { HomeIcon, type LucideIcon, SettingsIcon, ToolCaseIcon, Trash2Icon } from "lucide-react";
+import {
+  BugIcon,
+  HomeIcon,
+  type LucideIcon,
+  SettingsIcon,
+  ToolCaseIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
@@ -8,6 +15,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "../
 import { useAllChats, waitingChats } from "./allChats";
 import { libraryHref } from "./library/librarySearch";
 import { useOpenWorkspaceStore } from "./openWorkspace";
+import { openProblemReport } from "./problemReportStore";
 import { openToolbox, useToolboxOpen } from "./toolboxOpen";
 import { setStudioInterface, useSimpleLevel } from "./studioInterface";
 import { railMark } from "./studioPlaces";
@@ -97,7 +105,7 @@ function LevelSwitch() {
 }
 
 /**
- * The level switch, Trash and Settings, at the foot of the column (`StudioHomeLink`). Inside Settings its row goes: pressing it
+ * The level switch, Trash, Report a problem and Settings, at the foot of the column (`StudioHomeLink`). Inside Settings its row goes: pressing it
  * would do nothing, its section rows in the column above say where the person is, and Back is the
  * way out.
  */
@@ -111,6 +119,12 @@ export function StudioFootLinks() {
         label="Trash"
         marked={mark === "trash"}
         onClick={() => go("/trash")}
+      />
+      <PlaceItem
+        icon={BugIcon}
+        label="Report a problem…"
+        marked={false}
+        onClick={openProblemReport}
       />
       {mark === "settings" ? null : (
         <PlaceItem

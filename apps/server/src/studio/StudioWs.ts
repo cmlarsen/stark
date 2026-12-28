@@ -20,6 +20,7 @@ import * as SkillUse from "../telemetry/SkillUse.ts";
 import * as StudioAnalytics from "../telemetry/StudioAnalytics.ts";
 import * as StudioDeliverables from "./StudioDeliverables.ts";
 import * as StudioGitHubSignIn from "./StudioGitHubSignIn.ts";
+import * as StudioProblemReports from "./StudioProblemReports.ts";
 import * as StudioProjects from "./StudioProjects.ts";
 import * as StudioSamples from "./StudioSamples.ts";
 import * as StudioSync from "./StudioSync.ts";
@@ -98,6 +99,7 @@ export const makeHandlers = Effect.fn("ws.makeStudioHandlers")(function* (
   const studioProjects = yield* StudioProjects.StudioProjects;
   const studioSync = yield* StudioSync.StudioSync;
   const studioGitHubSignIn = yield* StudioGitHubSignIn.StudioGitHubSignIn;
+  const studioProblemReports = yield* StudioProblemReports.StudioProblemReports;
   const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
   const repositoryIdentityResolver = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
   const countedOnce = PluginUsageEvents.makeCountedOnce();
@@ -195,6 +197,7 @@ export const makeHandlers = Effect.fn("ws.makeStudioHandlers")(function* (
               : Effect.void,
           ),
         ),
+    [WS_METHODS.studioProblemReportFile]: (input) => studioProblemReports.file(input),
     [WS_METHODS.projectsStartHistory]: (input) =>
       managedFolders.startHistory(input).pipe(
         Effect.tap(() => refreshGitStatus(input.cwd)),

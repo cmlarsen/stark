@@ -185,6 +185,9 @@ export function useStudioInterface(): StudioInterface {
   );
 }
 
+/** The interface in use, for code outside React. */
+export const readStudioInterface = (): StudioInterface => current;
+
 /** A chat forked from another, as the engineering interface titles it. */
 export function engineeringForkTitle(title: string): string {
   return `${title}, another way`;

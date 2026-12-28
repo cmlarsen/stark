@@ -118,7 +118,7 @@ export function githubChoice(input: {
   if (!input.signedIn || input.account === null) {
     return {
       available: false,
-      note: "Not signed in to GitHub.",
+      note: "Not signed in to GitHub",
       signIn: true,
     };
   }

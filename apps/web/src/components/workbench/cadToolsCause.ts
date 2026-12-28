@@ -42,5 +42,5 @@ export function viewFailure(
 
 /** What the agent is asked when a view did not open: the file, and the reason as it came. */
 export function viewFailureRequest(name: string, message: string): string {
-  return `The model view couldn't open ${name}. Find out why and fix it. The error was:\n${message.trim()}`;
+  return `The model view could not open ${name}. Find out why and fix it. The error was:\n${message.trim()}`;
 }

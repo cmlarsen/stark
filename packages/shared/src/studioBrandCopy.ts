@@ -12,7 +12,7 @@ const REWORDED: ReadonlyArray<readonly [string, (name: string) => string]> = [
   ["environment's T3 server", (name) => `environment's ${name} server`],
   ["T3 home", (name) => `${name} home`],
   // The agent's own tools that start, read and message chats (`t3McpToolPresentationCopy.ts`).
-  ["T3 thread", (name) => `${name} thread`],
+  ["T3 thread", (name) => `${name} chat`],
   ["Use T3 desktop for", (name) => `Use ${name} desktop for`],
   ["not a child of the T3 Server", (name) => `not a child of the ${name} server`],
   ["for the T3 server root process", (name) => `for the ${name} server root process`],
@@ -41,7 +41,7 @@ const REWORDED_WHOLE: ReadonlyMap<string, (name: string) => string> = new Map([
   ],
   [
     "Where new threads start. Projects and their t3.json can override it.",
-    () => "Where new threads start. Each project can override it.",
+    () => "Where new chats start. Each project can override it.",
   ],
   [
     "How new worktrees populate git submodules. Projects and their t3.json can override it.",

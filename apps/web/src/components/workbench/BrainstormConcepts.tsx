@@ -232,7 +232,7 @@ function ConceptCard(props: {
             />
           ) : props.picture === null ? (
             <span className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs text-muted-foreground">
-              No picture
+              No image
             </span>
           ) : null}
           {props.lightest ? (

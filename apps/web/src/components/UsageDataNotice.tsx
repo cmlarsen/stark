@@ -38,13 +38,13 @@ export function UsageDataNotice() {
     const id = toastManager.add({
       title: `${APP_BASE_NAME} shares anonymous usage counts`,
       description:
-        "Counts of which features get used and what fails, to decide what to fix and build next. Never your prompts, file names or designs. Turn it off here or in Settings → About, which also deletes what was sent.",
+        "Counts which features are used and what fails, to decide what to fix and build next. Does not include your prompts, file names or designs. Disable it here or in Settings › About, which also deletes what was sent.",
       timeout: 0,
-      actionProps: { children: "OK", onClick: () => toastManager.close(id) },
+      actionProps: { children: "Close", onClick: () => toastManager.close(id) },
       data: {
         actionLayout: "stacked-end",
         secondaryActionProps: {
-          children: "Turn off",
+          children: "Disable",
           onClick: () => {
             toastManager.close(id);
             void told({ shareUsageData: false });
@@ -53,7 +53,7 @@ export function UsageDataNotice() {
         secondaryActionVariant: "ghost",
       },
     });
-    // Shown is told: nothing counted before this is sent, everything after is, until a Turn off.
+    // Shown is told: nothing counted before this is sent, everything after is, until a Disable.
     void told({});
   }, [asking, environmentId, updateSettings]);
   return null;

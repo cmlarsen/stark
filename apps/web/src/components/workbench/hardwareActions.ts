@@ -521,7 +521,7 @@ export const HARDWARE_ACTIONS: ReadonlyArray<HardwareAction> = [
     skill: "cad",
     kinds: ["Assembly"],
     checks: false,
-    prompt: (file) => `Make exploded-view pictures of ${file} that show how its parts go together.`,
+    prompt: (file) => `Make exploded-view images of ${file} that show how its parts go together.`,
     short: (name) => `Exploded view of ${name}`,
   },
   {
@@ -534,7 +534,7 @@ export const HARDWARE_ACTIONS: ReadonlyArray<HardwareAction> = [
     kinds: PRINTABLE,
     checks: false,
     prompt: (file) =>
-      `Make pictures of ${file} from the front, side, top and an angle, for a presentation.`,
+      `Make images of ${file} from the front, side, top and an angle, for a presentation.`,
     short: (name) => `Views of ${name}`,
   },
   {
@@ -588,7 +588,7 @@ export const HARDWARE_ACTIONS: ReadonlyArray<HardwareAction> = [
     kinds: null,
     checks: false,
     prompt: (file) =>
-      `Round up what this thread did and found on ${file} in a short report in docs/: what was asked, what was done, the results with units, pictures of the results, the verdict, and what to do next.`,
+      `Round up what the agent did and found on ${file} in a short report in docs/: what was asked, what was done, the results with units, images of the results, the verdict, and what to do next.`,
     short: (name) => `Report results for ${name}`,
   },
   {

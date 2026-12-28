@@ -111,10 +111,10 @@ export function DefaultModelRow() {
       title="Model"
       description={
         isProjectScope
-          ? "Model for new threads in this project."
+          ? "Model for new chats in this project."
           : !unavailable && modelSource !== "project" && automaticModel
-            ? "Default model for new threads, selected automatically. Projects can override it."
-            : "Default model for new threads. Projects can override it."
+            ? "Default model for new chats, selected automatically. Projects can override it."
+            : "Default model for new chats. Projects can override it."
       }
       status={
         mixedModel
@@ -172,7 +172,7 @@ export function DefaultModelRow() {
           </div>
         ) : (
           <span className="text-sm text-muted-foreground">
-            {mixedModel ? "Mixed" : "No providers available"}
+            {mixedModel ? "Mixed" : "No AI agents available"}
           </span>
         )
       }

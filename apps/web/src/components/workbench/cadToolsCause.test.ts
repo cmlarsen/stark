@@ -91,7 +91,7 @@ describe("viewFailure", () => {
       action: "ask",
     });
     expect(viewFailureRequest("Base", " ValueError: no solid in base.step\n")).toBe(
-      "The model view couldn't open Base. Find out why and fix it. The error was:\nValueError: no solid in base.step",
+      "The model view could not open Base. Find out why and fix it. The error was:\nValueError: no solid in base.step",
     );
   });
 });

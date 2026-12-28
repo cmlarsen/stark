@@ -113,7 +113,7 @@ export function ProjectSizes(props: {
       title: `${size.name} set to ${text}`,
       ...(result.parts.length === 0
         ? {}
-        : { description: `Rebuilding ${result.parts.map(humanName).join(", ")}` }),
+        : { description: `Rebuilding ${result.parts.map(humanName).join(", ")}…` }),
     });
     setReads((value) => value + 1);
     return true;

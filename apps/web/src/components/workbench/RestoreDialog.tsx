@@ -155,7 +155,7 @@ function RestoreDialog(props: {
                 icon={GithubIcon}
                 title="GitHub"
                 description="A private backup in your GitHub account."
-                note={signedIn ? null : "Not signed in to GitHub."}
+                note={signedIn ? null : "Not signed in to GitHub"}
               />
               <Choice
                 selected={choice === "folder"}

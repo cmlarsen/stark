@@ -270,7 +270,7 @@ export function PrinterSettings() {
         title="Printers"
         description={
           printers.length === 0
-            ? "No printers configured."
+            ? "No printers"
             : "Uses the default printer unless overridden in a project."
         }
         control={

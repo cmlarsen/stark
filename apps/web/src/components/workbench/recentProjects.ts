@@ -9,7 +9,7 @@ export function projectActivity(input: {
     (newest, thread) => (newest === null || thread.updatedAt > newest.updatedAt ? thread : newest),
     null,
   );
-  if (latest === null) return { line: `Made ${input.relative(input.createdAt)}` };
+  if (latest === null) return { line: `Created ${input.relative(input.createdAt)}` };
   const title = latest.title.trim();
   const when = input.relative(latest.updatedAt);
   return { line: title === "" ? `Modified ${when}` : `${title}, ${when}` };

@@ -29,7 +29,8 @@ export const ITEM_TYPES: ReadonlyArray<ItemType> = [
 const TYPE_OF: Readonly<Record<ProjectGroup, ItemType>> = {
   CAD: "CAD",
   Drawings: "CAD",
-  "Reference parts": "CAD",
+  "Library parts": "CAD",
+  "Third-party parts": "CAD",
   Electronics: "Electronics",
   Analysis: "Analysis",
   Manufacturing: "Manufacturing",

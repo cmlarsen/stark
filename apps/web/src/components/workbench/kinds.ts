@@ -37,7 +37,8 @@ export const KIND_ICONS: Readonly<Record<ProjectGroup, LucideIcon>> = {
   Analysis: GaugeIcon,
   Manufacturing: FactoryIcon,
   Images: ImageIcon,
-  "Reference parts": PackageIcon,
+  "Library parts": PackageIcon,
+  "Third-party parts": PackageIcon,
   References: BookOpenIcon,
 };
 

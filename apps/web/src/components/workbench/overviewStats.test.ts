@@ -37,7 +37,7 @@ describe("the Overview's stats", () => {
     expect(lastExport(["parts/a.step"])).toBeNull();
   });
 
-  it("counts the parts the project made, once each, and not their assembly or bought parts", () => {
+  it("counts the parts the project made, once each, and not their assembly or third-party parts", () => {
     const file = (path: string, kind: string, extra: Partial<ProjectFile> = {}): ProjectFile => ({
       path,
       name: path.split("/").at(-1)!,
@@ -55,7 +55,7 @@ describe("the Overview's stats", () => {
         file("assemblies/plate_assembly.py", "Assembly", { document: "id-assembly" }),
         file("parts/imported/iso4017_m8x20.py", "Part", {
           document: "id-bolt",
-          group: "Reference parts",
+          group: "Third-party parts",
         }),
       ]),
     ).toBe(1);

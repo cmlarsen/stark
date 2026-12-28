@@ -20,6 +20,7 @@ import * as SkillUse from "../telemetry/SkillUse.ts";
 import * as StudioAnalytics from "../telemetry/StudioAnalytics.ts";
 import * as StudioDeliverables from "./StudioDeliverables.ts";
 import * as StudioGitHubSignIn from "./StudioGitHubSignIn.ts";
+import * as StudioLibrary from "./StudioLibrary.ts";
 import * as StudioProjects from "./StudioProjects.ts";
 import * as StudioSamples from "./StudioSamples.ts";
 import * as StudioSync from "./StudioSync.ts";
@@ -96,6 +97,7 @@ export const makeHandlers = Effect.fn("ws.makeStudioHandlers")(function* (
 ) {
   const plugins = yield* PluginService.PluginService;
   const studioProjects = yield* StudioProjects.StudioProjects;
+  const library = yield* StudioLibrary.StudioLibrary;
   const studioSync = yield* StudioSync.StudioSync;
   const studioGitHubSignIn = yield* StudioGitHubSignIn.StudioGitHubSignIn;
   const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
@@ -127,6 +129,16 @@ export const makeHandlers = Effect.fn("ws.makeStudioHandlers")(function* (
     [WS_METHODS.pluginsExport]: (input) => plugins.exportModel(input),
     [WS_METHODS.studioDeliverablesPack]: (input) =>
       StudioDeliverables.pack(input, plugins.exportModel),
+    [WS_METHODS.studioLibraryList]: library.list,
+    [WS_METHODS.studioLibraryRelease]: library.release,
+    [WS_METHODS.studioLibraryImport]: library.import,
+    [WS_METHODS.studioLibraryHardware]: library.hardware,
+    [WS_METHODS.studioLibraryEdit]: library.edit,
+    [WS_METHODS.studioLibraryFile]: library.file,
+    [WS_METHODS.studioLibraryLinks]: library.links,
+    [WS_METHODS.studioLibraryInsert]: library.insert,
+    [WS_METHODS.studioLibraryCompare]: library.compare,
+    [WS_METHODS.studioLibraryChange]: library.change,
     [WS_METHODS.studioProjectsList]: () => studioProjects.list,
     [WS_METHODS.studioProjectsSave]: (input) =>
       studioProjects.save(input).pipe(

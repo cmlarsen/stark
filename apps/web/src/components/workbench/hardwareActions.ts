@@ -369,7 +369,7 @@ export const HARDWARE_ACTIONS: ReadonlyArray<HardwareAction> = [
     short: (name) => `Find standard parts for ${name}`,
     guide: STANDARD_PARTS_GUIDE,
     useWhen:
-      "the person asks for a screw, nut, washer, bearing, retaining ring, O-ring or other bought part by its standard or name (an ISO 4762 M3 x 8, a 608 bearing), or a design needs fasteners or bought parts in its model",
+      "the person asks for a screw, nut, washer, bearing, retaining ring, O-ring or other third-party part by its standard or name (an ISO 4762 M3 x 8, a 608 bearing), gives a McMaster-Carr part number or link, or a design needs fasteners or third-party parts in its model",
   },
   {
     id: "board-check",

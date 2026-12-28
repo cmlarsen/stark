@@ -177,6 +177,15 @@ function run(launch: SnapshotLaunch, type: string, jobFile: string): Promise<voi
   ]);
 }
 
+/** Why a CAD command stopped: a script's own Python error where it raised one, else the last words. */
+export function failureLine(stderr: string): string {
+  const lines = stderr.trim().split(/\r?\n/);
+  return (
+    lines.findLast((line) => /^(?:\w+\.)*\w*(?:Error|Exception)(?:: |$)/.test(line)) ??
+    lines.at(-1)!
+  );
+}
+
 export function runCad(launch: SnapshotLaunch, args: ReadonlyArray<string>): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = NodeChildProcess.spawn(launch.command, args, {
@@ -193,7 +202,7 @@ export function runCad(launch: SnapshotLaunch, args: ReadonlyArray<string>): Pro
     child.on("error", reject);
     child.on("close", (code) => {
       if (code === 0) resolve();
-      else reject(new Error(stderr.trim().split("\n").at(-1) || `snapshot exited with ${code}`));
+      else reject(new Error(failureLine(stderr) || `snapshot exited with ${code}`));
     });
   });
 }

@@ -622,7 +622,7 @@ export default defineConfig({
           "apps/web/src/components/settings/{DefaultModelRow,GitHubSignIn}.tsx",
           "apps/web/src/components/settings/{reportProblem,textToCadVersion,usageDataRestore}.ts",
           "apps/web/src/hooks/useRefreshOnReturn.ts",
-          "apps/web/src/routes/_chat.{chats,needs-you,projects,trash,library}.tsx",
+          "apps/web/src/routes/_chat.{chats,needs-you,projects,trash,library,parts}.tsx",
           "apps/web/src/routes/_chat.{examples,library_.examples,settings.interface,settings.plugins}*.tsx",
           "apps/web/src/state/{plugins,studioProjects}.ts",
           "packages/client-runtime/src/state/{pluginFollow,plugins,studioProjects}.ts",

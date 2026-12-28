@@ -31,6 +31,10 @@ import {
 import { EXPORT_LABELS, tabExportPlan, type ExportFormat, type ExportPlan } from "./tabExport";
 import { tabSuffixes, withoutSharedPrefix } from "./tabSuffixes";
 import { NewTabButton } from "./NewTabButton";
+import { useLibraryDialogStore } from "./partsLibrary/libraryDialogStore";
+import { releasedFrom } from "./partsLibrary/partFields";
+import { releaseSource } from "./partsLibrary/releaseSource";
+import { useLibraryParts } from "./partsLibrary/useLibrary";
 import { knownModelScript, useModelTitles } from "./useFolderModels";
 import { WORKBENCH_LAYOUT } from "./workbenchLayout";
 
@@ -56,7 +60,7 @@ export interface StudioRightPanelSlots {
 }
 
 /** The rows Studio adds to a file tab's menu. */
-export type StudioTabAction = "show-in-folder" | "export" | `export:${ExportFormat}`;
+export type StudioTabAction = "library" | "show-in-folder" | "export" | `export:${ExportFormat}`;
 
 /** A file tab's own menu rows, and running the one picked. */
 export interface StudioTabFileMenu {
@@ -93,6 +97,14 @@ export function useStudioTabFileMenu(
   const exportModel = useAtomCommand(pluginEnvironment.exportModel, { reportFailure: false });
   const reveals = serverConfig?.availableEditors.includes("file-manager") === true;
   const label = folderLabel(serverConfig?.environment.platform.os);
+  const { parts } = useLibraryParts(environmentId);
+  /** The part a tab could put in the library, and the library part it is already released as. */
+  const released = (surface: RightPanelSurface) => {
+    const file = folder === null ? null : surfaceFile(surface);
+    const source = file === null ? null : releaseSource(folder!, file);
+    if (source === null) return null;
+    return { source, part: releasedFrom(parts, source.cwd, source.script, source.model) };
+  };
   const reveal = (path: string) =>
     void openInEditor({ environmentId, input: showInFolderInput(path, "file") });
   const runExport = async (plan: ExportPlan, format: ExportFormat) => {
@@ -140,6 +152,12 @@ export function useStudioTabFileMenu(
                 })),
               },
             ];
+      const release = released(surface);
+      if (release !== null)
+        rows.push({
+          id: "library",
+          label: release.part === null ? "Add to library…" : "Release version…",
+        });
       if (reveals && tabFilePath(surface, folder) !== null)
         rows.push({ id: "show-in-folder", label });
       return rows;
@@ -149,6 +167,13 @@ export function useStudioTabFileMenu(
       if (format !== undefined) {
         const plan = tabExportPlan(surfaceFile(surface), knownModelScript);
         if (plan !== null) void runExport(plan, format);
+        return;
+      }
+      if (action === "library") {
+        const release = released(surface);
+        if (release === null) return;
+        const { source, part } = release;
+        useLibraryDialogStore.getState().show({ kind: "release", id: part?.id ?? null, source });
         return;
       }
       const path = tabFilePath(surface, folder);

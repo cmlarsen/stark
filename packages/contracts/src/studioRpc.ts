@@ -34,6 +34,26 @@ import {
   PluginSkillSaveInput,
 } from "./plugins.ts";
 import {
+  StudioHardwareSpec,
+  StudioLibraryChangeInput,
+  StudioLibraryChangeResult,
+  StudioLibraryCompareInput,
+  StudioLibraryCompareResult,
+  StudioLibraryEditInput,
+  StudioLibraryError,
+  StudioLibraryFileInput,
+  StudioLibraryHardwareResult,
+  StudioLibraryImportInput,
+  StudioLibraryInsertInput,
+  StudioLibraryInsertResult,
+  StudioLibraryLinksInput,
+  StudioLibraryLinksResult,
+  StudioLibraryListInput,
+  StudioLibraryListResult,
+  StudioLibraryReleaseInput,
+  StudioLibraryReleaseResult,
+} from "./studioLibrary.ts";
+import {
   ProjectStartHistoryInput,
   ProjectStartHistoryResult,
   StudioDeliverablesError,
@@ -79,6 +99,16 @@ export const STUDIO_WS_METHODS = {
   studioProjectsSave: "studioProjects.save",
   studioProjectsTrash: "studioProjects.trash",
   studioDeliverablesPack: "studioDeliverables.pack",
+  studioLibraryList: "studioLibrary.list",
+  studioLibraryRelease: "studioLibrary.release",
+  studioLibraryImport: "studioLibrary.import",
+  studioLibraryHardware: "studioLibrary.hardware",
+  studioLibraryEdit: "studioLibrary.edit",
+  studioLibraryFile: "studioLibrary.file",
+  studioLibraryLinks: "studioLibrary.links",
+  studioLibraryInsert: "studioLibrary.insert",
+  studioLibraryCompare: "studioLibrary.compare",
+  studioLibraryChange: "studioLibrary.change",
   studioSyncSend: "studioSync.send",
   studioSyncRestore: "studioSync.restore",
   studioSyncStatus: "studioSync.status",
@@ -239,6 +269,67 @@ const WsStudioSyncStatusRpc = Rpc.make(STUDIO_WS_METHODS.studioSyncStatus, {
   success: StudioSyncStatusResult,
 });
 
+// The parts library: parts in numbered versions, and the ones a project holds.
+const WsStudioLibraryListRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryList, {
+  payload: StudioLibraryListInput,
+  success: StudioLibraryListResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryReleaseRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryRelease, {
+  payload: StudioLibraryReleaseInput,
+  success: StudioLibraryReleaseResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryImportRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryImport, {
+  payload: StudioLibraryImportInput,
+  success: StudioLibraryReleaseResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryHardwareRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryHardware, {
+  payload: StudioHardwareSpec,
+  success: StudioLibraryHardwareResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryEditRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryEdit, {
+  payload: StudioLibraryEditInput,
+  success: StudioLibraryListResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryFileRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryFile, {
+  payload: StudioLibraryFileInput,
+  success: StudioLibraryListResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryLinksRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryLinks, {
+  payload: StudioLibraryLinksInput,
+  success: StudioLibraryLinksResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryInsertRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryInsert, {
+  payload: StudioLibraryInsertInput,
+  success: StudioLibraryInsertResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryCompareRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryCompare, {
+  payload: StudioLibraryCompareInput,
+  success: StudioLibraryCompareResult,
+  error: StudioLibraryError,
+});
+
+const WsStudioLibraryChangeRpc = Rpc.make(STUDIO_WS_METHODS.studioLibraryChange, {
+  payload: StudioLibraryChangeInput,
+  success: StudioLibraryChangeResult,
+  error: StudioLibraryError,
+});
+
 export const STUDIO_RPCS = [
   WsProjectsStartHistoryRpc,
   WsPluginsCatalogRpc,
@@ -260,6 +351,16 @@ export const STUDIO_RPCS = [
   WsStudioProjectsSaveRpc,
   WsStudioProjectsTrashRpc,
   WsStudioDeliverablesPackRpc,
+  WsStudioLibraryListRpc,
+  WsStudioLibraryReleaseRpc,
+  WsStudioLibraryImportRpc,
+  WsStudioLibraryHardwareRpc,
+  WsStudioLibraryEditRpc,
+  WsStudioLibraryFileRpc,
+  WsStudioLibraryLinksRpc,
+  WsStudioLibraryInsertRpc,
+  WsStudioLibraryCompareRpc,
+  WsStudioLibraryChangeRpc,
   WsStudioSyncSendRpc,
   WsStudioSyncRestoreRpc,
   WsStudioSyncStatusRpc,

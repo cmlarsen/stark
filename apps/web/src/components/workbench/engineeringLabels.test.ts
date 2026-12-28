@@ -98,6 +98,9 @@ describe("engineering tool labels", () => {
       doing: "Viewing the model",
     });
     expect(engineeringToolLabel("t3-code.text-to-cad__cad_show")?.done).toBe("Showed the model");
+    expect(engineeringToolLabel("mcp__t3-code__library_search")?.done).toBe(
+      "Searched the parts library",
+    );
     expect(engineeringToolLabel("cad.cad_open")?.done).toBe("Opened the model in the viewer");
     expect(engineeringToolLabel("Text to cad cad screenshot")?.doing).toBe(
       "Capturing an image of the model",

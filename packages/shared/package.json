@@ -55,6 +55,18 @@
       "types": "./src/studioProjects.ts",
       "import": "./src/studioProjects.ts"
     },
+    "./studioHardware": {
+      "types": "./src/studioHardware.ts",
+      "import": "./src/studioHardware.ts"
+    },
+    "./studioHardwareInch": {
+      "types": "./src/studioHardwareInch.ts",
+      "import": "./src/studioHardwareInch.ts"
+    },
+    "./studioLibrarySearch": {
+      "types": "./src/studioLibrarySearch.ts",
+      "import": "./src/studioLibrarySearch.ts"
+    },
     "./studioCadPath": {
       "types": "./src/studioCadPath.ts",
       "import": "./src/studioCadPath.ts"

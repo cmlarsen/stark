@@ -19,6 +19,8 @@ import { StudioNew } from "./StudioNew";
 import { StudioTour } from "./StudioTour";
 import { studyMeshKind } from "./partContext";
 import { partName } from "./partNames";
+import { LibraryDialogs } from "./partsLibrary/LibraryDialogs";
+import { placeRequest } from "./partsLibrary/partFields";
 import { useLeadPart } from "./useLeadPart";
 import { useAddPart } from "./useNewPart";
 import { usePartContext } from "./usePartContext";
@@ -169,6 +171,17 @@ export function StudioPanelBar(props: {
         </>
       )}
       {importHost}
+      <LibraryDialogs
+        environmentId={threadRef.environmentId}
+        onPlace={
+          props.composerRef === null
+            ? null
+            : (module) => {
+                if (props.composerRef !== null) handToChat(props.composerRef, placeRequest(module));
+                useRightPanelStore.getState().setMaximized(threadRef, false);
+              }
+        }
+      />
       {simpleLevel ? null : <FindButton />}
       {folder === null ? null : (
         <HistoryButtons

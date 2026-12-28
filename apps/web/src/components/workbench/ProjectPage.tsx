@@ -66,7 +66,8 @@ const PICTURED: ReadonlySet<ProjectGroup> = new Set([
   "Drawings",
   "Analysis",
   "Manufacturing",
-  "Reference parts",
+  "Library parts",
+  "Third-party parts",
 ]);
 /** A section shows this many before "Show all". */
 const FIRST = 8;

@@ -74,7 +74,7 @@ describe("project files", () => {
         "Manufacturing",
         ["servo_power.bom.csv", "servo_power.gerbers.zip", "l_bracket.cam.glb", "l_bracket.nc"],
       ],
-      ["Reference parts", ["MDBT50Q.step"]],
+      ["Third-party parts", ["MDBT50Q.step"]],
       ["References", ["project.md", "sketch.jpg"]],
     ]);
   });

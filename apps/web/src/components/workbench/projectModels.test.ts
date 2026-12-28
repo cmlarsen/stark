@@ -96,7 +96,7 @@ describe("a project's models", () => {
     ]);
   });
 
-  it("leave a bought part's model and STEP to Reference parts, never the project's parts", () => {
+  it("leave a third-party part's model and STEP to Third-party parts, never the project's parts", () => {
     const SCREW = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
     const models = [
       ...readFolderModels(reply).filter((model) => model.id === PLATE),
@@ -115,12 +115,12 @@ describe("a project's models", () => {
       "parts/imported/bearing_608zz.step",
     ];
     const files = folderFiles(paths, models);
-    expect(files.find((file) => file.path === SCREW)?.group).toBe("Reference parts");
+    expect(files.find((file) => file.path === SCREW)?.group).toBe("Third-party parts");
     expect(overviewParts(files).map((part) => part.path)).toEqual([PLATE]);
     expect(leadPartOf([{ root: "/p/bracket", paths, models }])?.file.path).toBe(PLATE);
     expect(
       groupProjectFiles(paths).map(({ group, files }) => [group, files.map((f) => f.name)]),
-    ).toEqual([["Reference parts", ["bearing_608zz.step", "iso4762_m3x8.step"]]]);
+    ).toEqual([["Third-party parts", ["bearing_608zz.step", "iso4762_m3x8.step"]]]);
   });
 
   it("give a project with only models a picture, versions, ⌘K's parts and a new chat's starters", () => {

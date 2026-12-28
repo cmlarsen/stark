@@ -1,6 +1,6 @@
 import { WS_METHODS, type EnvironmentId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
-import { Atom } from "effect/reactivity";
+import { Atom, type AtomRegistry } from "effect/reactivity";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import {
@@ -14,6 +14,14 @@ const studioProjectsRevision = Atom.family((environmentId: EnvironmentId) =>
   Atom.make(0).pipe(
     Atom.keepAlive,
     Atom.withLabel(`environment-data:studio-projects:revision:${environmentId}`),
+  ),
+);
+
+/** Bumped after every change of the parts library or of a project's library parts. */
+const studioLibraryRevision = Atom.family((environmentId: EnvironmentId) =>
+  Atom.make(0).pipe(
+    Atom.keepAlive,
+    Atom.withLabel(`environment-data:studio-library:revision:${environmentId}`),
   ),
 );
 
@@ -34,7 +42,77 @@ const studioSyncRevision = Atom.family((environmentId: EnvironmentId) =>
 export function createStudioProjectsEnvironmentAtoms<R, E>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>,
 ) {
+  const libraryQuery = {
+    // Short: an agent changes the library too, and no client is told.
+    staleTimeMs: 5_000,
+    refreshTrigger: ({ environmentId }: { readonly environmentId: EnvironmentId }) =>
+      studioLibraryRevision(environmentId),
+  };
+  // The server runs the library's changes one at a time, so the clients leave the order to it.
+  const libraryCommand = {
+    scheduler: createAtomCommandScheduler(),
+    onSettled: (
+      { environmentId }: { readonly environmentId: EnvironmentId },
+      registry: AtomRegistry.AtomRegistry,
+    ) =>
+      Effect.sync(() =>
+        registry.update(studioLibraryRevision(environmentId), (value) => value + 1),
+      ),
+  };
   return {
+    /** The parts library: every part with its versions and where it is used. */
+    library: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:studio-library:list",
+      tag: WS_METHODS.studioLibraryList,
+      ...libraryQuery,
+    }),
+    /** The library parts a project's folder holds. */
+    libraryLinks: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:studio-library:links",
+      tag: WS_METHODS.studioLibraryLinks,
+      ...libraryQuery,
+    }),
+    /** What changing a part to a version and sizes would change; it can build that version first. */
+    libraryCompare: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:studio-library:compare",
+      tag: WS_METHODS.studioLibraryCompare,
+      ...libraryQuery,
+    }),
+    libraryRelease: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:release",
+      tag: WS_METHODS.studioLibraryRelease,
+      ...libraryCommand,
+    }),
+    libraryImport: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:import",
+      tag: WS_METHODS.studioLibraryImport,
+      ...libraryCommand,
+    }),
+    libraryHardware: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:hardware",
+      tag: WS_METHODS.studioLibraryHardware,
+      ...libraryCommand,
+    }),
+    libraryEdit: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:edit",
+      tag: WS_METHODS.studioLibraryEdit,
+      ...libraryCommand,
+    }),
+    libraryFile: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:file",
+      tag: WS_METHODS.studioLibraryFile,
+      ...libraryCommand,
+    }),
+    libraryInsert: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:insert",
+      tag: WS_METHODS.studioLibraryInsert,
+      ...libraryCommand,
+    }),
+    libraryChange: createEnvironmentRpcCommand(runtime, {
+      label: "environment-command:studio-library:change",
+      tag: WS_METHODS.studioLibraryChange,
+      ...libraryCommand,
+    }),
     list: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:studio-projects:list",
       tag: WS_METHODS.studioProjectsList,

@@ -10,6 +10,7 @@ describe("railMark", () => {
     expect(railMark("/library")).toBe("library");
     expect(railMark("/library/examples/phone-stand")).toBe("library");
     expect(railMark("/trash")).toBe("trash");
+    expect(railMark("/parts")).toBe("parts");
   });
 
   it("marks Projects inside a project's workspace", () => {

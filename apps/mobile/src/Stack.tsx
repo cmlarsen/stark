@@ -74,6 +74,7 @@ import {
   FullscreenThreadRouteScreen,
   ThreadRouteScreen,
 } from "./features/threads/ThreadRouteScreen";
+import { PluginViewScreen } from "./features/stark/PluginViewScreen";
 import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScreen";
 import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
 import { ConnectionsNewRouteScreen } from "./features/connection/ConnectionsNewRouteScreen";
@@ -754,6 +755,11 @@ const RootStackConfig = createWorkspaceStackNavigator({
     ThreadMcpApp: createNativeStackScreen({
       screen: McpAppFullscreenScreen,
       linking: `${THREAD_LINKING_PREFIX}/apps/:itemId`,
+      options: { ...modalRoute({ header: "solid" }), gestureEnabled: false },
+    }),
+    // Stark's CAD and Print pages. No linking path: its params hold what the agent opened.
+    ThreadPluginView: createNativeStackScreen({
+      screen: PluginViewScreen,
       options: { ...modalRoute({ header: "solid" }), gestureEnabled: false },
     }),
     ThreadAttachment: createNativeStackScreen({

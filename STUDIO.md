@@ -364,15 +364,25 @@ Everything else is upstream T3 Code plus the fork's plugins (`FORK.md` on `main`
 - **None of T3's own products.** A Studio user never sees T3 Code's products and services: the
   Issues page, T3 Connect (its relay and tunnels, T3 Chat, the phone app, guest links), SnapShots,
   the GitHub star prompt, prompt and thread links to app.t3.codes (Copy thread), triage, T3's docs,
-  the `t3` command, and remote access: Studio runs on one machine, so Environments, Sharing &
-  access, linked environments, pairing links and the guest and agent sign-in pages are hidden,
-  while its window still signs in to its own server through the same pairing. One list decides
+  the `t3` command, and reaching other computers: Environments, linked environments, links that add
+  another computer and the guest and agent sign-in pages are hidden, while its window still signs in
+  to its own server through the same pairing. Sharing & access stays (Settings, Advanced), where a
+  person lets their own phone reach this computer. One list decides
   (`components/workbench/hiddenT3Features.ts`, with `apps/desktop/src/studio/hiddenT3Features.ts`),
   and each T3 file that offers one asks it in a line: `/issues`, `/guest`, `/connect-agent` and a
   link to pair another computer open Home, their settings open General, and no sidebar, settings
   search, menu or link leads to them. `brandCopy.test.ts` fails on any English sentence of T3's
   that still names T3, a `t3` command or a `t3/` example outside them, so a T3 merge that brings
   one either hides its feature there or rewords it in `studioBrandCopy.ts`.
+
+## The phone app
+
+`apps/mobile` is T3's app, paired with a Stark server on the person's network. The agent, CAD tools
+and slicer stay on the computer. Stark's part of it is `apps/mobile/src/features/stark`: a chat's
+Parts menu lists the CAD and Print pages its agent opened, and `PluginViewScreen` shows one. A page's
+calls go through the server connection, so the phone never needs the CAD engine's own port. Each page
+loads at a throwaway `https://<random>.invalid` origin, since the CAD viewer's `blob:` workers fail
+at an opaque one.
 
 ## Hardware first
 

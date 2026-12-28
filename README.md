@@ -47,6 +47,17 @@ Don't clone with `--recurse-submodules`; the setup fetches the one submodule it 
 Then ask for something small, such as "a hook for my keys", and say "print it". Paste your
 printer's address on the Print page to connect it.
 
+## Use it from your phone
+
+The phone app connects to Stark on your Mac, which must stay awake with Stark open. With
+[Tailscale](https://tailscale.com) on both devices:
+
+1. On the Mac, open Settings › Sharing & access. Set up Tailscale HTTPS, then create a pairing link.
+2. Install the phone app from this checkout. See [its README](apps/mobile/README.md).
+3. In the app, open Settings › Environments, choose Add environment, and scan the code.
+
+A chat's Parts menu opens the 3D views and Print pages its agent made.
+
 ## Built on other people's work
 
 Stark is a separate project that started from [Studio](https://github.com/amywork777/studio) by Amy

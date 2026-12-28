@@ -575,6 +575,10 @@
       "types": "./src/inlineSkills.ts",
       "import": "./src/inlineSkills.ts"
     },
+    "./pluginViewPolicy": {
+      "types": "./src/pluginViewPolicy.ts",
+      "import": "./src/pluginViewPolicy.ts"
+    },
     "./mcpApp": {
       "types": "./src/mcpApp.ts",
       "import": "./src/mcpApp.ts"

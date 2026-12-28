@@ -54,7 +54,6 @@ export const CODE_SETTINGS_SECTIONS: ReadonlySet<string> = new Set([
   "/settings/source-control",
   "/settings/worktrees",
   "/settings/connections",
-  "/settings/access",
   // T3 Code's beta switches, all coding tools.
   "/settings/labs",
   // No chat is archived in Studio (its sidebar lists a project's chats), so there is no archive.
@@ -69,6 +68,8 @@ export const CODE_SETTINGS_SECTIONS: ReadonlySet<string> = new Set([
  */
 export const ADVANCED_SETTINGS_SECTIONS: ReadonlyArray<string> = [
   "/settings/plugins",
+  // Where a phone is let in: network access, Tailscale HTTPS and paired devices.
+  "/settings/access",
   "/settings/diagnostics",
   // The Interface switch, the way back to the code interfaces (`StudioInterfaceSettingsPanel`).
   "/settings/interface",

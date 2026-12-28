@@ -49,7 +49,7 @@ function cloudWithKeys(): boolean {
 const at = (pathname: string) => ({ location: { pathname, hash: "" } });
 const HOME = { options: { to: "/", replace: true } };
 const GENERAL = { options: { to: "/settings/general", replace: true } };
-const REMOTE_SECTIONS = ["/settings/connections", "/settings/access"];
+const REMOTE_SECTIONS = ["/settings/connections"];
 const pairWith = (status: string) => ({ context: { authGateState: { status, auth: {} } } });
 
 /** The ids of a thread menu's Copy submenu. */
@@ -114,7 +114,14 @@ describe("T3 Code's own products in Stark", () => {
     }
   });
 
-  it("lists no Environments or Sharing & access page, linked environments or t3 command", () => {
+  it("keeps Sharing & access, where a phone is paired, under Advanced", async () => {
+    const access = { to: "/settings/access" };
+    expect(await thrownBy(SettingsRoute.options.beforeLoad, at(access.to))).toBeNull();
+    expect(settingsNavGroups([access], true)).toEqual({ main: [], advanced: [access] });
+    expect(settingsNavGroups([access], false).main).toEqual([access]);
+  });
+
+  it("lists no Environments page, linked environments or t3 command", () => {
     const entries = [{ to: "/settings/general" }, ...REMOTE_SECTIONS.map((to) => ({ to }))];
     for (const engineering of [true, false]) {
       expect(settingsNavGroups(entries, engineering).main).toEqual([{ to: "/settings/general" }]);

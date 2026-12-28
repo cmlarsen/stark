@@ -19,9 +19,9 @@ export type T3Feature =
   /** Copy thread: a link to the thread on T3's hosted app, app.t3.codes. */
   | "threadLinks"
   /**
-   * Reaching this computer from others, or others from it: Environments and Sharing & access in
-   * Settings, linked environments, pairing links and the guest and agent sign-in pages. Studio runs
-   * on one machine. Its own window still signs in to its own server through the same pairing.
+   * Reaching other computers from this one: Environments in Settings, linked environments, links
+   * that add another computer, and the guest and agent sign-in pages. Sharing & access stays: it
+   * is where a person lets their own phone reach this computer.
    */
   | "remoteAccess"
   /** T3 Code's `t3` command on the PATH. */
@@ -53,7 +53,6 @@ export function t3FeatureHidden(feature: T3Feature): boolean {
 const T3_SETTINGS_SECTIONS: ReadonlyMap<string, T3Feature> = new Map([
   ["/settings/snap-shot", "snapShot"],
   ["/settings/connections", "remoteAccess"],
-  ["/settings/access", "remoteAccess"],
 ]);
 
 export function t3SettingsSectionHidden(path: string): boolean {

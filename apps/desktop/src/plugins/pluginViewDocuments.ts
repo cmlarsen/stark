@@ -1,3 +1,5 @@
+import { pluginViewContentSecurityPolicy } from "@t3tools/shared/pluginViewPolicy";
+
 /**
  * `mcp-app://`: plugin views on desktop. An opaque-origin srcdoc frame breaks module and `blob:`
  * workers and storage (text-to-cad's CAD viewer needs them), so each staged document is its own
@@ -14,50 +16,6 @@ export const PLUGIN_VIEW_SCHEME_PRIVILEGES = {
 
 /** Documents the renderer may hold at once; one that never releases (a reload) cannot grow this. */
 export const MAX_STAGED_PLUGIN_VIEWS = 64;
-
-/** A host source with a real host: `*` only as a leading `*.` label, never alone. */
-const DOMAIN =
-  /^(?:https?:\/\/|wss?:\/\/)?(?:\*\.)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*(?::\d+|:\*)?(?:\/[^\s;,'"]*)?$/;
-/** Scheme sources a view may name: pages that build workers and models from `blob:`/`data:` URLs fetch them. */
-const SCHEMES = new Set(["data:", "blob:"]);
-
-function domains(list: unknown): string[] {
-  return Array.isArray(list)
-    ? list
-        .filter(
-          (entry): entry is string =>
-            typeof entry === "string" && (SCHEMES.has(entry) || DOMAIN.test(entry)),
-        )
-        .slice(0, 32)
-    : [];
-}
-
-/**
- * The response policy for one view, from its resource's `_meta.ui.csp`: no
- * network unless it names domains, scripts and styles inline or from its
- * `resourceDomains`, and workers from `blob:`.
- */
-export function pluginViewContentSecurityPolicy(csp: unknown): string {
-  const declared = (csp !== null && typeof csp === "object" ? csp : {}) as Record<string, unknown>;
-  const connect = domains(declared.connectDomains);
-  const resources = domains(declared.resourceDomains);
-  const frames = domains(declared.frameDomains);
-  const join = (...parts: string[]) => parts.join(" ");
-  return [
-    "default-src 'none'",
-    `script-src ${join("'unsafe-inline'", "'wasm-unsafe-eval'", "blob:", ...resources)}`,
-    `style-src ${join("'unsafe-inline'", ...resources)}`,
-    `img-src ${join("data:", "blob:", ...resources)}`,
-    `font-src ${join("data:", ...resources)}`,
-    `media-src ${join("data:", "blob:", ...resources)}`,
-    `connect-src ${connect.length > 0 ? connect.join(" ") : "'none'"}`,
-    `frame-src ${frames.length > 0 ? frames.join(" ") : "'none'"}`,
-    "worker-src blob:",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-  ].join("; ");
-}
 
 export interface StagedPluginView {
   readonly html: string;

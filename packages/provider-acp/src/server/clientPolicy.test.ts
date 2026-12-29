@@ -66,6 +66,14 @@ describe("acpPermissionDisposition", () => {
       ),
       "allow",
     );
+    const additionalDir = NodePath.resolve(process.cwd(), "acp-additional-project-dir");
+    assert.equal(
+      acpPermissionDisposition(
+        { ...policy, additionalDirectories: [additionalDir] },
+        permissionRequest("edit", [{ path: NodePath.join(additionalDir, "part.py") }]),
+      ),
+      "allow",
+    );
   });
 
   it("denies missing or out-of-root mutation locations", () => {

@@ -23,6 +23,7 @@ import {
   antigravityUserSkillDirectories,
   resolveAntigravityUserHome,
 } from "./Drivers/AntigravitySkills.ts";
+import * as AntigravityStudio from "../studio/antigravityStudio.ts";
 
 export const ANTIGRAVITY_AUTH_STDOUT_PREFIX =
   "Open the following link to authenticate the ACP server: ";
@@ -252,15 +253,20 @@ const linkAntigravityUserSkills = Effect.fn("linkAntigravityUserSkills")(functio
   readonly profileDirectory: string;
   readonly userHome: string;
   readonly platform: NodeJS.Platform;
+  readonly extraSkillRoots?: ReadonlyArray<string>;
 }): Effect.fn.Return<void, never, FileSystem.FileSystem | Path.Path> {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const syncedConfigSkills = yield* AntigravityStudio.syncPluginSkills(input);
   const links = antigravityUserSkillDirectories(path, input.profileDirectory);
   const targets = antigravityUserSkillDirectories(path, path.join(input.userHome, ".gemini"));
-  for (const [link, target] of [
-    [links[0], targets[0]],
-    [links[1], targets[1]],
-  ] as const) {
+  const pairs = syncedConfigSkills
+    ? ([[links[1], targets[1]]] as const)
+    : ([
+        [links[0], targets[0]],
+        [links[1], targets[1]],
+      ] as const);
+  for (const [link, target] of pairs) {
     yield* Effect.gen(function* () {
       // The harness creates these folders itself, and mkdir fails on a dangling link.
       if (!(yield* fs.exists(target))) {
@@ -315,6 +321,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
   readonly auth?: AntigravityAuthConfig;
   readonly userHome?: string;
   readonly tempDirectory?: string;
+  readonly extraSkillRoots?: ReadonlyArray<string>;
 }) {
   const auth = input.auth ?? ANTIGRAVITY_PERSONAL_AUTH;
   const fs = yield* FileSystem.FileSystem;
@@ -453,7 +460,12 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
         authSupportError("The Antigravity profile settings could not be written."),
       ),
     );
-  yield* linkAntigravityUserSkills({ profileDirectory: geminiHome, userHome, platform });
+  yield* linkAntigravityUserSkills({
+    profileDirectory: geminiHome,
+    userHome,
+    platform,
+    ...(input.extraSkillRoots === undefined ? {} : { extraSkillRoots: input.extraSkillRoots }),
+  });
   return profile;
 });
 

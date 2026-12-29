@@ -394,7 +394,7 @@ type TurnTerminal =
 type Rule = Permission.Rule;
 type RulesPolicy = Pick<
   ProviderAdapter.ProviderAdapterV2RuntimePolicy,
-  "runtimeMode" | "interactionMode"
+  "runtimeMode" | "interactionMode" | "additionalDirectories"
 >;
 type NativeForm = EventOf<"form.created">["data"]["form"];
 
@@ -439,6 +439,18 @@ const mcpRules = (mcpServerName: string | null): ReadonlyArray<Rule> =>
         { action: `${mcpServerName}_*`, resource: "*", effect: "allow" },
       ];
 
+const additionalDirectoryRules = (
+  directories: ReadonlyArray<string> | undefined,
+): ReadonlyArray<Rule> =>
+  (directories ?? []).flatMap((directory) => {
+    const trimmed = directory.trim().replace(/[\\/]+$/, "");
+    if (trimmed.length === 0) return [];
+    return [
+      { action: "external_directory", resource: trimmed, effect: "allow" },
+      { action: "external_directory", resource: `${trimmed}/*`, effect: "allow" },
+    ];
+  });
+
 const sessionRules = (
   policy: RulesPolicy,
   paths: ReadonlyArray<Rule>,
@@ -451,6 +463,7 @@ const sessionRules = (
         rule("shell", "ask"),
         rule("edit", policy.runtimeMode === "auto-accept-edits" ? "allow" : "ask"),
         rule("external_directory", "ask"),
+        ...additionalDirectoryRules(policy.additionalDirectories),
       ]),
   ...grants,
   // Plan edits are re-allowed only for plan paths; free-tier sessions refuse denied shell/read.
@@ -4336,6 +4349,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         mcpAvailable
           ? "To wait for a background shell you started (tests, a build), call `t3_background_wait` with its shell ID before you end your turn. Do not mark work you leave running, or PRs."
           : undefined,
+        turnInput.runtimePolicy.projectContext,
       ]
         .filter((part) => part !== undefined && part.length > 0)
         .join("\n\n");

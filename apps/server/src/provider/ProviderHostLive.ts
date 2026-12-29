@@ -12,6 +12,7 @@ import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerLifecycleEvents from "../serverLifecycleEvents.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as PluginStore from "../plugins/PluginStore.ts";
 import * as DocumentText from "./DocumentText.ts";
 import * as ProviderCredentialStore from "./ProviderCredentialStore.ts";
 
@@ -28,6 +29,7 @@ export const layer = Layer.effect(
     const lifecycleEvents = yield* Effect.serviceOption(
       ServerLifecycleEvents.ServerLifecycleEvents,
     );
+    const pluginStore = yield* Effect.serviceOption(PluginStore.PluginStore);
     return ProviderHost.ProviderHost.of({
       paths: {
         cwd: config.cwd,
@@ -46,6 +48,10 @@ export const layer = Layer.effect(
       ...Option.match(lifecycleEvents, {
         onNone: () => ({}),
         onSome: (events) => ({ awaitServerReady: events.awaitReady }),
+      }),
+      ...Option.match(pluginStore, {
+        onNone: () => ({}),
+        onSome: () => ({ pluginSkillRoots: PluginStore.pluginSkillRoots(pluginStore) }),
       }),
       resolveAttachmentPath: (attachment) =>
         resolveAttachmentPath({ attachmentsDir: config.attachmentsDir, attachment }),

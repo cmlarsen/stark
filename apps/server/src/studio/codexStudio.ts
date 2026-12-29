@@ -96,6 +96,6 @@ export const loadPluginSkills = Effect.fn("CodexStudio.loadPluginSkills")(functi
   pluginStore: Option.Option<PluginStore.PluginStore["Service"]>,
   setExtraRoots: (extraRoots: Array<string>) => Effect.Effect<unknown, E>,
 ) {
-  const roots = yield* PluginStore.codexSkillRoots(pluginStore);
+  const roots = yield* PluginStore.pluginSkillRoots(pluginStore);
   if (roots.length > 0) yield* setExtraRoots([...roots]).pipe(Effect.ignore);
 });

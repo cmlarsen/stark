@@ -63,6 +63,57 @@ function resolveOpenCodeConfigContent(
   );
 }
 
+/**
+ * Merges extra skill directories into OpenCode's `OPENCODE_CONFIG_CONTENT` JSON (`skills.paths`),
+ * preserving any existing keys and paths without breaking custom non-JSON content.
+ */
+function mergeOpenCodeSkillPaths(
+  existingConfigContent: string | undefined,
+  skillPaths: ReadonlyArray<string>,
+): string | undefined {
+  const cleaned = [...new Set(skillPaths.map((entry) => entry.trim()).filter(Boolean))];
+  if (cleaned.length === 0) return existingConfigContent;
+  const raw = existingConfigContent?.trim();
+  let parsed: Record<string, unknown>;
+  if (!raw) {
+    parsed = {};
+  } else {
+    try {
+      const value: unknown = JSON.parse(raw);
+      if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return existingConfigContent;
+      }
+      parsed = { ...(value as Record<string, unknown>) };
+    } catch {
+      return existingConfigContent;
+    }
+  }
+  const existingSkills =
+    typeof parsed.skills === "object" && parsed.skills !== null && !Array.isArray(parsed.skills)
+      ? (parsed.skills as Record<string, unknown>)
+      : {};
+  const existingPaths = Array.isArray(existingSkills.paths)
+    ? existingSkills.paths.filter((entry): entry is string => typeof entry === "string")
+    : [];
+  const mergedPaths = [...new Set([...existingPaths, ...cleaned])];
+  return JSON.stringify({
+    ...parsed,
+    skills: {
+      ...existingSkills,
+      paths: mergedPaths,
+    },
+  });
+}
+
+export function withOpenCodeSkillPaths(
+  environment: NodeJS.ProcessEnv,
+  skillPaths: ReadonlyArray<string>,
+): NodeJS.ProcessEnv {
+  const merged = mergeOpenCodeSkillPaths(environment.OPENCODE_CONFIG_CONTENT, skillPaths);
+  if (merged === environment.OPENCODE_CONFIG_CONTENT) return environment;
+  return merged === undefined ? environment : { ...environment, OPENCODE_CONFIG_CONTENT: merged };
+}
+
 export function resolveOpenCodeServerPassword(
   input: {
     readonly external: boolean;

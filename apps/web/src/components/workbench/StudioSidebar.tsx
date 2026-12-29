@@ -86,7 +86,7 @@ function ProjectActions(props: {
 }) {
   const { entry, panelRef, overview } = props;
   const { folder } = entry;
-  const openProject = useOpenProject();
+  const openProject = useOpenProject(folder?.environmentId ?? null);
   const { isMobile, setOpenMobile } = useSidebar();
   const done = () => {
     if (isMobile) setOpenMobile(false);
@@ -304,7 +304,7 @@ function ProjectsList(props: { readonly environmentId: EnvironmentId }) {
   const { list, cards, loose } = useProjectList(environmentId);
   const free = useNoProjectFolder(environmentId).project;
   const threads = useThreadShells();
-  const openProject = useOpenProject();
+  const openProject = useOpenProject(environmentId);
   const menu = useProjectMenu({
     environmentId,
     cards,

@@ -7,14 +7,19 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import { studioFolderName } from "@t3tools/shared/studioProjects";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { toastManager } from "../ui/toast";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
-import { readProject } from "~/state/entities";
+import { newProjectId } from "~/lib/utils";
+import { readProject, waitForProject } from "~/state/entities";
+import { projectEnvironment } from "~/state/projects";
+import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { readOpened, rememberOpened, threadToOpen } from "./openedThreads";
 import { showProjectOverview } from "./projectTabs";
@@ -28,6 +33,25 @@ export function useRememberOpened(threadRef: ScopedThreadRef | null): void {
   useEffect(() => {
     if (threadKey !== null) rememberOpened(threadKey, new Date().toISOString());
   }, [threadKey]);
+}
+
+/** The first cause of an error: the server wraps why a folder was refused in what it was doing. */
+function rootReason(error: unknown): string | null {
+  let reason: string | null = null;
+  for (let at = error; at instanceof Error; at = at.cause) reason = at.message;
+  return reason;
+}
+
+/** What Stark says when it cannot open a project: its folder is gone, or the reason it was given. */
+export function cannotOpenNotice(
+  project: Parameters<typeof missingFolderNotice>[0],
+  error: unknown,
+): { readonly title: string; readonly description: string } {
+  const reason = rootReason(error);
+  // The server's own words for a folder that is not on disk (`WorkspacePaths.ts`).
+  if (reason === null || /^Workspace root (?:does not exist|is not a directory)/.test(reason))
+    return missingFolderNotice(project);
+  return { title: `Cannot open ${project?.name.trim() || "project"}`, description: reason };
 }
 
 /** What Studio says when a project's folder is not where the project says (moved, renamed, deleted). */
@@ -49,13 +73,15 @@ export function missingFolderNotice(
 
 /**
  * Opens Overview with the project's saved tabs. An explicit file selection can supply its own
- * view. The project uses a waiting chat when available, then a recent chat or a draft.
+ * view. The project uses a waiting chat when available, then a recent chat or a draft. Every Stark
+ * on a computer lists the same projects, so a folder this one has not met yet is added first.
  */
-export function useOpenProject() {
+export function useOpenProject(environmentId: EnvironmentId | null) {
+  const register = useAtomCommand(projectEnvironment.create, { reportFailure: false });
   const navigate = useNavigate();
   const handleNewThread = useNewThreadHandler();
   return async (
-    folder: EnvironmentProject | null,
+    knownFolder: EnvironmentProject | null,
     threads: ReadonlyArray<EnvironmentThreadShell>,
     show?: (ref: ScopedThreadRef) => void,
     project: { readonly name: string; readonly folders: ReadonlyArray<string> } | null = null,
@@ -73,13 +99,37 @@ export function useOpenProject() {
       await navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
       return;
     }
+    let folder = knownFolder;
+    const path = project?.folders[0];
+    let error: unknown = null;
+    if (folder === null && environmentId !== null && path !== undefined) {
+      const projectId = newProjectId();
+      const added = await register({
+        environmentId,
+        input: {
+          projectId,
+          title: studioFolderName(path),
+          workspaceRoot: path,
+          createWorkspaceRootIfMissing: false,
+          defaultModelSelection: null,
+        },
+      });
+      if (added._tag === "Success") {
+        folder = await waitForProject(scopeProjectRef(environmentId, projectId)).catch(
+          (cause: unknown) => {
+            error = cause;
+            return null;
+          },
+        );
+      } else error = squashAtomCommandFailure(added);
+    }
     if (folder === null) {
-      toastManager.add({ type: "error", ...missingFolderNotice(project) });
+      toastManager.add({ type: "error", ...cannotOpenNotice(project, error) });
       return;
     }
-    const projectRef = scopeProjectRef(folder.environmentId, folder.id);
-    const showView =
-      show ?? ((ref: ScopedThreadRef) => showProjectOverview(ref, folder.workspaceRoot));
+    const { environmentId: folderEnvironmentId, workspaceRoot } = folder;
+    const projectRef = scopeProjectRef(folderEnvironmentId, folder.id);
+    const showView = show ?? ((ref: ScopedThreadRef) => showProjectOverview(ref, workspaceRoot));
     // A project with only a chat not sent yet opens in it, with what was written in it.
     const unsent = unsentChat(
       useComposerDraftStore.getState().getDraftThreadByProjectRef(projectRef),
@@ -93,7 +143,7 @@ export function useOpenProject() {
     const draft = await handleNewThread(projectRef);
     if (draft !== null) {
       foldSidebarForPart();
-      showView(scopeThreadRef(folder.environmentId, draft.threadId));
+      showView(scopeThreadRef(folderEnvironmentId, draft.threadId));
     }
   };
 }

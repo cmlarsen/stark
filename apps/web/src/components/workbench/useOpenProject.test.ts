@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { missingFolderNotice, unsentChat } from "./useOpenProject";
+import { cannotOpenNotice, missingFolderNotice, unsentChat } from "./useOpenProject";
 
 describe("opening a project with no thread yet", () => {
   it("opens its chat not sent yet, and none once that chat was sent", () => {
@@ -22,6 +22,16 @@ describe("opening a project whose folder is gone", () => {
       title: "Cannot find folder for Untitled part",
       description:
         "Move the folder back to ~/Documents/Stark/untitled-part, then open the project again.",
+    });
+    const project = { name: "Vambrace", folders: ["/p/vambrace"] };
+    const refused = (why: string) =>
+      new Error("Failed to mutate project.", { cause: new Error(why) });
+    expect(
+      cannotOpenNotice(project, refused("Workspace root does not exist: /p/vambrace")),
+    ).toEqual(missingFolderNotice(project));
+    expect(cannotOpenNotice(project, refused("Permission denied"))).toEqual({
+      title: "Cannot open Vambrace",
+      description: "Permission denied",
     });
     expect(missingFolderNotice(null).title).toBe("Cannot find folder for this project");
   });

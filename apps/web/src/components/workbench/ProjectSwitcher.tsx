@@ -67,7 +67,7 @@ export function ProjectSwitcher(props: {
   const { environmentId } = props;
   const { cards } = useProjectList(environmentId);
   useNowMinute();
-  const openProject = useOpenProject();
+  const openProject = useOpenProject(environmentId);
   const navigate = useNavigate();
   const askNewProject = useAskNewProject();
   const save = useSaveStudioProject(environmentId);

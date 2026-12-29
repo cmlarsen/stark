@@ -19,7 +19,7 @@ export function useProjectTiles(
   environmentId: EnvironmentId,
   cards: ReadonlyArray<ListedProject>,
 ): { readonly tile: (card: ListedProject) => ReactNode; readonly dialogs: ReactNode } {
-  const openProject = useOpenProject();
+  const openProject = useOpenProject(environmentId);
   const waiting = new Map<string, EnvironmentThreadShell[]>();
   for (const { card, thread } of needsYou(cards)) {
     waiting.set(card.id, [...(waiting.get(card.id) ?? []), thread]);

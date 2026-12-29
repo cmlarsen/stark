@@ -90,7 +90,7 @@ export function ProjectsHome() {
 function ProjectsHomeFor(props: { readonly environmentId: EnvironmentId }) {
   const { environmentId } = props;
   const { list, cards, loose } = useProjectList(environmentId);
-  const openProject = useOpenProject();
+  const openProject = useOpenProject(environmentId);
   const [query, setQuery] = useState("");
   // Engineering has Studio's top bar and plain words; engineering with code keeps the old header.
   const engineering = useEngineeringInterface();

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 /** Less than this is Safari's own bars moving, not a keyboard. */
 const LEAST_KEYBOARD_HEIGHT = 120;
 
-/** How much of the page the on-screen keyboard covers: iOS lays it over the page, never resizing it. */
+/** How much of the page the on-screen keyboard covers: it lies over the page (`phoneViewport`). */
 export function keyboardHeight(
   pageHeight: number,
   visible: { readonly height: number; readonly scale: number },
@@ -14,14 +14,26 @@ export function keyboardHeight(
 }
 
 /**
- * iOS zooms the page into any field whose text is under 16px, a plugin view's too, and leaves it
- * zoomed. A maximum scale stops that there and nothing else: iOS lets a person pinch past it.
+ * The page's viewport on a phone. The keyboard lies over the page, never shrinking it: Android and
+ * Safari 27.4 would do that, and `phone.css` then took the short page for a phone on its side.
+ * iOS also zooms into any field whose text is under 16px, a plugin view's too, and stays zoomed: a
+ * maximum scale stops that there and nothing else, as iOS lets a person pinch past it.
  */
-function holdFocusZoom(): () => void {
+export function phoneViewport(content: string, ios: boolean): string {
+  const kept = content
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "" && !part.startsWith("interactive-widget"));
+  return [...kept, "interactive-widget=resizes-visual", ...(ios ? ["maximum-scale=1"] : [])].join(
+    ", ",
+  );
+}
+
+function holdPhoneViewport(): () => void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-  if (meta === null || !CSS.supports("-webkit-touch-callout", "none")) return () => {};
+  if (meta === null) return () => {};
   const before = meta.content;
-  meta.content = `${before}, maximum-scale=1`;
+  meta.content = phoneViewport(before, CSS.supports("-webkit-touch-callout", "none"));
   return () => {
     meta.content = before;
   };
@@ -34,7 +46,7 @@ export function usePhoneKeyboard(): void {
     const viewport = window.visualViewport;
     if (!viewport) return;
     const root = document.documentElement;
-    const restoreZoom = holdFocusZoom();
+    const restoreViewport = holdPhoneViewport();
     const clear = () => {
       root.style.removeProperty("--studio-phone-foot");
       delete root.dataset.studioPhoneKeyboard;
@@ -59,7 +71,7 @@ export function usePhoneKeyboard(): void {
       viewport.removeEventListener("resize", follow);
       viewport.removeEventListener("scroll", hold);
       clear();
-      restoreZoom();
+      restoreViewport();
     };
   }, []);
 }

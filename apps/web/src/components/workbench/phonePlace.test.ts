@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import type { RightPanelSurface } from "~/rightPanelStore";
-import { keyboardHeight } from "./phoneKeyboard";
+import { keyboardHeight, phoneViewport } from "./phoneKeyboard";
 import {
   openedByPerson,
   phoneModel,
@@ -75,5 +75,14 @@ describe("keyboardHeight", () => {
     ["a pinch zoom", { height: 400, scale: 2 }, 0],
   ])("%s", (_name, visible, height) => {
     expect(keyboardHeight(800, visible)).toBe(height);
+  });
+});
+
+describe("phoneViewport", () => {
+  it("has the keyboard lie over the page, whatever the page asked for", () => {
+    const page = "width=device-width, viewport-fit=cover, interactive-widget=resizes-content";
+    const phone = "width=device-width, viewport-fit=cover, interactive-widget=resizes-visual";
+    expect(phoneViewport(page, false)).toBe(phone);
+    expect(phoneViewport(page, true)).toBe(`${phone}, maximum-scale=1`);
   });
 });

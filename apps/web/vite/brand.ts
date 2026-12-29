@@ -52,6 +52,8 @@ const ICONS: Record<string, string> = {
   "/favicon-16x16.png": "image/png",
   "/favicon-32x32.png": "image/png",
   "/apple-touch-icon.png": "image/png",
+  "/icon-192x192.png": "image/png",
+  "/icon-512x512.png": "image/png",
 };
 
 // T3 Code's splash colors in index.html: its accents, light then dark, and its dark background.
@@ -121,6 +123,24 @@ export function brandHtml(html: string, brand: Brand): string {
   return out;
 }
 
+const MANIFEST = "/manifest.webmanifest";
+
+/** The manifest Add to Home Screen reads, in the brand's name and colors, opening on its projects. */
+export function brandManifest(manifest: string, brand: Brand): string {
+  const own = JSON.parse(manifest) as Record<string, unknown>;
+  return JSON.stringify({
+    ...own,
+    ...(brand.name === null ? {} : { name: brand.name, short_name: brand.name }),
+    ...(brand.splash === null
+      ? {}
+      : {
+          background_color: brand.splash.darkBackground,
+          theme_color: brand.splash.darkBackground,
+        }),
+    ...(brand.layout === "workbench" ? { start_url: "/projects" } : {}),
+  });
+}
+
 const WEB = NodePath.resolve(import.meta.dirname, "..");
 const STUDIO_I18N = NodePath.join(WEB, "src/components/workbench/i18n");
 // T3's text names T3 Code; these put the brand's name in it (`studioGtReact.tsx`).
@@ -129,6 +149,8 @@ const GT_WRAPPERS: Record<string, string> = {
   "gt-i18n": NodePath.join(STUDIO_I18N, "studioGtI18n.ts"),
 };
 const GT_CONFIG = NodePath.join(WEB, "gt.config.json");
+
+const readManifest = () => NodeFS.readFileSync(NodePath.join(WEB, "public", MANIFEST), "utf8");
 
 const brandIcon = (brand: Brand, urlPath: string): string | null => {
   if (!(urlPath in ICONS)) return null;
@@ -187,6 +209,11 @@ function brandFilesPlugin(brand: Brand): Plugin {
       });
       server.middlewares.use((req, res, next) => {
         const urlPath = (req.url ?? "").split("?")[0] ?? "";
+        if (urlPath === MANIFEST) {
+          res.setHeader("Content-Type", "application/manifest+json");
+          res.end(brandManifest(readManifest(), brand));
+          return;
+        }
         const file = brandIcon(brand, urlPath);
         if (file === null) return next();
         res.setHeader("Content-Type", ICONS[urlPath]!);
@@ -201,6 +228,10 @@ function brandFilesPlugin(brand: Brand): Plugin {
       }),
     writeBundle(options) {
       if (!options.dir) return;
+      NodeFS.writeFileSync(
+        NodePath.join(options.dir, MANIFEST.slice(1)),
+        brandManifest(readManifest(), brand),
+      );
       for (const urlPath of Object.keys(ICONS)) {
         const file = brandIcon(brand, urlPath);
         if (file !== null) NodeFS.copyFileSync(file, NodePath.join(options.dir, urlPath.slice(1)));

@@ -3,7 +3,7 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-import { brandHtml, readBrand } from "../vite/brand";
+import { brandHtml, brandManifest, readBrand } from "../vite/brand";
 
 const studioBrand = NodePath.join(import.meta.dirname, "..", "..", "..", "brand");
 const indexHtml = NodeFS.readFileSync(
@@ -37,6 +37,16 @@ describe("brand plugin", () => {
     expect(html).toContain('html.dark:not([data-theme-id]), html.dark[data-theme-id=""]');
     expect(html).toContain("--primary: oklch(0.205 0 0);");
     expect(html).toContain("--ring: #2c7197;");
+  });
+
+  it("adds to a Home Screen as Stark, opening on its projects", () => {
+    const own = JSON.stringify({ name: "T3 Code", start_url: "/", display: "standalone" });
+    expect(JSON.parse(brandManifest(own, readBrand(studioBrand)!))).toMatchObject({
+      name: "Stark",
+      short_name: "Stark",
+      start_url: "/projects",
+      display: "standalone",
+    });
   });
 
   it("lays Stark out as a workbench and gives it hardware starters", () => {

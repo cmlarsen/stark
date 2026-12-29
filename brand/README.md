@@ -12,7 +12,8 @@ applies it):
   user picks keeps its own colors.
 - `splash.svg`: the loading splash, text-to-cad's animated build of its mark.
 - `mark.svg`: the mark beside the app's name, in place of the T3 wordmark.
-- `favicon*`, `apple-touch-icon.png`, `app-icon.png`: browser icons and the desktop dock icon.
+- `favicon*`, `apple-touch-icon.png`, `icon-*.png`, `app-icon.png`: browser and Home Screen icons, and
+  the desktop dock icon.
 - `mobile/`: the phone app's icons and splash. `app-icon.icon` is the iOS icon, light and dark;
   `widget-mark.svg` and the Android monochrome and notification icons are the mark in one color.
 

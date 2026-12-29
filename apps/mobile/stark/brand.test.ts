@@ -24,7 +24,7 @@ const brand = (code: string, file: string) =>
 it.each([
   ["names Stark in the app's own text", APP_FILE, `f({ product: "T3 Code" });`, "Stark"],
   ["reads text wrapped over lines", APP_FILE, "<Text>to T3\n  Code now</Text>;", "to Stark now"],
-  ["rewords translated package text", PACKAGE_FILE, `msg("Read a T3 thread");`, "a Stark thread"],
+  ["rewords translated package text", PACKAGE_FILE, `msg("Read a T3 thread");`, "a Stark chat"],
   ["fills templates", PACKAGE_FILE, "gt(`Open T3 Code`);", "Open Stark"],
 ])("%s", (_name, file, code, expected) => {
   expect(brand(code, file)).toContain(expected);
@@ -32,7 +32,7 @@ it.each([
 
 it("keeps the package keys that match what the server sends", () => {
   expect(brand(`[["Read a T3 thread", msg("Read a T3 thread")]];`, PACKAGE_FILE)).toBe(
-    `[["Read a T3 thread", msg("Read a Stark thread")]];`,
+    `[["Read a T3 thread", msg("Read a Stark chat")]];`,
   );
 });
 

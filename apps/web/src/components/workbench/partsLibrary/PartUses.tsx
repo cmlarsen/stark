@@ -13,7 +13,7 @@ export function PartUses(props: {
   readonly uses: StudioLibraryPart["uses"];
 }) {
   const { cards } = useProjectList(props.environmentId);
-  const openProject = useOpenProject();
+  const openProject = useOpenProject(props.environmentId);
   const { show, close } = useLibraryDialogStore();
   const opens = (use: StudioLibraryPart["uses"][number]) => {
     if (use.in === "library") return () => show({ kind: "part", id: use.id });

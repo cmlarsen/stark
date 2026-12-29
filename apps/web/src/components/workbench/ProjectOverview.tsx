@@ -12,7 +12,7 @@ import { type ReactNode, useRef, useState } from "react";
 import type { ComposerHandleRef } from "~/composerHandleContext";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { cn } from "~/lib/utils";
-import { useRightPanelStore } from "~/rightPanelStore";
+import { showChat as bringChat } from "./overviewPanel";
 import { useThreadShellsForProjectRefs } from "~/state/entities";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -568,7 +568,7 @@ export function ProjectOverview(props: {
       ),
     ),
   );
-  const showChat = () => useRightPanelStore.getState().setMaximized(props.threadRef, false);
+  const showChat = () => bringChat(props.threadRef);
   // The lead part as its folder's parts have it, with its checks and what was made from it.
   const lead = (() => {
     const found = leadPartOf(folders);

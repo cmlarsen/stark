@@ -43,6 +43,7 @@ import { useStudioTabFileMenu } from "./studioRightPanelTabs";
 import { frontTab, useShowWaitingChat } from "./overviewPanel";
 import { PartContextStrip } from "./PartContextStrip";
 import { ChatTitleRow } from "./ChatTitleRow";
+import { PhoneBar } from "./PhoneBar";
 import { PendingStart } from "./PendingStart";
 import { plainFailure, TRY_AGAIN_PROMPT } from "./plainFailure";
 import { ProjectPage } from "./ProjectPage";
@@ -356,6 +357,12 @@ export function useStudioChatView(input: {
             thread={activeThread ?? null}
           />
           {activeThread ? <ChatTitleRow title={activeThread.title} /> : null}
+          <PhoneBar
+            threadRef={activeThreadRef}
+            folder={activeWorkspaceRoot ?? null}
+            waiting={input.pendingRequestId !== null}
+            working={input.runningRunId !== null}
+          />
         </>
       ) : null,
     timelineProps: engineeringInterface ? { onTryAgain: onTryAgainStable } : {},
@@ -388,7 +395,9 @@ export function useStudioChatView(input: {
                 threadRef={activeThreadRef}
                 mutationId={input.workspaceMutationId}
                 chatBusy={chatBusy}
-                sendMessage={input.sendAppMessage}
+                sendMessage={
+                  isServerThread ? input.sendAppMessage : sendAppMessageThroughComposerStable
+                }
               />
             ),
           }

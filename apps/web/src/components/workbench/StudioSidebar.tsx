@@ -1,4 +1,4 @@
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { useLocation, useParams } from "@tanstack/react-router";
@@ -28,7 +28,7 @@ import { ChatStandingMark } from "./ChatStandingMark";
 import { projectOpen, useChatScopeStore } from "./chatScope";
 import { noProjectChats, useNoProjectFolder } from "./freeformChat";
 import { useOpenWorkspaceStore } from "./openWorkspace";
-import { overviewStanding, showOverview } from "./overviewPanel";
+import { overviewStanding, showChat, showOverview } from "./overviewPanel";
 import { useProjectMenu } from "./ProjectMenu";
 import type { ListedProject } from "./projectList";
 import {
@@ -265,7 +265,9 @@ function ProjectRow(props: {
               aria-label={`New chat in ${entry.name}`}
               onClick={() => {
                 if (isMobile) setOpenMobile(false);
-                void handleNewThread(scopeProjectRef(folder.environmentId, folder.id));
+                void handleNewThread(scopeProjectRef(folder.environmentId, folder.id)).then(
+                  (made) => made && showChat(scopeThreadRef(folder.environmentId, made.threadId)),
+                );
               }}
               className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >

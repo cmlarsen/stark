@@ -8,6 +8,7 @@ import {
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "~/rightPanelStore";
+import { phonePlace, showPhoneChat, usePhoneChat } from "./phonePlace";
 import { setSimpleView } from "./simpleView";
 
 /**
@@ -105,15 +106,18 @@ export function frontTab(
 
 /**
  * A chat picked to read (in the sidebar, in Cmd+K): its panel steps back beside it. Each chat keeps
- * its own panel, so one whose Overview was left across the window would otherwise open hidden.
+ * its own panel, so one whose Overview was left across the window would otherwise open hidden. On a
+ * phone it comes in front.
  */
 export function showChat(threadRef: ScopedThreadRef): void {
   useRightPanelStore.getState().setMaximized(threadRef, false);
+  showPhoneChat(scopedThreadKey(threadRef));
 }
 
 /**
  * The open chat the agent is waiting on (an approval, a question): it steps back beside its panel,
  * where its composer asks, once for each request. Spreading the panel again while it waits stays so.
+ * On a phone a model or the Print page on screen stays: the bar says the chat waits.
  */
 export function useShowWaitingChat(
   threadRef: ScopedThreadRef | null,
@@ -124,6 +128,14 @@ export function useShowWaitingChat(
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- unmaximizes the panel store once per new pending request the server reports
   useEffect(() => {
     if (environmentId === null || threadId === null || requestId === null) return;
-    showChat(scopeThreadRef(environmentId, threadId));
+    const ref = scopeThreadRef(environmentId, threadId);
+    const panels = useRightPanelStore.getState();
+    const place = phonePlace({
+      chatInFront: usePhoneChat.getState().front === scopedThreadKey(ref),
+      panelOpen: selectThreadRightPanelState(panels.byThreadKey, ref).isOpen,
+      surface: selectActiveRightPanelSurface(panels.byThreadKey, ref),
+    });
+    if (place === "model" || place === "print") panels.setMaximized(ref, false);
+    else showChat(ref);
   }, [environmentId, threadId, requestId]);
 }

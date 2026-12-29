@@ -1,5 +1,6 @@
 import type { ComposerHandleRef } from "~/composerHandleContext";
 import { toastManager } from "../ui/toast";
+import { showPhoneChat } from "./phonePlace";
 
 /**
  * Whether a job handed to the chat sends at once: it does into an empty composer; into a draft the
@@ -10,14 +11,13 @@ export function sendsAtOnce(draft: string): boolean {
 }
 
 /**
- * Hands a job to a chat (New, the Toolbox, ⌘K, the Overview): written into its composer, which
- * sends it once it holds it, unless the composer held a draft (`sendsAtOnce`). While the agent
- * waits on a question, the job is the answer to it. A chat that can't take it now (an approval
- * waiting, a question with only its own answers) says so rather than dropping the press.
+ * Hands a job to a chat, which sends it at once unless its composer held a draft (`sendsAtOnce`). A
+ * chat that can't take it now (an approval, a question with only its own answers) says so.
  */
 export function handToChat(composerRef: ComposerHandleRef, prompt: string): void {
   const composer = composerRef.current;
   if (composer === null) return;
+  showPhoneChat();
   const send = sendsAtOnce(composer.readSnapshot().value);
   if (!composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: true })) {
     toastManager.add({

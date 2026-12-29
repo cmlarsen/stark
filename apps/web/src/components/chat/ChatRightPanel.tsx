@@ -1,4 +1,6 @@
 import { useChatPanelInlineSize } from "../workbench/useWorkbenchPanelSize";
+import { PhonePanel } from "../workbench/PhonePanel";
+import { usePhoneLayout } from "../workbench/phonePlace";
 import { RightPanelSheet } from "../RightPanelSheet";
 import { RightPanelTabs, type RightPanelTabsProps } from "../RightPanelTabs";
 
@@ -32,6 +34,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     container: workspaceLayoutElement,
     widthStorageKey,
   });
+  if (usePhoneLayout()) return <PhonePanel {...tabs} layoutControls={layoutControls} />;
   if (!sheet) {
     return <RightPanelTabs {...tabs} mode="inline" maximized={maximized} inlineSize={inlineSize} />;
   }

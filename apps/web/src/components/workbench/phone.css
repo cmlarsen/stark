@@ -1,0 +1,112 @@
+:root {
+  --studio-phone-foot: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+}
+
+/* Clear of the home indicator. */
+[data-studio-phone-bar] {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* The keyboard takes the bar's place while it is up. */
+[data-studio-phone-keyboard] [data-studio-phone-bar] {
+  display: none;
+}
+
+/* The chat box stands above the phone's bar. */
+[data-chat-column]:has([data-studio-phone-bar]) {
+  padding-bottom: var(--studio-phone-foot);
+}
+
+/* The bar already clears the home indicator, so the chat box leaves no second gap for it, and no
+   message shows between the two. */
+[data-chat-column]:has([data-studio-phone-bar]) [data-chat-composer-overlay] {
+  background: linear-gradient(to top, var(--background) calc(100% - 1.5rem), transparent);
+
+  & [class*="safe-area-inset-bottom"] {
+    height: 0.5rem;
+  }
+}
+
+/* With the keyboard up the chat keeps its room for the message and what it answers. */
+[data-studio-phone-keyboard] [data-chat-column] [data-studio-chat-title] {
+  display: none;
+}
+
+/* The phone names the open tab in its own top bar. */
+[data-studio-phone-panel] [data-right-panel-tabbar] {
+  display: none;
+}
+
+/* A kept surface asks to be visible itself, so hiding the panel behind the chat hides it by name. */
+[data-studio-phone-panel][inert] [data-studio-surface] {
+  visibility: hidden;
+}
+
+/* Under the panel the chat takes no press and no focus; its bar stays. */
+[data-chat-column]:has(~ [data-studio-phone-panel]:not([inert])) > :not([data-studio-phone-bar]) {
+  visibility: hidden;
+}
+
+/* An agent's question and its answers scroll as one, in the room the chat has left above its box. */
+[data-chat-column]:has([data-studio-phone-bar]) [data-pending-user-input-toggle] + * {
+  max-height: max(5rem, calc(100dvh - var(--studio-phone-foot) - 16rem - env(safe-area-inset-top)));
+  overflow-y: auto;
+
+  & [class*="max-h-"] {
+    max-height: none;
+  }
+}
+
+/* On its side a phone is short: the chat drops its title and the question takes that room. */
+@media (max-height: 500px) {
+  :root {
+    --studio-phone-foot: calc(2.5rem + 1px + env(safe-area-inset-bottom));
+  }
+
+  [data-studio-phone-bar] > button {
+    flex-direction: row;
+    height: 2.5rem;
+  }
+
+  [data-chat-column]:has([data-studio-phone-bar]) [data-testid="composer-editor"] {
+    min-height: calc(1lh + 0.5rem);
+  }
+
+  [data-chat-column]:has([data-studio-phone-bar]) [data-studio-chat-title] {
+    display: none;
+  }
+
+  [data-chat-column]:has([data-studio-phone-bar]) [data-pending-user-input-toggle] + * {
+    max-height: max(5rem, calc(100dvh - var(--studio-phone-foot) - 13rem));
+  }
+}
+
+[data-chat-column]:has([data-studio-phone-bar]) [data-chat-header] {
+  background: var(--background);
+}
+
+/* The panel's bar holds the focus an opened panel is given, and nobody asked to see that. */
+[data-studio-phone-panel] > [data-workspace-focus-default]:focus {
+  outline: none;
+}
+
+/* An approval's answers are sized for a finger, and apart, so neither is pressed for the other. */
+[data-chat-column]:has([data-studio-phone-bar]) [data-v2-item-type="approval_request"] button {
+  min-height: 2.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* The approval's standing takes a line of its own, and its answers the next one together. */
+[data-chat-column]:has([data-studio-phone-bar])
+  [data-v2-item-type="approval_request"]
+  :has(> button) {
+  & > .text-warning {
+    flex-basis: 100%;
+  }
+
+  & > [aria-hidden] {
+    display: none;
+  }
+}

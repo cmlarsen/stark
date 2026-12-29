@@ -1,3 +1,4 @@
+import { showPhonePanel } from "../phonePlace";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useEffect } from "react";
 import { create } from "zustand";
@@ -121,5 +122,7 @@ export function frontSelectView(threadKey: string, file: string | null): void {
   const panels = useRightPanelStore.getState();
   const state = selectThreadRightPanelState(panels.byThreadKey, ref);
   const tab = openPartTab(state.surfaces, file);
-  if (tab !== null && tab.id !== state.activeSurfaceId) panels.activateSurface(ref, tab.id);
+  if (tab === null) return;
+  showPhonePanel();
+  if (tab.id !== state.activeSurfaceId) panels.activateSurface(ref, tab.id);
 }

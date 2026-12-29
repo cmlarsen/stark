@@ -60,7 +60,9 @@ function LooseFolderRow(props: {
         className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left outline-none transition-colors duration-150 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <FolderIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="shrink-0 text-sm font-medium text-foreground">{props.folder.title}</span>
+        <span className="min-w-0 truncate text-sm font-medium text-foreground">
+          {props.folder.title}
+        </span>
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           {props.folder.workspaceRoot}
         </span>

@@ -44,6 +44,7 @@ import {
   stagedPluginViewHtml,
   stagedPluginViewOrigin,
 } from "./pluginViewHost";
+import { usePhoneLayout } from "../workbench/phonePlace";
 import { setSimpleView, useSimpleView, viewerEditLayout } from "../workbench/simpleView";
 import { sendsWithoutAsking } from "./sendWithoutAsking";
 import {
@@ -52,6 +53,7 @@ import {
   useViewerEditState,
   type ViewerEditState,
 } from "../workbench/viewerEditState";
+import { toastManager } from "../ui/toast";
 import { modelsChanged } from "../workbench/useFolderModels";
 import {
   takeViewerFocus,
@@ -282,6 +284,7 @@ export function PluginViewFrame(props: {
   );
   // How the mouse moves the view, from this device's Settings, Engineering.
   const viewerControls = useViewerControls();
+  const comments = usePhoneLayout();
   const live = {
     theme,
     size,
@@ -293,6 +296,7 @@ export function PluginViewFrame(props: {
     working,
     openChatFile,
     viewerControls,
+    comments,
   };
   const latest = useRef(live);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed props and state to the long-lived MCP App host, which reads them asynchronously
@@ -343,6 +347,7 @@ export function PluginViewFrame(props: {
         "studio/select": current.select,
         "studio/working": current.working,
         "studio/viewerControls": current.viewerControls,
+        "studio/comments": current.comments,
       } as McpAppHostContext;
     };
     const call = async (
@@ -429,6 +434,8 @@ export function PluginViewFrame(props: {
         });
         if (!atItsPress) await ask(`Send this message from ${current.title}?\n${text}`);
         await send(text);
+        if (latest.current.comments)
+          toastManager.add({ type: "success", title: "Comment sent", timeout: 2000 });
       },
       updateModelContext: async (context) => {
         const add = latest.current.props.onAddContext;
@@ -553,7 +560,7 @@ export function PluginViewFrame(props: {
   useEffect(() => {
     hostRef.current?.updateHostContext();
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Context changes trigger a resend.
-  }, [theme, size, editLayout, focus, select, working, viewerControls]);
+  }, [theme, size, editLayout, focus, select, working, viewerControls, comments]);
 
   const reload = () => {
     setClosed(false);
@@ -591,24 +598,15 @@ export function PluginViewFrame(props: {
           <Spinner />
         </div>
       ) : (
-        <>
-          {"srcdoc" in frame ? (
-            // Outside the desktop app a view has no origin of its own, so views that start
-            // workers from blob: URLs (the CAD viewer does) fail to load their content.
-            <p className="text-muted-foreground border-b px-3 py-1.5 text-xs">
-              If this view stays blank, open it in the {APP_BASE_NAME} desktop app.
-            </p>
-          ) : null}
-          <iframe
-            ref={frameRef}
-            aria-label={target.title}
-            data-view-key={props.editStateKey}
-            className="block min-h-0 w-full flex-1 border-0"
-            style={{ colorScheme: theme.appearance }}
-            sandbox={"src" in frame ? PLUGIN_VIEW_STAGED_SANDBOX : PLUGIN_VIEW_SRCDOC_SANDBOX}
-            {...("src" in frame ? { src: frame.src } : { srcDoc: frame.srcdoc })}
-          />
-        </>
+        <iframe
+          ref={frameRef}
+          aria-label={target.title}
+          data-view-key={props.editStateKey}
+          className="block min-h-0 w-full flex-1 border-0"
+          style={{ colorScheme: theme.appearance }}
+          sandbox={"src" in frame ? PLUGIN_VIEW_STAGED_SANDBOX : PLUGIN_VIEW_SRCDOC_SANDBOX}
+          {...("src" in frame ? { src: frame.src } : { srcDoc: frame.srcdoc })}
+        />
       )}
     </div>
   );

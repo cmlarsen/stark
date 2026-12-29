@@ -19,10 +19,11 @@ export const WORKBENCH_MIN_WIDTH = 360;
 
 /**
  * When the panel leaves the row for a sheet over the chat: only where the dock and the viewer no
- * longer fit side by side at their floors, not at T3's 980px, which covered half the chat.
+ * longer fit side by side at their floors, not at T3's 980px, which covered half the chat. A phone
+ * on its side is wide enough but too short: a question and the chat box do not fit in the dock.
  */
 export const RIGHT_PANEL_SHEET_MEDIA_QUERY = WORKBENCH_LAYOUT
-  ? `(max-width: ${CHAT_DOCK_MIN_WIDTH + WORKBENCH_MIN_WIDTH - 1}px)`
+  ? `(max-width: ${CHAT_DOCK_MIN_WIDTH + WORKBENCH_MIN_WIDTH - 1}px), (max-height: 500px) and (pointer: coarse)`
   : RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY;
 
 /** The dock's width in a row this wide, between its floor and what leaves the viewer its floor. */

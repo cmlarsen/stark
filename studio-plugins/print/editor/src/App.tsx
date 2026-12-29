@@ -292,9 +292,9 @@ export function App({ bridge }: { readonly bridge: Bridge }) {
       <section className="stage">
         <div className="canvas" ref={holder} />
         {state !== null && !state.model && <p className="empty">No part selected</p>}
-        {state?.slicing && (
+        {(state === null || state.slicing) && (
           <p className="working" role="status">
-            Slicing…
+            {state === null ? "Loading…" : "Slicing…"}
           </p>
         )}
         {preview && (

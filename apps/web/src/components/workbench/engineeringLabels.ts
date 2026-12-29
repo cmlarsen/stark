@@ -242,7 +242,7 @@ export function engineeringStepLabel(command: string): StepLabel {
   return { done: "Modified the design", doing: "Modifying the design" };
 }
 
-/** The CAD viewer's and the Print page's tools, by their name after any server or plugin prefix. */
+/** The CAD viewer's, the Print page's and the parts library's tools, by their name after any server or plugin prefix. */
 const PLUGIN_TOOLS: Readonly<Record<string, StepLabel>> = {
   cad_view: { done: "Viewed the model", doing: "Viewing the model" },
   cad_show: { done: "Showed the model", doing: "Showing the model" },
@@ -253,6 +253,19 @@ const PLUGIN_TOOLS: Readonly<Record<string, StepLabel>> = {
   cad_screenshot: {
     done: "Captured an image of the model",
     doing: "Capturing an image of the model",
+  },
+  library_search: {
+    done: "Searched the parts library",
+    doing: "Searching the parts library",
+  },
+  library_insert: { done: "Inserted a library part", doing: "Inserting a library part" },
+  library_hardware: {
+    done: "Inserted standard hardware",
+    doing: "Inserting standard hardware",
+  },
+  library_add: {
+    done: "Added a part to the parts library",
+    doing: "Adding a part to the parts library",
   },
   print_open: { done: "Opened the Print page", doing: "Opening the Print page" },
   print_options: { done: "Read the print presets", doing: "Reading the print presets" },
@@ -268,7 +281,7 @@ const PLUGIN_TOOLS: Readonly<Record<string, StepLabel>> = {
  * `cad.cad_show`) or the title made from it ("text to cad cad show").
  */
 export function engineeringToolLabel(tool: string | null | undefined): StepLabel | null {
-  const name = /(?:^|[.:\s]|__)((?:cad|print)[_\s][a-z]+)$/i
+  const name = /(?:^|[.:\s]|__)((?:cad|print|library)[_\s][a-z]+)$/i
     .exec(tool?.trim() ?? "")?.[1]
     ?.toLowerCase()
     .replace(/\s/, "_");

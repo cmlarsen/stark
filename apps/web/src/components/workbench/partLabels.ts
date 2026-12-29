@@ -2,12 +2,12 @@ import { formatRelativeTimeLabel } from "~/timestampFormat";
 
 import type { PartBuild } from "./partContext";
 
-/** The last build in words: "Building", "Build failed", "Built 3m ago", "Saved 3m ago". */
+/** The last build in words: "Building…", "Build failed", "Built 3m ago", "Saved 3m ago". */
 export function buildLabel(build: PartBuild | null): { text: string; failed: boolean } | null {
   if (build === null) return null;
   switch (build.state) {
     case "building":
-      return { text: "Building", failed: false };
+      return { text: "Building…", failed: false };
     case "failed":
       return { text: "Build failed", failed: true };
     case "built":

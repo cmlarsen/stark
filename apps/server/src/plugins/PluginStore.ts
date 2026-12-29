@@ -885,8 +885,8 @@ export const withClaudePlugins = <
         ),
       );
 
-/** Codex's `skills/extraRoots/set`: the skills folders of every enabled plugin. */
-export const codexSkillRoots = (
+/** The skills folders of every enabled plugin. */
+export const pluginSkillRoots = (
   store: Option.Option<PluginStore["Service"]>,
 ): Effect.Effect<ReadonlyArray<string>> =>
   Option.isNone(store)

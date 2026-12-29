@@ -55,7 +55,8 @@ export function createBridge() {
       const waiting = pending.get(String(message.id));
       if (waiting === undefined) return;
       pending.delete(String(message.id));
-      if (message.error) waiting.reject(new Error(message.error.message ?? "The host refused"));
+      if (message.error)
+        waiting.reject(new Error(message.error.message ?? "Cannot complete request."));
       else waiting.resolve(message.result);
       return;
     }
@@ -91,7 +92,7 @@ export function createBridge() {
           .map((item) => item.text ?? "")
           .join(" ")
           .trim();
-        throw new Error(text || `${name} failed`);
+        throw new Error(text || "Cannot complete request.");
       }
       return result.structuredContent as T;
     },

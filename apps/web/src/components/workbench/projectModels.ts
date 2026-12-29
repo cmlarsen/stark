@@ -1,5 +1,5 @@
 import { humanName } from "./partNames";
-import { classifyProjectFile, inReferenceFolder, type ProjectFile } from "./projectFiles";
+import { classifyProjectFile, partsGroup, type ProjectFile } from "./projectFiles";
 
 /**
  * A cadgen 0.8 model of a project's folder: a part script's `@model`, as the engine's registry
@@ -59,7 +59,7 @@ export function byLatest(a: ProjectFile, b: ProjectFile): number {
 /**
  * A model as the project lists a part: by its document id (`path`), named as the engine names it,
  * filed in its script's folder under the script's name, so the checks run on it (named after its
- * script, as cadgen names a model's outputs) find it. One in a folder of bought parts is a reference part.
+ * script, as cadgen names a model's outputs) find it. Its folder says whose it is (`partsGroup`).
  */
 export function modelProjectFile(model: ProjectModel): ProjectFile {
   const segments = model.script.split("/");
@@ -70,7 +70,7 @@ export function modelProjectFile(model: ProjectModel): ProjectFile {
     name,
     title: humanName(model.name),
     folder,
-    group: inReferenceFolder(folder) ? "Reference parts" : "CAD",
+    group: partsGroup(folder),
     kind: model.kind,
     document: model.id,
     script: model.script,

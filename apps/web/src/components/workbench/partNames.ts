@@ -76,6 +76,8 @@ export function humanName(stem: string): string {
   const standard = standardPartName(stem);
   if (standard !== null) return standard;
   const words = stem
+    // The parts library's own marks (`lib_servo`, `lib_servo.0a1b2c3d4e5f.step`), no part of the name.
+    .replace(/^lib_(.+?)(?:\.[0-9a-f]{12})?$/, "$1")
     .replace(/([a-z]{2})([A-Z])/g, "$1 $2")
     .split(/[\s_.-]+/)
     .filter(Boolean);
@@ -95,7 +97,7 @@ export function humanName(stem: string): string {
 }
 
 /**
- * A bought part named by its standard and size as `$standard-parts` names its script,
+ * A third-party part named by its standard and size as `$standard-parts` names its script,
  * `iso4017_m8x16` or `iso7380_1_m4x10`, as the standard prints it: "ISO 4017 M8×16",
  * "ISO 7380-1 M4×10". Null for any other name.
  */

@@ -3,6 +3,7 @@ import { isDocumentId } from "@t3tools/client-runtime/state/pluginFollow";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { create } from "zustand";
 
+import { useComposerHandleContext } from "~/composerHandleContext";
 import { buildErrorLine } from "./buildErrorLine";
 import { toastManager } from "../ui/toast";
 import { buildPart } from "./newPart";
@@ -11,7 +12,8 @@ import type { ProjectModel } from "./projectModels";
 import { useViewerWorkingStore } from "./references/viewerWorking";
 import { knownModelScript, modelsChanged } from "./useFolderModels";
 import { restoreVersion, useCadService, usePartVersions } from "./useVersions";
-import { type PartVersion, plainRestoreError } from "./versions";
+import { type PartVersion, plainRestoreError, restoredNote } from "./versions";
+import { addRestoredNote } from "./viewContext";
 
 const LOG_KEY = "studio:restores";
 /** A part's restores kept: far more than anyone steps back through. */
@@ -96,7 +98,8 @@ export interface UsePartHistory extends PartHistory {
 /**
  * A part's versions and where it stands among them, and the one way to go to another: the toolbar's
  * Undo, Redo and Versions, a reply's Changes and the Overview's Versions all restore through this,
- * so each sees what the others did. No question first, since what was on disk is kept as a version.
+ * so each sees what the others did and the agent is told once. No question first, since what was on
+ * disk is kept as a version.
  */
 export function usePartHistory(input: {
   readonly threadRef: ScopedThreadRef;
@@ -106,6 +109,7 @@ export function usePartHistory(input: {
 }): UsePartHistory {
   const { threadRef, folder, path } = input;
   const post = useCadService(threadRef);
+  const composerRef = useComposerHandleContext();
   const key = path === null ? "" : partHistoryKey(folder, path);
   const records = useRestoreLog((store) => store.log[key] ?? NONE);
   const restoring = useRestoreLog((store) => store.restoring);
@@ -123,8 +127,7 @@ export function usePartHistory(input: {
   const restore: UsePartHistory["restore"] = async (to, kind, label) => {
     const log = useRestoreLog.getState();
     if (post === null || path === null || log.restoring) return false;
-    log.start();
-    try {
+    const putBack = async () => {
       const result = await restoreVersion(post, { folder, path, version: to.id });
       if ("error" in result) {
         toastManager.add({
@@ -135,6 +138,8 @@ export function usePartHistory(input: {
         return false;
       }
       log.add(key, { time: Date.now() / 1000, to: to.id, kind });
+      const note = restoredNote(label, result.restored, kind);
+      if (note !== null) addRestoredNote(composerRef?.current ?? null, note);
       // The 3D view shows the script's last build. The CAD service builds a script it sees change,
       // but not one that changes back before that build ends, so the build is asked for here.
       const script = result.restored.find((file) => /\.py$/i.test(file));
@@ -152,9 +157,9 @@ export function usePartHistory(input: {
         });
       }
       return true;
-    } finally {
-      log.finish();
-    }
+    };
+    log.start();
+    return putBack().finally(log.finish);
   };
   return {
     ...partHistory(versions ?? [], records),

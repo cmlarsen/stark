@@ -231,6 +231,7 @@ export const AntigravityDriver: ProviderDriver<
         auth,
         userHome,
         tempDirectory: directories.runtimeTemp,
+        extraSkillRoots: host.pluginSkillRoots ? yield* host.pluginSkillRoots : [],
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
@@ -566,7 +567,10 @@ export const AntigravityDriver: ProviderDriver<
       snapshotForCwd: (cwd) =>
         !enabled
           ? provider.snapshot.getSnapshot
-          : discoverAntigravitySkills({ cwd, userHome }).pipe(
+          : (host.pluginSkillRoots ?? Effect.succeed([])).pipe(
+              Effect.flatMap((extraSkillRoots) =>
+                discoverAntigravitySkills({ cwd, userHome, extraSkillRoots }),
+              ),
               Effect.provideService(FileSystem.FileSystem, fileSystem),
               Effect.provideService(Path.Path, path),
               Effect.flatMap((skills) => provider.snapshotForCwd(cwd, skills)),

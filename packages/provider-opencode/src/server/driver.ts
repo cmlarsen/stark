@@ -277,6 +277,13 @@ export const OpenCodeDriver: ProviderDriver<
     const digest = yield* Digest.Digest;
     const host = yield* ProviderHost.ProviderHost;
     const processEnv = yield* mergeProviderInstanceEnvironment(environment);
+    const resolveProcessEnv = host.pluginSkillRoots
+      ? host.pluginSkillRoots.pipe(
+          Effect.map((skillPaths) =>
+            OpenCodeRuntime.withOpenCodeSkillPaths(processEnv, skillPaths),
+          ),
+        )
+      : Effect.succeed(processEnv);
     const continuationIdentity = defaultProviderContinuationIdentity({
       driverKind: DRIVER_KIND,
       instanceId,
@@ -382,6 +389,7 @@ export const OpenCodeDriver: ProviderDriver<
       serverPassword: effectiveConfig.serverPassword,
       directory: host.paths.cwd,
       environment: processEnv,
+      resolveEnvironment: resolveProcessEnv,
     }).pipe(
       Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, openCodeRuntime),
       Effect.provideService(
@@ -455,6 +463,7 @@ export const OpenCodeDriver: ProviderDriver<
       directory: host.paths.cwd,
       ...(effectiveConfig.serverPassword ? { serverPassword: effectiveConfig.serverPassword } : {}),
       environment: processEnv,
+      resolveEnvironment: resolveProcessEnv,
     });
     const textGeneration = selectOpenCodeRuntimeTextGeneration(
       resolveRuntime,

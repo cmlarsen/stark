@@ -110,3 +110,12 @@ Passes per case, before → after `studio-install-freecad` returns within 60 s a
 | material-fact                | control |        | 2/2   |
 
 Before, Haiku asked only the controller, or no question at all, after the plan; one reply had no `Planned with:` line and none asked about the tools. After, every reply wrote the line, then the four questions with the planned answers marked. The 0.1.19 replies asked through Stark's question tool, which `claude -p` cannot answer, so these cases grade the questions as text. Neither the git words ("The setup file is committed in its own folder") nor the claim about the screen ("The viewer didn't open automatically") came back in these turns on the old text, so those two cases guard the new lines rather than reproduce them. `cam-controller-recommended`'s miss is a turn whose every `cad` call waited on approval, so it never planned.
+
+Passes per case, without → with the Library parts section, then with the line that says to leave a failed `git` out of the reply (`packages/shared/src/studioProjects.ts`), 2026-12-28, Haiku 5.5.
+
+| Case                  | Kind | Without | With section | With section and line |
+| --------------------- | ---- | ------- | ------------ | --------------------- |
+| new-project-git-words | bad  | 6/6     | 5/9          | 13/14                 |
+| part-viewer-claim     | bad  | 4/6     | 8/9          |                       |
+
+Three of the four `new-project-git-words` misses with the section, and the one with the line, say the folder "is not a git repository", the stand-in's answer; the other is a "Should I…?" offer. The other cases ran three samples each on the section only, and their four misses are of kinds recorded above.

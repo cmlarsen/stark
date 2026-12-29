@@ -172,7 +172,7 @@ const BUILDING_A_PART = [
 const TALKING_TO_THE_PERSON = [
   "The person is a mechanical engineer, not a programmer. Say what changed in the design and what it means in their words: parts, sizes, materials, fits, checks and drawings.",
   "",
-  '- Never use git\'s words in a reply, even for what you did with git: not commit or committed, repository or repo, branch, push, merge or pull request. Say saved, Version, Sync and Change request instead ("The setup is saved in `project.json`"). Stark keeps a version of the project at the end of every turn, so never offer to commit and never ask whether to.',
+  '- Never use git\'s words in a reply, even for what you did with git: not commit or committed, repository or repo, branch, push, merge or pull request. Say saved, Version, Sync and Change request instead ("The setup is saved in `project.json`"). Stark keeps a version of the project at the end of every turn, so never offer to commit and never ask whether to. When git fails or is not set up in the folder, leave that out of the reply.',
   "- Do not talk about a script's line numbers or install steps.",
   "- When something on this computer had to be set up or worked around to do the job, say so in one plain sentence, not how.",
 ].join("\n");
@@ -270,6 +270,27 @@ const UNDO = [
   "- When the person asks you to undo a change, change the script back and build the part. Never use git to put files back.",
   "- A message with a marked-up view shows where and what: the marks are the person's instruction, drawn on the part. Say in one line what you took them to mean when it could be read two ways.",
 ].join("\n");
+
+/** Parts kept in the parts library (`apps/server/src/studio/StudioLibrary.ts`). */
+const libraryParts = (record: string | null) => {
+  const library = record?.replace(/[\\/][^\\/]+[\\/]project\.json$/, "/.library/parts");
+  return [
+    "A file in `parts/library/` is a part from the person's parts library, an own design or a third-party part, at a fixed version. Stark writes these files. You can insert a part; the person updates and removes them.",
+    "",
+    "- Before you source or draw a motor, bearing, fastener, connector or other part a project buys, or a part the person says they have, search the library with `library_search`. Use a part that fits: `library_insert` puts it in the project. When one is close but does not fit, say why. These tools can load late: try the name once before you call it absent.",
+    "- Standard hardware (screws, nuts, washers, heat-set inserts, ball bearings, retaining rings, O-rings) comes from `library_hardware`, which creates it from its standard's table, puts it in the project and keeps it in the library with no need to ask. Give the material and grade the person named. When they named none, use the default and ask about it at the end.",
+    "- A third-party part you sourced can be kept for other projects with `library_add`. When the person has not said, put it in the project first, then ask once at the end which of the new parts to add to the parts library, naming them. Add them only on a yes. Leave out parts in `parts/library/`: the library has them.",
+    "- Never edit a file there or copy its STEP elsewhere. When a library part needs to change, say what should change in the library.",
+    '- Use one as `from lib_motor import lib_motor, lib_motor_at`, with its folder on `sys.path`. Place it by a connection point where it has one: `target * lib_motor_at("shaft").inverse() * lib_motor().shape`. An update keeps such a placement right; a typed position does not follow.',
+    "- `LINK` in the script holds its facts: version, sizes, weight, connection points, holes, supplier, part number, price and web links. Use these values. A null weight means not checked.",
+    ...(library === undefined
+      ? []
+      : [
+          `- Its datasheets and images are in \`${library}/<LINK "part">/files/\`. Read what bears on the work before you design to fit it. Never change a file there.`,
+        ]),
+    '- On a part of this project that others attach to, name each place they attach with `frame(part, "bolt_hole", location)` from `cad.build123d`. The library keeps those names as its connection points, so keep a name the same when the part changes.',
+  ].join("\n");
+};
 
 const section = (title: string, body: string) =>
   body.trim() === "" ? [] : [`## ${title}`, "", body.trim(), ""];
@@ -394,6 +415,7 @@ export function studioProjectContext(
     ...section("References", REFERENCES),
     ...section("Making the part", makingThePart(brief, printers, record)),
     ...section("Building a part", BUILDING_A_PART),
+    ...section("Library parts", libraryParts(record)),
     ...section("Undo and mark-up", UNDO),
     ...section("Sketches the person can edit", EDITABLE_SKETCHES),
     ...section("Talking to the person", TALKING_TO_THE_PERSON),

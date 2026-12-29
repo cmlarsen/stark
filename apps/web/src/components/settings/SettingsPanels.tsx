@@ -114,7 +114,7 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
-import { reportProblemUrl } from "./reportProblem";
+import { openProblemReport } from "../workbench/problemReportStore";
 import {
   STUDIO_REPOSITORY,
   STUDIO_USAGE_DATA,
@@ -2566,25 +2566,10 @@ export function AboutSettingsPanel() {
         ) : null}
         <SettingsRow
           {...setting("report-problem")}
-          description={gt("Open a GitHub issue prefilled with version and system details.")}
+          description={gt("File a GitHub issue with app details and attached files.")}
           control={
-            <Button
-              render={
-                <a
-                  href={reportProblemUrl({
-                    appName: APP_BASE_NAME,
-                    version: APP_VERSION,
-                    textToCadVersion: includedTextToCad,
-                    platform: environment?.serverConfig?.environment.platform ?? null,
-                  })}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                />
-              }
-              size="sm"
-              variant="outline"
-            >
-              <T>Report a problem</T>
+            <Button size="sm" variant="outline" onClick={openProblemReport}>
+              <T>Report a problem…</T>
             </Button>
           }
         />

@@ -13,6 +13,10 @@ describe("studioNavSection", () => {
     expect(studioNavSection("/library/examples/phone-stand")).toBe("library");
   });
 
+  it("places the parts library", () => {
+    expect(studioNavSection("/parts")).toBe("parts");
+  });
+
   it("places Trash", () => {
     expect(studioNavSection("/trash")).toBe("trash");
   });

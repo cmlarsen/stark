@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
+import { openCodePermissionRules } from "./adapter.ts";
 
 describe("resolveOpenCodeServerPassword", () => {
   it("uses the settings password when local settings and environment differ", () => {
@@ -49,4 +50,60 @@ describe("verifyOpenCodeServerVersion", () => {
       expect(error.detail).toContain("v1.14.18 is too old");
     }),
   );
+});
+
+describe("withOpenCodeSkillPaths", () => {
+  it("merges plugin skill paths into OPENCODE_CONFIG_CONTENT without dropping existing config", () => {
+    const empty = OpenCodeRuntime.withOpenCodeSkillPaths({}, ["/plugins/cad/skills"]);
+    expect(JSON.parse(empty.OPENCODE_CONFIG_CONTENT ?? "")).toEqual({
+      skills: { paths: ["/plugins/cad/skills"] },
+    });
+
+    const merged = OpenCodeRuntime.withOpenCodeSkillPaths(
+      {
+        OPENCODE_CONFIG_CONTENT: JSON.stringify({
+          model: "google/gemini-2.5-pro",
+          skills: { paths: ["/user/skills", "/plugins/cad/skills"] },
+        }),
+      },
+      ["/plugins/cad/skills", "/plugins/jobs/skills"],
+    );
+    expect(JSON.parse(merged.OPENCODE_CONFIG_CONTENT ?? "")).toEqual({
+      model: "google/gemini-2.5-pro",
+      skills: { paths: ["/user/skills", "/plugins/cad/skills", "/plugins/jobs/skills"] },
+    });
+
+    const unchanged = OpenCodeRuntime.withOpenCodeSkillPaths({ FOO: "bar" }, []);
+    expect(unchanged).toEqual({ FOO: "bar" });
+
+    const invalid = OpenCodeRuntime.withOpenCodeSkillPaths(
+      { OPENCODE_CONFIG_CONTENT: "// jsonc comment\n{}" },
+      ["/plugins/cad/skills"],
+    );
+    expect(invalid.OPENCODE_CONFIG_CONTENT).toBe("// jsonc comment\n{}");
+  });
+
+  it("allows external_directory rules for runtimePolicy.additionalDirectories", () => {
+    const rules = openCodePermissionRules({
+      runtimeMode: "approval-required",
+      interactionMode: "default",
+      cwd: "/workspace",
+      additionalDirectories: ["/workspace-cad/", "/stark-projects/rig"],
+    });
+    expect(rules).toContainEqual({
+      permission: "external_directory",
+      pattern: "/workspace-cad",
+      action: "allow",
+    });
+    expect(rules).toContainEqual({
+      permission: "external_directory",
+      pattern: "/workspace-cad/*",
+      action: "allow",
+    });
+    expect(rules).toContainEqual({
+      permission: "external_directory",
+      pattern: "/stark-projects/rig/*",
+      action: "allow",
+    });
+  });
 });

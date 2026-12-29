@@ -182,11 +182,9 @@ export function StudioToolbox(props: {
             ) : (
               <>
                 {part === null ? (
-                  <p className="text-xs text-muted-foreground">
-                    No part is open. Open or import a part to use these tools.
-                  </p>
+                  <p className="text-xs text-muted-foreground">No part open</p>
                 ) : composerRef === null ? (
-                  <p className="text-xs text-muted-foreground">Open a chat to use these tools.</p>
+                  <p className="text-xs text-muted-foreground">No chat open</p>
                 ) : null}
                 {searching ? (
                   found.length === 0 ? (

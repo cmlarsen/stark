@@ -1,5 +1,5 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { PlusIcon } from "lucide-react";
+import { NutIcon, PackageIcon, PlusIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
 import {
@@ -18,6 +18,7 @@ import { STARTS } from "./NewDialog";
 import { useNewDialogStore } from "./newDialogStore";
 import { DISCIPLINES } from "./newTemplates";
 import { useOpenWorkspaceStore } from "./openWorkspace";
+import { useLibraryDialogStore } from "./partsLibrary/libraryDialogStore";
 import { useImportActions } from "./useImportActions";
 import { useOpenFromOverview } from "./useOpenInWorkbench";
 import { useStudioProjectAt } from "./useStudioProjects";
@@ -70,27 +71,47 @@ export function NewTabButton() {
   );
 }
 
-/** Import's two ways in, for the open project: its files copied in, or a scan for new projects. */
+/** A part from the library, and Import's two ways in, for the open project: its files copied in, or a scan for new projects. */
 function ImportItems(props: { readonly threadRef: ScopedThreadRef; readonly folder: string }) {
   const studio = useStudioProjectAt(props.threadRef.environmentId, props.folder);
   const open = useOpenFromOverview(props.threadRef);
   const importer = importIntoProject(props.folder, studio?.project.name ?? "the project", open);
   const scanner = useImportActions();
-  if (importer === null || scanner === null) return null;
   return (
     <>
       <MenuSeparator />
-      <MenuGroup>
-        <MenuGroupLabel>Import</MenuGroupLabel>
-        <MenuItem onClick={() => void importer.pick()}>
-          Choose files or folder…
-          <MenuItemDetail>Copy into {studio?.project.name ?? "project"}</MenuItemDetail>
-        </MenuItem>
-        <MenuItem onClick={scanner.scan}>
-          Scan computer…
-          <MenuItemDetail>Creates new projects</MenuItemDetail>
-        </MenuItem>
-      </MenuGroup>
+      <MenuItem
+        onClick={() => useLibraryDialogStore.getState().show({ kind: "insert", cwd: props.folder })}
+      >
+        <PackageIcon aria-hidden="true" />
+        Insert from library…
+        <MenuItemDetail>Own designs and third-party parts</MenuItemDetail>
+      </MenuItem>
+      <MenuItem
+        onClick={() =>
+          useLibraryDialogStore.getState().show({ kind: "hardware", cwd: props.folder })
+        }
+      >
+        <NutIcon aria-hidden="true" />
+        Insert hardware…
+        <MenuItemDetail>Screws, nuts, washers, bearings</MenuItemDetail>
+      </MenuItem>
+      {importer === null || scanner === null ? null : (
+        <>
+          <MenuSeparator />
+          <MenuGroup>
+            <MenuGroupLabel>Import</MenuGroupLabel>
+            <MenuItem onClick={() => void importer.pick()}>
+              Choose files or folder…
+              <MenuItemDetail>Copy into {studio?.project.name ?? "project"}</MenuItemDetail>
+            </MenuItem>
+            <MenuItem onClick={scanner.scan}>
+              Scan computer…
+              <MenuItemDetail>Creates new projects</MenuItemDetail>
+            </MenuItem>
+          </MenuGroup>
+        </>
+      )}
     </>
   );
 }

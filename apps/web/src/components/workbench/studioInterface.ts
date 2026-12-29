@@ -24,7 +24,7 @@ export const CODE_SURFACE_LABELS: ReadonlySet<string> = new Set([
 ]);
 
 /** What the composer offers in the engineering interface, in place of T3's coding hints. */
-export const ENGINEERING_COMPOSER_PLACEHOLDER = "Describe a change or ask a question";
+export const ENGINEERING_COMPOSER_PLACEHOLDER = "Change or question";
 
 /**
  * The composer's own "/" commands in the engineering interface's words. Its "/" menu there leaves
@@ -36,8 +36,7 @@ export const ENGINEERING_SLASH_DESCRIPTIONS: Readonly<Record<string, string>> = 
 };
 
 /** The composer on a thread that has already run, in place of T3's "send follow-ups". */
-export const ENGINEERING_FOLLOW_UP_PLACEHOLDER =
-  "Ask for a change, a check, or attach a sketch or photo";
+export const ENGINEERING_FOLLOW_UP_PLACEHOLDER = "Change, check, sketch, or photo";
 
 /**
  * Settings sections the engineering interface leaves out of its nav and
@@ -185,6 +184,9 @@ export function useStudioInterface(): StudioInterface {
     () => "code" as const,
   );
 }
+
+/** The interface in use, for code outside React. */
+export const readStudioInterface = (): StudioInterface => current;
 
 /** A chat forked from another, as the engineering interface titles it. */
 export function engineeringForkTitle(title: string): string {

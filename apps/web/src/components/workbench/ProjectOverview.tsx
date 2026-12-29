@@ -61,6 +61,7 @@ import {
 } from "./projectFiles";
 import { PartVersions, type VersionedPart } from "./PartVersions";
 import { ProjectEverything } from "./ProjectEverything";
+import { LinkedParts } from "./partsLibrary/LinkedParts";
 import { ProjectReferences } from "./ProjectReferences";
 import { ProjectSizes } from "./ProjectSizes";
 import { ProjectThreads } from "./ProjectThreads";
@@ -847,6 +848,16 @@ export function ProjectOverview(props: {
           folded={folded.includes("References")}
           onFold={() => toggle("References")}
           onOpen={props.onOpen}
+        />
+      )}
+
+      {props.heading === null ? null : (
+        <LinkedParts
+          environmentId={props.environmentId}
+          cwd={props.heading.cwd}
+          mutationId={props.mutationId}
+          folded={folded.includes("Library parts")}
+          onFold={() => toggle("Library parts")}
         />
       )}
 

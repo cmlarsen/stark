@@ -92,7 +92,9 @@ const refusal = (result: {
   const error = squashAtomCommandFailure(result);
   return new McpAppHostRefusal({
     message:
-      error instanceof Error && error.message.trim() !== "" ? error.message : "Request failed.",
+      error instanceof Error && error.message.trim() !== ""
+        ? error.message
+        : "Cannot complete request. Try again.",
   });
 };
 
@@ -424,7 +426,8 @@ export function PluginViewFrame(props: {
       },
       sendMessage: async (text) => {
         const send = latest.current.props.onSendMessage;
-        if (send === undefined) throw new McpAppHostRefusal({ message: "Messages need a thread." });
+        if (send === undefined)
+          throw new McpAppHostRefusal({ message: "Messages require a chat." });
         const { target: current } = latest.current.props;
         const atItsPress = sendsWithoutAsking({
           studio: hasEngineeringSurfaces(),
@@ -462,7 +465,7 @@ export function PluginViewFrame(props: {
             openFile: async (path: string, options?: { readonly replace?: boolean }) => {
               const open = latest.current.props.onOpenFile;
               if (open === undefined)
-                throw new McpAppHostRefusal({ message: "Files open only beside a thread." });
+                throw new McpAppHostRefusal({ message: "Files open only beside a chat." });
               open(path, options);
             },
           }),

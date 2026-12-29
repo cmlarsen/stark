@@ -689,6 +689,21 @@ as they were.
   T3 projects with their chats (a folder another project holds is kept) and then the record.
   Studio never deletes files on disk: the work folders stay, and so does the project's own
   folder and history in the projects folder, so its id is never reused.
+- **Parts library.** Own designs and third-party parts alike, in `<projects root>/.library/parts/`:
+  numbered versions that never change, each a STEP with its source and measured facts. Links,
+  datasheets, images and prices belong to the part, not to a version. A project holds a copy
+  (`parts/library/lib_<name>.py` and its STEP), so it builds without the library, and an update is
+  always a person's choice. That script ends in a checksum: one edited by hand shows
+  Modified, and an update replaces it but keeps it under Restore previous files. An agent searches the library,
+  inserts a part, creates standard hardware and, on the person's yes, adds a part it sourced (`apps/server/src/mcp/toolkits/partsLibrary/`);
+  it cannot update, remove or trash one. Insert hardware creates a screw, nut or bearing with bd_warehouse the first
+  time one is asked for and reuses that part after (`hardware` in its `part.json`). The sizes come from
+  bd_warehouse's tables by `scripts/studio-hardware-tables.py`, which also corrects the rows known to be wrong.
+  Inch hex cap, button head, flat head and set screws, carriage bolts, nuts and plain washers, which it lacks, are Stark's own table (it still draws the screws), `packages/shared/src/studioHardwareInch.ts`: a row goes in
+  only when two published tables agree on it. The
+  materials each is sold in are `packages/shared/src/studioHardware.ts`. The first ever needs the network, to fetch
+  bd_warehouse. The server side is `apps/server/src/studio/StudioLibrary.ts`; the screens are
+  `components/workbench/partsLibrary/`.
 - **Back up.** A project is already a folder on the Mac with its versions in it; the project's
   menu backs it up somewhere else (`components/workbench/BackupDialog.tsx`). GitHub: a private
   repository the server makes for it, then each backup committed and sent whole by

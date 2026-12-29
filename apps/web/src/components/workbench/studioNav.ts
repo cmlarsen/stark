@@ -1,5 +1,5 @@
 /**
- * Home, Chats, Projects, the Library and Trash are Studio's pages, and a thread or draft is a
+ * Home, Chats, Projects, the Parts library, the Library (the Toolbox) and Trash are Studio's pages, and a thread or draft is a
  * project's workspace. Every other page keeps T3's own, though Settings keeps Studio's sidebar
  * around its sections (`studioPlaces`).
  */
@@ -9,6 +9,7 @@ export type StudioNavSection =
   | "projects"
   | "trash"
   | "library"
+  | "parts"
   | "workspace"
   | "other";
 
@@ -32,6 +33,7 @@ export function studioNavSection(pathname: string): StudioNavSection {
     return "library";
   }
   if (segments.length === 1 && first === "trash") return "trash";
+  if (segments.length === 1 && first === "parts") return "parts";
   if (first === "projects" && segments.length === 1) return "projects";
   if (first === "draft" || first === "new") return "workspace";
   if (first !== undefined && T3_PAGES.has(first)) return "other";

@@ -23,6 +23,7 @@ import { Route as ChatTrashRouteImport } from './routes/_chat.trash'
 import { Route as ChatSettingsRouteImport } from './routes/_chat.settings'
 import { Route as ChatPullRequestsRouteImport } from './routes/_chat.pull-requests'
 import { Route as ChatProjectsRouteImport } from './routes/_chat.projects'
+import { Route as ChatPartsRouteImport } from './routes/_chat.parts'
 import { Route as ChatNewRouteImport } from './routes/_chat.new'
 import { Route as ChatNeedsYouRouteImport } from './routes/_chat.needs-you'
 import { Route as ChatLibraryRouteImport } from './routes/_chat.library'
@@ -132,6 +133,11 @@ const ChatPullRequestsRoute = ChatPullRequestsRouteImport.update({
 const ChatProjectsRoute = ChatProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatPartsRoute = ChatPartsRouteImport.update({
+  id: '/parts',
+  path: '/parts',
   getParentRoute: () => ChatRoute,
 } as any)
 const ChatNewRoute = ChatNewRouteImport.update({
@@ -359,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof ChatLibraryRoute
   '/needs-you': typeof ChatNeedsYouRoute
   '/new': typeof ChatNewRoute
+  '/parts': typeof ChatPartsRoute
   '/projects': typeof ChatProjectsRoute
   '/pull-requests': typeof ChatPullRequestsRoute
   '/settings': typeof ChatSettingsRouteWithChildren
@@ -414,6 +421,7 @@ export interface FileRoutesByTo {
   '/library': typeof ChatLibraryRoute
   '/needs-you': typeof ChatNeedsYouRoute
   '/new': typeof ChatNewRoute
+  '/parts': typeof ChatPartsRoute
   '/projects': typeof ChatProjectsRoute
   '/pull-requests': typeof ChatPullRequestsRoute
   '/settings': typeof ChatSettingsRouteWithChildren
@@ -472,6 +480,7 @@ export interface FileRoutesById {
   '/_chat/library': typeof ChatLibraryRoute
   '/_chat/needs-you': typeof ChatNeedsYouRoute
   '/_chat/new': typeof ChatNewRoute
+  '/_chat/parts': typeof ChatPartsRoute
   '/_chat/projects': typeof ChatProjectsRoute
   '/_chat/pull-requests': typeof ChatPullRequestsRoute
   '/_chat/settings': typeof ChatSettingsRouteWithChildren
@@ -531,6 +540,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/needs-you'
     | '/new'
+    | '/parts'
     | '/projects'
     | '/pull-requests'
     | '/settings'
@@ -586,6 +596,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/needs-you'
     | '/new'
+    | '/parts'
     | '/projects'
     | '/pull-requests'
     | '/settings'
@@ -643,6 +654,7 @@ export interface FileRouteTypes {
     | '/_chat/library'
     | '/_chat/needs-you'
     | '/_chat/new'
+    | '/_chat/parts'
     | '/_chat/projects'
     | '/_chat/pull-requests'
     | '/_chat/settings'
@@ -798,6 +810,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof ChatProjectsRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/parts': {
+      id: '/_chat/parts'
+      path: '/parts'
+      fullPath: '/parts'
+      preLoaderRoute: typeof ChatPartsRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/new': {
@@ -1166,6 +1185,7 @@ interface ChatRouteChildren {
   ChatLibraryRoute: typeof ChatLibraryRoute
   ChatNeedsYouRoute: typeof ChatNeedsYouRoute
   ChatNewRoute: typeof ChatNewRoute
+  ChatPartsRoute: typeof ChatPartsRoute
   ChatProjectsRoute: typeof ChatProjectsRoute
   ChatPullRequestsRoute: typeof ChatPullRequestsRoute
   ChatSettingsRoute: typeof ChatSettingsRouteWithChildren
@@ -1185,6 +1205,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatLibraryRoute: ChatLibraryRoute,
   ChatNeedsYouRoute: ChatNeedsYouRoute,
   ChatNewRoute: ChatNewRoute,
+  ChatPartsRoute: ChatPartsRoute,
   ChatProjectsRoute: ChatProjectsRoute,
   ChatPullRequestsRoute: ChatPullRequestsRoute,
   ChatSettingsRoute: ChatSettingsRouteWithChildren,

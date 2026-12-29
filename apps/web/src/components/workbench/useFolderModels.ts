@@ -156,10 +156,17 @@ export function folderModelsStore(
     },
     /** A model's script, absolute in the folder it was read in; undefined for one not read. */
     script(id: string): string | undefined {
+      const found = this.find((model) => model.id === id);
+      return found && `${found.root}/${found.model.script}`;
+    },
+    /** The first model that fits, with the folder it was read in. */
+    find(
+      fits: (model: ProjectModel, root: string) => boolean,
+    ): { readonly root: string; readonly model: ProjectModel } | undefined {
       for (const [key, { models }] of read) {
-        const model = models.find((entry) => entry.id === id);
-        if (model !== undefined)
-          return `${key.slice(key.indexOf("\n") + 1).replace(/[\\/]+$/, "")}/${model.script}`;
+        const root = key.slice(key.indexOf("\n") + 1).replace(/[\\/]+$/, "");
+        const model = models.find((entry) => fits(entry, root));
+        if (model !== undefined) return { root, model };
       }
       return undefined;
     },
@@ -230,6 +237,13 @@ export const useModelTitles = () =>
 
 /** A model's script, absolute, as a folder it was read in holds it; undefined for one not read. */
 export const knownModelScript = (id: string) => store.script(id);
+
+/** A model as a folder it was read in holds it, by its document id. */
+export const knownModel = (id: string) => store.find((model) => model.id === id);
+
+/** The model a script in a folder makes, by the script's path in it. */
+export const knownModelOf = (folder: string, script: string) =>
+  store.find((model, root) => root === folder.replace(/[\\/]+$/, "") && model.script === script);
 
 /**
  * Each of `folders`' models, by folder: empty until first read, and where the CAD service is off;

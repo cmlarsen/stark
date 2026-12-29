@@ -39,7 +39,8 @@ export interface DrawingPagesIndex {
 const pngOf = (canvas: HTMLCanvasElement) =>
   new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
-      (blob) => (blob === null ? reject(new Error("No picture")) : resolve(blob)),
+      (blob) =>
+        blob === null ? reject(new Error("Cannot create the page image.")) : resolve(blob),
       "image/png",
     ),
   );

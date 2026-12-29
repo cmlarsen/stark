@@ -12,6 +12,8 @@ import * as ClaudeSignIn from "../telemetry/ClaudeSignIn.ts";
 import * as StudioAnalytics from "../telemetry/StudioAnalytics.ts";
 import * as TurnFailure from "../telemetry/TurnFailure.ts";
 import * as StudioGitHubSignIn from "./StudioGitHubSignIn.ts";
+import * as StudioLibrary from "./StudioLibrary.ts";
+import * as StudioProblemReports from "./StudioProblemReports.ts";
 import * as StudioProjects from "./StudioProjects.ts";
 import * as StudioSync from "./StudioSync.ts";
 
@@ -23,8 +25,8 @@ export const layerTurnFailureAnalytics = TurnFailure.layerFailureAnalytics;
 
 /** Beside T3's core runtime services. */
 export const layerCoreServices = Layer.mergeAll(
-  // One plugin host for the WebSocket views and the agents' MCP tools.
-  PluginService.layer,
+  // One plugin host for the WebSocket views, the agents' MCP tools and the parts library.
+  StudioLibrary.layer.pipe(Layer.provideMerge(PluginService.layer)),
   // Counts a Claude sign-in when an instance's auth status turns authenticated.
   ClaudeSignIn.layer,
   // Counts a launch of another release than the one that ran last.
@@ -32,7 +34,7 @@ export const layerCoreServices = Layer.mergeAll(
 );
 
 /**
- * Studio projects, Sync and GitHub sign-in, below the orchestration runtime so a turn reads its
+ * Studio projects, Sync, GitHub sign-in and problem reports, below the orchestration runtime so a turn reads its
  * thread's Studio project; the WebSocket lists and saves them. The repository service carries the
  * source control host that GitHub's credentials read.
  */
@@ -49,6 +51,12 @@ export const layerProjects = <E, R>(
       ),
     ),
     Layer.provideMerge(StudioGitHubSignIn.layer),
+    Layer.provideMerge(
+      StudioProblemReports.layer.pipe(
+        Layer.provide(GitHubCredentials.layer),
+        Layer.provide(repositories),
+      ),
+    ),
   );
 
 /** Installed plugins: provider adapters load their skills, routes and MCP serve their tools. */

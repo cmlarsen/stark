@@ -3,9 +3,17 @@ import { studioNavSection } from "./studioNav";
 /**
  * Studio's pages, each a place of its own: Home, every chat (and which wait on the person, its Needs
  * you filter), the projects, the Library (the examples Studio ships, its document types and skills),
- * Trash, and Settings. The sidebar links Home, the Library, Trash and Settings (`StudioNavLinks`).
+ * the parts library, Trash, and Settings. The sidebar links all but Chats and Projects
+ * (`StudioNavLinks`).
  */
-export type StudioRailMark = "home" | "chats" | "projects" | "trash" | "library" | "settings";
+export type StudioRailMark =
+  | "home"
+  | "chats"
+  | "projects"
+  | "parts"
+  | "trash"
+  | "library"
+  | "settings";
 
 /**
  * Which place shows: the page, a project's workspace being inside Projects. Null on

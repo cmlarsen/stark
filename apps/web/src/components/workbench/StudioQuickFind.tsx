@@ -4,11 +4,14 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { studioFolderKey } from "@t3tools/shared/studioProjects";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
+  BugIcon,
   CompassIcon,
   HomeIcon,
   ToolCaseIcon,
   PlusIcon,
   SettingsIcon,
+  NutIcon,
+  PackageIcon,
   Trash2Icon,
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
@@ -43,6 +46,11 @@ import { useOpenedThreads } from "./openedThreads";
 import { useOpenWorkspaceStore } from "./openWorkspace";
 import { historyOutcome } from "./projectHistory";
 import { partLabel } from "./partNames";
+import { useLibraryDialogStore } from "./partsLibrary/libraryDialogStore";
+import { PartPicture, usePartPictures } from "./partsLibrary/PartFacts";
+import { findParts, KIND_LABELS } from "./partsLibrary/partFields";
+import { useLibraryParts } from "./partsLibrary/useLibrary";
+import { openProblemReport } from "./problemReportStore";
 import { ProjectThumb, projectStanding } from "./ProjectChoices";
 import { partLink } from "./partLink";
 import { classifyProjectFile, type ProjectFile, type ProjectGroup } from "./projectFiles";
@@ -161,6 +169,9 @@ function QuickFindBody(props: {
   const onHome = useLocation({ select: (location) => location.pathname === "/" });
   const opened = useOpenedThreads();
   const recentFiles = useRecentFiles();
+  const kept = useLibraryParts(environmentId).parts;
+  const keptFound = typed ? findParts(kept, "all", query).slice(0, SHOWN_TYPED) : [];
+  const keptPictures = usePartPictures(environmentId, keptFound);
 
   const here = workspace === null ? null : studioFolderKey(workspace.folder);
   const current =
@@ -284,6 +295,21 @@ function QuickFindBody(props: {
           ? found.file.kind
           : `${found.file.kind} · ${found.project?.project.name ?? ""}`,
       run: () => openPart(found),
+    })),
+  };
+  const keptRows: Group = {
+    label: "Parts library",
+    rows: keptFound.map((found) => ({
+      value: `kept:${found.id}`,
+      icon: <PartPicture picture={keptPictures.get(found.id)} small />,
+      title: found.name,
+      description:
+        [found.purchasing.maker, found.purchasing.partNumber].filter(Boolean).join(" ") ||
+        KIND_LABELS[found.kind],
+      run: go(() => {
+        void navigate({ to: "/parts" });
+        useLibraryDialogStore.getState().show({ kind: "part", id: found.id });
+      }),
     })),
   };
   const shownDocs = typed
@@ -489,12 +515,38 @@ function QuickFindBody(props: {
       run: go(() => void navigate({ to: "/trash" })),
     },
     {
+      value: "go:parts",
+      icon: <PackageIcon className={ICON} />,
+      title: "Parts library",
+      terms:
+        "parts library versions third-party own designs motors bearings datasheets price weight",
+      run: go(() => void navigate({ to: "/parts" })),
+    },
+    {
+      value: "go:hardware",
+      icon: <NutIcon className={ICON} />,
+      title: "Add hardware…",
+      terms:
+        "hardware insert screws bolts nuts washers heat-set inserts ball bearings retaining rings o-rings fasteners standard iso din asme",
+      run: go(() => {
+        void navigate({ to: "/parts" });
+        useLibraryDialogStore.getState().show({ kind: "hardware", cwd: null });
+      }),
+    },
+    {
       value: "go:library",
       icon: <ToolCaseIcon className={ICON} />,
       title: "Toolbox",
       terms:
         "toolbox library examples sample finished projects copy learn document types skills templates what can studio make",
       run: go(() => openLibrary()),
+    },
+    {
+      value: "go:report-problem",
+      icon: <BugIcon className={ICON} />,
+      title: "Report a problem…",
+      terms: "report problem bug issue feedback github",
+      run: go(openProblemReport),
     },
     {
       value: "go:settings",
@@ -570,7 +622,18 @@ function QuickFindBody(props: {
   };
   const groups = (
     typed
-      ? [jobs, partRows, documentFiles, fileRows, chatRows, projects, library, documentRows, goTo]
+      ? [
+          jobs,
+          partRows,
+          keptRows,
+          documentFiles,
+          fileRows,
+          chatRows,
+          projects,
+          library,
+          documentRows,
+          goTo,
+        ]
       : [recent, recentChatRows, partRows, documentFiles, chatRows, projects, goTo]
   ).filter((group): group is Group => group !== null && group.rows.length > 0);
 

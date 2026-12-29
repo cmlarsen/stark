@@ -176,6 +176,8 @@ import * as ProjectEnrichment from "./project/ProjectEnrichmentService.ts";
 import * as ProjectService from "./project/ProjectService.ts";
 import * as PluginService from "./plugins/PluginService.ts";
 import * as StudioGitHubSignIn from "./studio/StudioGitHubSignIn.ts";
+import * as StudioLibrary from "./studio/StudioLibrary.ts";
+import * as StudioProblemReports from "./studio/StudioProblemReports.ts";
 import * as StudioProjects from "./studio/StudioProjects.ts";
 import * as StudioSync from "./studio/StudioSync.ts";
 import {
@@ -884,6 +886,8 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(SourceControlDiscovery.SourceControlDiscovery)({}),
   Layer.mock(SourceControlRepositoryService.SourceControlRepositoryService)({}),
   Layer.mock(StudioGitHubSignIn.StudioGitHubSignIn)({}),
+  Layer.mock(StudioLibrary.StudioLibrary)({}),
+  Layer.mock(StudioProblemReports.StudioProblemReports)({}),
   Layer.mock(StudioProjects.StudioProjects)({}),
   Layer.mock(StudioSync.StudioSync)({}),
   Layer.mock(SourceControlSignIn.SourceControlSignIn)({}),

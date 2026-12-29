@@ -37,7 +37,7 @@ describe("the person's own skills", () => {
         assert.strictEqual(mine.skillDetails?.[0]?.description, "For 3D printed parts");
 
         // A new chat hands this folder to Codex, and the plugin's root to Claude.
-        const roots = yield* PluginStore.codexSkillRoots(Option.some(store));
+        const roots = yield* PluginStore.pluginSkillRoots(Option.some(store));
         const myRoot = roots.find((root) => root.includes(MY_SKILLS_PLUGIN_ID));
         assert.isDefined(myRoot);
         assert.isTrue(NodeFS.existsSync(NodePath.join(myRoot!, added.skill, "SKILL.md")));

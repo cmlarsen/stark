@@ -736,6 +736,16 @@ export function openCodePermissionRules(
     }
   }
 
+  for (const directory of runtimePolicy.additionalDirectories ?? []) {
+    const trimmed = directory.trim().replace(/[\\/]+$/, "");
+    if (trimmed.length > 0) {
+      rules.push(
+        { permission: "external_directory", pattern: trimmed, action: "allow" },
+        { permission: "external_directory", pattern: `${trimmed}/*`, action: "allow" },
+      );
+    }
+  }
+
   return rules;
 }
 
@@ -1046,6 +1056,11 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
       function* (input: ProviderAdapter.ProviderAdapterV2OpenSessionInput) {
         const scope = yield* Effect.scope;
         const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
+        const skillPaths = host.pluginSkillRoots ? yield* host.pluginSkillRoots : [];
+        const sessionEnvironment = OpenCodeRuntime.withOpenCodeSkillPaths(
+          options.environment,
+          skillPaths,
+        );
         const connection = yield* runtime.connectToOpenCodeServer({
           binaryPath: options.settings.binaryPath,
           directory: cwd,
@@ -1053,7 +1068,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
           ...(settingsSecretLiteral(options.settings.serverPassword)
             ? { serverPassword: settingsSecretLiteral(options.settings.serverPassword) }
             : {}),
-          environment: options.environment,
+          environment: sessionEnvironment,
         });
         const client = runtime.createOpenCodeSdkClient({
           baseUrl: connection.url,
@@ -3481,6 +3496,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
             system: [
               orchestrationSystemPrompt,
               buildRuntimeInstructions({ harness: "OpenCode", model: turn.modelSelection.model }),
+              turn.runtimePolicy.projectContext,
             ]
               .filter(Boolean)
               .join("\n\n"),

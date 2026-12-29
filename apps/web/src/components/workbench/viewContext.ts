@@ -89,3 +89,19 @@ export function addViewContextToComposer(
 export function handEditNoteShown(prompt: string, notes: ReadonlyArray<string>): boolean {
   return notes.some((note) => prompt.includes(note));
 }
+
+/**
+ * Writes a restored version's note (`restoredNote`) as a paragraph of its own, so the sent message
+ * keeps it apart from the person's words (`viewMessageOf`). Focus stays where the person is.
+ */
+export function addRestoredNote(composer: ChatComposerHandle | null, note: string): void {
+  if (composer === null) return;
+  const draft = composer.readSnapshot().value;
+  const gap = draft.trim() === "" || draft.endsWith("\n\n") ? "" : "\n\n";
+  composer.insertTextAtEnd(`${gap}${note}\n\n`, { stayHidden: true });
+}
+
+/** Whether the message box holds a restored version's note, whichever screen restored it. */
+export function restoredNoteShown(prompt: string): boolean {
+  return /^In Versions I put /m.test(prompt);
+}

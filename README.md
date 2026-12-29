@@ -112,7 +112,7 @@ was.
 The app does make a few plain downloads: a check for a newer Stark and the list of AI models, both
 from GitHub, [LiteLLM](https://github.com/BerriAI/litellm)'s price table, and from Google the icon of
 a public site an answer links to, which tells Google that site's name. When you ask the agent for a
-bought part, the words it searches go to [step.parts](https://www.step.parts).
+third-party part, the words it searches go to [step.parts](https://www.step.parts).
 
 ## Contributing
 

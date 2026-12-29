@@ -319,7 +319,7 @@ describe("pressReference", () => {
         },
       },
     );
-    expect(failures).toEqual([["Unable to open link", cause]]);
+    expect(failures).toEqual([["Cannot open link", cause]]);
   });
 
   it("says a document or a part that would not open as the chat says a file that fails", async () => {
@@ -330,8 +330,8 @@ describe("pressReference", () => {
     await pressing(file("docs/prd.md", null, "Mounting (M3)"), { openFile });
     await pressing(file("parts/bracket.py", [12, 18]), { openFile });
     expect(failures).toEqual([
-      ["Unable to open file", cause],
-      ["Unable to open file", cause],
+      ["Cannot open file", cause],
+      ["Cannot open file", cause],
     ]);
   });
 

@@ -288,7 +288,7 @@ function LibraryContent(props: {
       }
     >
       {nothingFound ? (
-        <p className="py-6 text-sm text-muted-foreground">No matching tools.</p>
+        <p className="py-6 text-sm text-muted-foreground">No matching tools</p>
       ) : null}
       <div className="@container min-w-0">
         <div className="flex min-w-0 items-start gap-8">
@@ -302,7 +302,7 @@ function LibraryContent(props: {
                   tiles={group === yours ? 0 : tilesOn(group)}
                   rowEnd={group === rowEnd?.shelf ? rowEnd.spans : undefined}
                   {...(group === yours && group.entries.length === 0
-                    ? { note: "No starred tools." }
+                    ? { note: "No starred tools" }
                     : {})}
                 >
                   {group === mySkills ? (

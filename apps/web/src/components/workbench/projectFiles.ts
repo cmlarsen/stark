@@ -13,7 +13,8 @@ export type ProjectGroup =
   | "Analysis"
   | "Manufacturing"
   | "Images"
-  | "Reference parts"
+  | "Library parts"
+  | "Third-party parts"
   | "References";
 
 /** The kinds in the page's order. */
@@ -25,7 +26,8 @@ export const PROJECT_GROUPS: ReadonlyArray<ProjectGroup> = [
   "Analysis",
   "Manufacturing",
   "Images",
-  "Reference parts",
+  "Library parts",
+  "Third-party parts",
   "References",
 ];
 
@@ -140,8 +142,9 @@ export function classifyProjectFile(path: string): ProjectFile | null {
   if (folders.some((segment) => CAM_FOLDER.test(segment))) {
     return { ...file, group: "Manufacturing", kind: "Toolpath" };
   }
-  if (inReferenceFolder(folder)) return { ...file, group: "Reference parts" };
-  return file;
+  // The STEP a library part reads: its script stands for the part.
+  if (/^parts\/library\/.+\.[0-9a-f]{12}\.step$/.test(normalized)) return null;
+  return { ...file, group: partsGroup(folder) };
 }
 
 const STUDY_FOLDER = /^(?:fea|sim|simulations?|stud(?:y|ies)|results?|analysis|analyses)$/i;
@@ -150,11 +153,15 @@ const REFERENCE_FOLDER =
   /^(?:references?|vendor|vendors|suppliers?|library|libs?|third[-_]?party|purchased|imported|datasheets?|off[-_]?the[-_]?shelf)$/i;
 
 /**
- * Whether a folder holds parts made by someone else, bought or downloaded (`parts/imported/`, where
- * `$standard-parts` puts them), and not the project's designs.
+ * Whose parts a folder holds: the parts library's (`parts/library/`), someone else's, bought or
+ * downloaded (`parts/imported/`, where `$standard-parts` puts them), or the project's own designs.
  */
-export const inReferenceFolder = (folder: string) =>
-  folder.split("/").some((segment) => REFERENCE_FOLDER.test(segment));
+export const partsGroup = (folder: string): "Library parts" | "Third-party parts" | "CAD" =>
+  /^parts\/library(?:\/|$)/.test(folder)
+    ? "Library parts"
+    : folder.split("/").some((segment) => REFERENCE_FOLDER.test(segment))
+      ? "Third-party parts"
+      : "CAD";
 
 /**
  * A study's name, whichever of its files this is: `plate.fea.glb`, `plate.fea.json`, `plate.step`;

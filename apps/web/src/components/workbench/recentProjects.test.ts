@@ -6,10 +6,10 @@ const now = Date.parse("2026-10-19T20:00:00Z");
 const relative = (iso: string) => `at ${iso.slice(11, 16)}`;
 
 describe("projectActivity", () => {
-  it("says a project with no chats was made", () => {
+  it("says a project with no chats was created", () => {
     expect(
       projectActivity({ createdAt: "2026-10-19T09:00:00Z", threads: [], now, relative }),
-    ).toEqual({ line: "Made at 09:00" });
+    ).toEqual({ line: "Created at 09:00" });
   });
 
   it("names the latest chat and when", () => {

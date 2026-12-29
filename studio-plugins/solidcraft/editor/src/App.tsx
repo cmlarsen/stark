@@ -370,9 +370,9 @@ export function App(props: { readonly bridge: Bridge; readonly context: HostCont
 
   const build = state === null ? null : buildSummary(state.timeline);
   const status = saving
-    ? "Rebuilding"
+    ? "Rebuilding…"
     : state === null
-      ? "Opening"
+      ? "Opening…"
       : build?.tone !== "ok"
         ? build!.text
         : state.path === null

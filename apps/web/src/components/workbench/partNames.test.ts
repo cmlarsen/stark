@@ -6,6 +6,7 @@ describe("part names", () => {
   it("reads a file's stem as a name, keeping part numbers and an engineer's capitals", () => {
     expect(humanName("servo_bracket_v2")).toBe("Servo bracket v2");
     expect(humanName("l_bracket")).toBe("L bracket");
+    expect(humanName("lib_servo.0a1b2c3d4e5f")).toBe("Servo");
     expect(humanName("enclosureLid")).toBe("Enclosure lid");
     expect(humanName("M3_STANDOFF")).toBe("M3 standoff");
     expect(humanName("MDBT50Q")).toBe("MDBT50Q");

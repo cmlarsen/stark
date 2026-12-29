@@ -24,7 +24,7 @@ describe("writeDrawingPages", () => {
       ).rejects.toThrow("-pages folder");
       await expect(
         writeDrawingPages(folder, [{ name: "../../evil.sh", bytes: png }]),
-      ).rejects.toThrow("Only a drawing's page pictures");
+      ).rejects.toThrow("Only a drawing's page images");
       await expect(writeDrawingPages("relative-pages", [])).rejects.toThrow("-pages folder");
     } finally {
       await NodeFSP.rm(home, { recursive: true, force: true });

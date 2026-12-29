@@ -249,10 +249,10 @@ export function ProjectSetup(props: {
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label="Printer settings"
+                aria-label="Configure printers"
                 onClick={openPrinters}
               >
-                <span className="text-muted-foreground">Configure…</span>
+                <span className="text-muted-foreground">Configure printers</span>
               </Button>
             ) : (
               <Select
@@ -273,7 +273,7 @@ export function ProjectSetup(props: {
                     </SelectItem>
                   ))}
                   <SelectItem hideIndicator value={EDIT_PRINTERS}>
-                    Edit printers…
+                    Edit printers
                   </SelectItem>
                 </SelectPopup>
               </Select>

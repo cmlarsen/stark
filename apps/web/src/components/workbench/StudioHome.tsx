@@ -302,8 +302,8 @@ function StartProject(props: {
   const placeholder =
     chosen === null
       ? simple
-        ? "Describe the part and its size"
-        : "Describe the part and its dimensions"
+        ? "Part description and size"
+        : "Part description and dimensions"
       : ENGINEERING_COMPOSER_PLACEHOLDER;
 
   return (

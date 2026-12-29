@@ -1,50 +1,59 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { reportProblemUrl, STUDIO_NEW_ISSUE_URL } from "./reportProblem";
+import { problemBody, problemDetails, problemTitle, type ProblemScreen } from "./reportProblem";
 
-const bodyOf = (url: string) => {
-  const parsed = new URL(url);
-  expect(`${parsed.origin}${parsed.pathname}`).toBe(STUDIO_NEW_ISSUE_URL);
-  return parsed.searchParams.get("body");
+const screen: ProblemScreen = {
+  route: "/env/thread",
+  folder: "/Users/alice/Documents/Stark/Lamp",
+  part: "/Users/alice/Documents/Stark/Lamp/parts/base.py",
+  level: "engineering",
+  theme: "dark",
+  window: "1280 × 800 at 2x",
+  runsIn: "Desktop app",
 };
-
-describe("reportProblemUrl", () => {
-  it("fills in the version and the machine", () => {
-    const body = bodyOf(
-      reportProblemUrl({
-        appName: "Stark",
-        version: "0.1.5",
-        textToCadVersion: "0.10.3",
-        platform: { os: "darwin", arch: "arm64" },
-      }),
-    );
-    expect(body?.endsWith("---\nStark 0.1.5\ntext-to-cad: 0.10.3\nMachine: macOS (arm64)")).toBe(
-      true,
-    );
+const details = (over: Partial<ProblemScreen> = {}) =>
+  problemDetails({
+    appName: "Stark",
+    version: "0.1.5",
+    textToCadVersion: "0.10.3",
+    platform: { os: "darwin", arch: "arm64" },
+    screen: { ...screen, ...over },
   });
 
-  it("leaves text-to-cad out when there is none to name", () => {
-    const body = bodyOf(
-      reportProblemUrl({
-        appName: "Stark",
-        version: "0.1.5",
-        textToCadVersion: null,
-        platform: { os: "windows", arch: "other" },
-      }),
-    );
-    expect(body?.endsWith("Machine: Windows")).toBe(true);
-    expect(body).not.toContain("text-to-cad");
+describe("problem reports", () => {
+  it("names the version, the machine, the project and the part", () => {
+    expect(details()).toEqual([
+      "Version: Stark 0.1.5",
+      "text-to-cad: 0.10.3",
+      "Machine: macOS (arm64)",
+      "Runs in: Desktop app",
+      "Screen: /env/thread",
+      "Project: Lamp",
+      "Part: parts/base.py",
+      "Interface: engineering",
+      "Theme: dark",
+      "Window: 1280 × 800 at 2x",
+    ]);
   });
 
-  it("never names the usage id: the issue is public", () => {
-    const body = bodyOf(
-      reportProblemUrl({
-        appName: "Stark",
-        version: "0.1.5",
-        textToCadVersion: "0.10.3",
-        platform: { os: "darwin", arch: "arm64" },
-      }),
+  it("holds no full path: the issue is public", () => {
+    for (const part of ["/Users/alice/other/base.py", "C:\\Users\\alice\\base.py", "base.py"]) {
+      const text = details({ part }).join("\n");
+      expect(text).not.toContain("alice");
+      expect(text).toContain("Part: base.py");
+    }
+  });
+
+  it("takes its title from the description when none is given", () => {
+    expect(problemTitle(" Crash ", "More")).toBe("Crash");
+    expect(problemTitle("", "\n  The slicer stops \nat 40%")).toBe("The slicer stops");
+    expect(problemTitle("", "x".repeat(100))).toHaveLength(80);
+    expect(problemTitle(" ", "\n")).toBe("");
+  });
+
+  it("puts the description over the details", () => {
+    expect(problemBody(" It stops ", ["Version: 1"])).toBe(
+      "It stops\n\n````text\nVersion: 1\n````",
     );
-    expect(body).not.toMatch(/usage/i);
   });
 });

@@ -111,10 +111,17 @@ export class PluginService extends Context.Service<
     readonly modelPictures: (
       input: PluginModelPicturesInput,
     ) => Effect.Effect<PluginModelPicturesResult, PluginOperationError>;
+    /** Runs one command of the CAD tools (`run`, `delete`) in a folder, its server started first where needed. */
+    readonly cad: (
+      args: ReadonlyArray<string>,
+      cwd: string,
+    ) => Effect.Effect<void, PluginOperationError>;
     /** A part's files, written beside it by the first enabled plugin whose CAD server exports (`modelExport.ts`). */
     readonly exportModel: (
       input: PluginExportInput,
     ) => Effect.Effect<PluginExportResult, PluginOperationError>;
+    /** The folder a chat works in: its worktree, else its project's root. */
+    readonly workspace: (threadId: ThreadId) => Effect.Effect<string, PluginOperationError>;
     /** Every enabled plugin tool an agent may call, from the servers' last listing. */
     readonly agentTools: Effect.Effect<ReadonlyArray<AgentTool>>;
     /** Call a plugin tool for an agent in its thread's scope. Answers the server's `CallToolResult`. */
@@ -177,6 +184,20 @@ const make = Effect.gen(function* () {
         fail("request_failed", cause instanceof Error ? cause.message : "The export failed."),
     });
     return { files };
+  });
+
+  const cad = Effect.fn("PluginService.cad")(function* (args: ReadonlyArray<string>, cwd: string) {
+    const plugins = yield* store.enabledPlugins;
+    const launch =
+      plugins
+        .map((plugin) => ModelPictures.snapshotLaunch(plugin, environment))
+        .find((candidate) => candidate !== null) ?? null;
+    if (launch === null) return yield* fail("request_failed", "The CAD tools are not available.");
+    yield* Effect.tryPromise({
+      try: () => ModelExport.runCadCommand({ ...launch, cwd }, args),
+      catch: (cause) =>
+        fail("request_failed", cause instanceof Error ? cause.message : "The CAD tools stopped."),
+    });
   });
 
   // A new thread lives only in its client until its first message is sent, so the server has no
@@ -519,6 +540,10 @@ const make = Effect.gen(function* () {
     request,
     modelPictures,
     exportModel,
+    cad,
+    workspace: Effect.fn("PluginService.workspace")((threadId) =>
+      workspaceOf(threadId, undefined, undefined),
+    ),
     agentTools,
     callAgentTool,
     changes: store.changes,

@@ -135,9 +135,50 @@ export function acpRegistryPromptFailure(agentId: string, cause: unknown) {
   });
 }
 
+function mergeOpenCodeAcpSkillPaths(
+  existingConfigContent: string | undefined,
+  skillRoots: ReadonlyArray<string>,
+): string | undefined {
+  const cleaned = [...new Set(skillRoots.map((entry) => entry.trim()).filter(Boolean))];
+  if (cleaned.length === 0) return existingConfigContent;
+  const raw = existingConfigContent?.trim();
+  let parsed: Record<string, unknown>;
+  if (!raw) {
+    parsed = {};
+  } else {
+    try {
+      const value: unknown = JSON.parse(raw);
+      if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return existingConfigContent;
+      }
+      parsed = { ...(value as Record<string, unknown>) };
+    } catch {
+      return existingConfigContent;
+    }
+  }
+  const existingSkills =
+    typeof parsed.skills === "object" && parsed.skills !== null && !Array.isArray(parsed.skills)
+      ? (parsed.skills as Record<string, unknown>)
+      : {};
+  const existingPaths = Array.isArray(existingSkills.paths)
+    ? existingSkills.paths.filter((entry): entry is string => typeof entry === "string")
+    : [];
+  return JSON.stringify({
+    ...parsed,
+    skills: {
+      ...existingSkills,
+      paths: [...new Set([...existingPaths, ...cleaned])],
+    },
+  });
+}
+
 function makeAcpRegistryRuntime(
   options: AcpRegistryAdapterV2Options,
   catalog: AcpRegistrySupport.AcpRegistryCatalog["Service"],
+  extra: {
+    readonly isOpenCode: boolean;
+    readonly pluginSkillRoots?: Effect.Effect<ReadonlyArray<string>>;
+  },
 ) {
   return (
     input: AcpAdapterV2RuntimeInput,
@@ -148,20 +189,35 @@ function makeAcpRegistryRuntime(
   > =>
     Effect.gen(function* () {
       const { processEnvironment, ...runtimeInput } = input;
-      const resolved = yield* catalog
-        .resolve(options.settings, input.cwd, options.environment)
-        .pipe(
-          Effect.mapError(
-            (cause) =>
-              new EffectAcpErrors.AcpSpawnError({
-                command: options.settings.agentId || ACP_REGISTRY_PROVIDER,
-                cause,
-              }),
-          ),
-        );
+      const skillRoots = extra.pluginSkillRoots ? yield* extra.pluginSkillRoots : [];
+      const openCodeConfig = extra.isOpenCode
+        ? mergeOpenCodeAcpSkillPaths(options.environment.OPENCODE_CONFIG_CONTENT, skillRoots)
+        : undefined;
+      const spawnEnvironment =
+        openCodeConfig === undefined ||
+        openCodeConfig === options.environment.OPENCODE_CONFIG_CONTENT
+          ? options.environment
+          : { ...options.environment, OPENCODE_CONFIG_CONTENT: openCodeConfig };
+      const resolved = yield* catalog.resolve(options.settings, input.cwd, spawnEnvironment).pipe(
+        Effect.mapError(
+          (cause) =>
+            new EffectAcpErrors.AcpSpawnError({
+              command: options.settings.agentId || ACP_REGISTRY_PROVIDER,
+              cause,
+            }),
+        ),
+      );
+      const additionalDirectories = [
+        ...new Set(
+          [...(runtimeInput.runtimePolicy.additionalDirectories ?? []), ...skillRoots]
+            .map((entry) => entry.trim())
+            .filter(Boolean),
+        ),
+      ];
       const context = yield* Layer.build(
         AcpSessionRuntime.layer({
           ...runtimeInput,
+          ...(additionalDirectories.length > 0 ? { additionalDirectories } : {}),
           spawn:
             processEnvironment === undefined
               ? resolved.spawn
@@ -181,10 +237,21 @@ function makeAcpRegistryRuntime(
     });
 }
 
+function formatAcpPluginSkillsInstructions(skillRoots: ReadonlyArray<string>): string | undefined {
+  const cleaned = [...new Set(skillRoots.map((entry) => entry.trim()).filter(Boolean))];
+  if (cleaned.length === 0) return undefined;
+  return [
+    "Installed plugin skills live in these folders (each skill is `<name>/SKILL.md`):",
+    ...cleaned.map((root) => `- \`${root}\``),
+    "When the user invokes a skill (such as `$skill-name`) or a task matches one, read its `SKILL.md` first and follow it.",
+  ].join("\n");
+}
+
 export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(function* (
   options: AcpRegistryAdapterV2Options,
 ) {
   const catalog = yield* AcpRegistrySupport.AcpRegistryCatalog;
+  const host = Option.getOrUndefined(yield* Effect.serviceOption(ProviderHost.ProviderHost));
   const runtimeCoordinator = Option.getOrUndefined(
     yield* Effect.serviceOption(AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator),
   );
@@ -305,7 +372,18 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
           alwaysSetModel: true,
         }),
     mcpOverHttp: useHttpMcpServers,
-    makeRuntime: options.makeRuntime ?? makeAcpRegistryRuntime(runtimeOptions, catalog),
+    makeRuntime:
+      options.makeRuntime ??
+      makeAcpRegistryRuntime(runtimeOptions, catalog, {
+        isOpenCode,
+        ...(host?.pluginSkillRoots ? { pluginSkillRoots: host.pluginSkillRoots } : {}),
+      }),
+    ...(host?.pluginSkillRoots && !isOpenCode
+      ? {
+          extraRuntimeInstructions: () =>
+            host.pluginSkillRoots!.pipe(Effect.map(formatAcpPluginSkillsInstructions)),
+        }
+      : {}),
     ...(runtimeCoordinator === undefined
       ? {}
       : {

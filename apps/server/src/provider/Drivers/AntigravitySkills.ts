@@ -166,6 +166,7 @@ const readSkillFrontmatter = Effect.fn("readAntigravitySkill")(function* (
 export const discoverAntigravitySkills = Effect.fn("discoverAntigravitySkills")(function* (input: {
   readonly cwd: string;
   readonly userHome: string;
+  readonly extraSkillRoots?: ReadonlyArray<string>;
 }): Effect.fn.Return<
   ReadonlyArray<ServerProviderSkill>,
   AntigravitySkillsProbeError,
@@ -178,6 +179,7 @@ export const discoverAntigravitySkills = Effect.fn("discoverAntigravitySkills")(
     path.join(input.userHome, ".gemini"),
   );
   const roots = [
+    ...(input.extraSkillRoots ?? []).map((directory) => ({ directory, scope: "user" })),
     { directory: configSkills, scope: "user" },
     { directory: path.resolve(input.cwd, ".gemini", "skills"), scope: "project" },
     { directory: cliSkills, scope: "user" },

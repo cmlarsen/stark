@@ -54,12 +54,20 @@ export function exportCommand(
   return { type, args: [type, "export", source, ...destinations] };
 }
 
+/** Runs one CAD command, starting the CAD server first where the release needs one running. */
+export async function runCadCommand(
+  launch: SnapshotLaunch,
+  args: ReadonlyArray<string>,
+): Promise<void> {
+  if (launch.startsServer === true)
+    await runCad(launch, [...launch.args, "server", "start"]).catch(() => undefined);
+  await runCad(launch, [...launch.args, ...args]);
+}
+
 /** Writes the files, starting the CAD server first where the release needs one running. */
 export async function exportModel(input: ExportInput): Promise<ReadonlyArray<string>> {
   const command = exportCommand({ ...input, typeless: input.launch.typeless });
   if ("refused" in command) throw new Error(command.refused);
-  if (input.launch.startsServer === true)
-    await runCad(input.launch, [...input.launch.args, "server", "start"]).catch(() => undefined);
-  await runCad(input.launch, [...input.launch.args, ...command.args]);
+  await runCadCommand(input.launch, command.args);
   return input.destinations;
 }

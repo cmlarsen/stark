@@ -44,7 +44,10 @@ import { toastManager } from "../ui/toast";
 import { m } from "../../i18n/messages";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ToolChip } from "../workbench/ToolChip";
+import { isEngineeringInterface } from "../workbench/studioInterface";
 import { toolUsed } from "../workbench/toolUsed";
+import { ViewContextChip } from "../workbench/ViewContextChip";
+import { viewMessageOf } from "../workbench/viewMessage";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { GuestMessageName } from "./guestMessageStyle";
 import { TimelineRowTimestamp } from "./TimelineRowParts";
@@ -503,6 +506,9 @@ function QueuedMessage(props: {
   const bodyVisible = fold === null || expanded;
   // A tile's job reads as the chat shows it; the queued text stays whole for the agent.
   const used = toolUsed(props.previewText);
+  const text = used?.message ?? props.previewText;
+  const view = isEngineeringInterface() ? viewMessageOf(text) : null;
+  const words = view?.words ?? text;
 
   return (
     <>
@@ -572,19 +578,18 @@ function QueuedMessage(props: {
                 ))}
               </span>
             ) : null}
-            {used === null ? null : (
+            {used === null && view === null ? null : (
               <span className="flex flex-wrap items-center gap-1">
-                {used.tools.map((tool) => (
+                {used?.tools.map((tool) => (
                   <ToolChip key={tool.id} tool={tool} />
                 ))}
+                {view === null ? null : (
+                  <ViewContextChip about={view.about} label={view.label} threadKey={null} />
+                )}
               </span>
             )}
             {/* In full, like a sent turn: a queued message is read before it is sent. */}
-            {(used?.message ?? props.previewText) ? (
-              <p className="whitespace-pre-wrap wrap-anywhere">
-                {used?.message ?? props.previewText}
-              </p>
-            ) : null}
+            {words ? <p className="whitespace-pre-wrap wrap-anywhere">{words}</p> : null}
           </div>
         ) : null}
       </div>

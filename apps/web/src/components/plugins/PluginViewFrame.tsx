@@ -286,7 +286,7 @@ export function PluginViewFrame(props: {
   );
   // How the mouse moves the view, from this device's Settings, Engineering.
   const viewerControls = useViewerControls();
-  const comments = usePhoneLayout();
+  const phone = usePhoneLayout();
   const live = {
     theme,
     size,
@@ -298,7 +298,7 @@ export function PluginViewFrame(props: {
     working,
     openChatFile,
     viewerControls,
-    comments,
+    phone,
   };
   const latest = useRef(live);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed props and state to the long-lived MCP App host, which reads them asynchronously
@@ -349,7 +349,6 @@ export function PluginViewFrame(props: {
         "studio/select": current.select,
         "studio/working": current.working,
         "studio/viewerControls": current.viewerControls,
-        "studio/comments": current.comments,
       } as McpAppHostContext;
     };
     const call = async (
@@ -437,7 +436,7 @@ export function PluginViewFrame(props: {
         });
         if (!atItsPress) await ask(`Send this message from ${current.title}?\n${text}`);
         await send(text);
-        if (latest.current.comments)
+        if (latest.current.phone)
           toastManager.add({ type: "success", title: "Comment sent", timeout: 2000 });
       },
       updateModelContext: async (context) => {
@@ -563,7 +562,7 @@ export function PluginViewFrame(props: {
   useEffect(() => {
     hostRef.current?.updateHostContext();
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Context changes trigger a resend.
-  }, [theme, size, editLayout, focus, select, working, viewerControls, comments]);
+  }, [theme, size, editLayout, focus, select, working, viewerControls]);
 
   const reload = () => {
     setClosed(false);

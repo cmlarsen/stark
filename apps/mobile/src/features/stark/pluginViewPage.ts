@@ -1,8 +1,5 @@
 import { injectMcpAppThemeBootstrap } from "@t3tools/shared/mcpApp";
-import { pluginViewContentSecurityPolicy } from "@t3tools/shared/pluginViewPolicy";
-
-const attribute = (value: string) =>
-  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+import { withPluginViewPolicy } from "@t3tools/shared/pluginViewPolicy";
 
 const scriptString = (value: string) =>
   JSON.stringify(value)
@@ -19,12 +16,7 @@ export function pluginViewPage(
   document: { readonly html: string; readonly csp: unknown },
   secret: string,
 ): string {
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${attribute(
-    pluginViewContentSecurityPolicy(document.csp),
-  )}">`;
-  const themed = injectMcpAppThemeBootstrap(document.html);
-  const doctype = /^\uFEFF?\s*<!doctype[^>]*>/i.exec(themed)?.[0] ?? "";
-  const html = `${doctype}${meta}${themed.slice(doctype.length)}`;
+  const html = withPluginViewPolicy(injectMcpAppThemeBootstrap(document.html), document.csp);
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}iframe{border:0;display:block;width:100%;height:100%}</style></head>
 <body><iframe id="view" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>

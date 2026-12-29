@@ -1,10 +1,6 @@
 import type { PluginViewDocument } from "@t3tools/contracts";
-import {
-  injectMcpAppCookieBootstrap,
-  injectMcpAppCsp,
-  injectMcpAppThemeBootstrap,
-  readMcpAppCsp,
-} from "@t3tools/shared/mcpApp";
+import { injectMcpAppCookieBootstrap, injectMcpAppThemeBootstrap } from "@t3tools/shared/mcpApp";
+import { withPluginViewPolicy } from "@t3tools/shared/pluginViewPolicy";
 
 /**
  * The desktop app's preload exposes this so a plugin view can load from its
@@ -45,6 +41,6 @@ export function stagedPluginViewHtml(document: PluginViewDocument): string {
  */
 export function srcdocPluginViewHtml(document: PluginViewDocument): string {
   return injectMcpAppCookieBootstrap(
-    injectMcpAppThemeBootstrap(injectMcpAppCsp(document.html, readMcpAppCsp(document.csp))),
+    injectMcpAppThemeBootstrap(withPluginViewPolicy(document.html, document.csp)),
   );
 }

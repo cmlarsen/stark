@@ -41,3 +41,13 @@ export function pluginViewContentSecurityPolicy(csp: unknown): string {
     "form-action 'none'",
   ].join("; ");
 }
+
+const attribute = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/** A view's page with its policy as a meta tag ahead of any script, where no response carries it. */
+export function withPluginViewPolicy(html: string, csp: unknown): string {
+  const doctype = /^\uFEFF?\s*<!doctype[^>]*>/i.exec(html)?.[0] ?? "";
+  const policy = attribute(pluginViewContentSecurityPolicy(csp));
+  return `${doctype}<meta http-equiv="Content-Security-Policy" content="${policy}">${html.slice(doctype.length)}`;
+}
